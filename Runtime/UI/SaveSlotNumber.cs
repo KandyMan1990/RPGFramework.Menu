@@ -14,7 +14,7 @@ namespace RPGFramework.Menu.UI
 
         void ISaveSlotElement.Show(SavePreview preview, ILocalisationService localisation)
         {
-            text = preview.ReadNumber(Variable).ToString("#,0.##", MenuFormat.CultureOf(localisation));
+            text = MenuFormat.Number(preview.ReadNumber(Variable), localisation);
         }
     }
 }

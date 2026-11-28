@@ -15,7 +15,7 @@ namespace RPGFramework.Menu.Tests.Layouts
         {
             m_Menus = new MenusToCheck();
 
-            m_Problems = m_Menus.CheckLayouts(new DeclaredMenu(MenuIds.PARTY, typeof(IStatusMenu)));
+            m_Problems = m_Menus.CheckLayouts(new DeclaredMenu(MenuIds.PARTY, typeof(IBestiaryMenu)));
         }
 
         [TearDown]
@@ -28,7 +28,7 @@ namespace RPGFramework.Menu.Tests.Layouts
         public void ThenItIsReported()
         {
             Assert.AreEqual(1, m_Problems.Count);
-            StringAssert.Contains("'Party' is declared by both IPartyMenu and IStatusMenu", m_Problems[0]);
+            StringAssert.Contains("'Party' is declared by both IPartyMenu and IBestiaryMenu", m_Problems[0]);
         }
     }
 }

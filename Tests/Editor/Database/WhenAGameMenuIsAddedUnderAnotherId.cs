@@ -4,7 +4,7 @@ using RPGFramework.Hashing;
 
 namespace RPGFramework.Menu.Tests.Database
 {
-    /// <summary>A game's Status menu declared, and added under another menu's id.</summary>
+    /// <summary>A game's Bestiary menu declared, and added under another menu's id.</summary>
     internal sealed class WhenAGameMenuIsAddedUnderAnotherId
     {
         private MenusToCheck m_Menus;
@@ -17,9 +17,9 @@ namespace RPGFramework.Menu.Tests.Database
 
             MenuDatabase         database = new MenuDatabase();
             IMenuDatabaseBuilder builder  = database;
-            builder.Add<IStatusMenu>(Fnv1a64.Hash("Equip"));
+            builder.Add<IBestiaryMenu>(Fnv1a64.Hash("Equip"));
 
-            m_Problems = MenusToCheck.CheckDatabase(database, m_Menus.Provider, new DeclaredMenu(MenusToCheck.STATUS, typeof(IStatusMenu)));
+            m_Problems = MenusToCheck.CheckDatabase(database, m_Menus.Provider, new DeclaredMenu(MenusToCheck.BESTIARY, typeof(IBestiaryMenu)));
         }
 
         [TearDown]
@@ -32,7 +32,7 @@ namespace RPGFramework.Menu.Tests.Database
         public void ThenItIsReported()
         {
             Assert.AreEqual(1, m_Problems.Count);
-            StringAssert.Contains("IStatusMenu is declared as 'Status' but added to the menu database under another id", m_Problems[0]);
+            StringAssert.Contains("IBestiaryMenu is declared as 'Bestiary' but added to the menu database under another id", m_Problems[0]);
         }
     }
 }

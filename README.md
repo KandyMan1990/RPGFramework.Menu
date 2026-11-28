@@ -25,8 +25,9 @@ It runs as the title screen of the **Starter** sample's game (RPG Framework Star
 make it your own:
 
 1. **Give the Input Adapter your own actions**, the project-wide ones, and their `UI` map. The menus read its `Submit`
-   (UI Toolkit's confirm), `Cancel` and `Delete`, which deletes the save the cursor is on, so give your `UI` map a
-   `Delete` button action.
+   (UI Toolkit's confirm), `Cancel`, `Delete`, which deletes the save the cursor is on, and `PreviousMember` and
+   `NextMember`, which move the Status menu between members, so give your `UI` map those three button actions — the
+   Starter's are Q or the pad's west button, and 1 and 3 or the shoulder buttons.
 2. **Make the layouts your own.** Each label and button names its localisation key with a `StaticLocalisedText`
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `Locations` and `Characters` — so with text of your own,
@@ -38,8 +39,8 @@ make it your own:
    splash screen sets `new MenuArgs(MenuIds.Begin)` before it finishes, as the Starter's does, and the field names the
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
-5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu
-   and the save slots show each member's name and portrait from it.
+5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
+   the Status menu and the save slots show each member's name and portrait from it.
 
 **Or make the layouts without the sample**, from **Assets > Create > RPG Framework > Menu > Layouts**: one entry per
 menu, and the save slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the folder selected.
@@ -52,27 +53,29 @@ Menu Module binds each only where nothing is bound yet.
 ### A menu of your own
 
 A menu is named by the hash of its name, as `MenuIds` names the framework's — `MenuIds.Party` is `"Party"`'s. To add
-one, a Status menu, say:
+one, a Bestiary, say:
 
 1. **Name it**, in a class of your own, the name and its hash (RPGFramework.Hashing) side by side so they cannot
    differ:
 
    ```csharp
-   public const string STATUS = "Status";
-   public static readonly ulong Status = Fnv1a64.Hash(STATUS);
+   public const string BESTIARY = "Bestiary";
+   public static readonly ulong Bestiary = Fnv1a64.Hash(BESTIARY);
    ```
 
 2. **Write it as a pair**: an interface deriving `IMenu`, **declared by its name**, and a class deriving
-   `Menu<IStatusMenuUI>`; an interface deriving `IMenuUI` and a class deriving `MenuUI<IStatusMenuUI>`. The menu's
+   `Menu<IBestiaryMenuUI>`; an interface deriving `IMenuUI` and a class deriving `MenuUI<IBestiaryMenuUI>`. The menu's
    constructor passes the base its UI, the input router, the menu module, the `ISfxPlayer`, the game's
-   `ISystemSoundConfig`, and Core's `IVariableMap` and `IMemoryService`, which grey its entries; it sounds the cursor
+   `ISystemSoundConfig`, Core's `IVariableMap` and `IMemoryService`, which grey its entries, and the
+   `IChosenMemberStore`, which holds the party member an entry chose (`m_ChosenMember.Record`, -1 for none, for a menu
+   shown on a member); it sounds the cursor
    itself, and `PlaySound(m_SystemSounds.Cancel)` plays any other. **Its entries need no code** (below): the base
    offers, greys and opens them. Override `CanOpen` for a condition of the menu's own, as the party menu greys Save
    without the save flag.
 
    ```csharp
-   [MenuName(GameMenus.STATUS)]
-   public interface IStatusMenu : IMenu { }
+   [MenuName(GameMenus.BESTIARY)]
+   public interface IBestiaryMenu : IMenu { }
    ```
 
    **Mark each element the UI finds by name** with `[LayoutElement]` (RPGFramework.Menu.UI) on the field it fills,
@@ -106,21 +109,21 @@ one, a Status menu, say:
        container.BindSingletonFromInstance<IMenuUIProvider>(m_MenuUIProvider);
        container.BindSingletonFromInstance<IMenuTransitionConfig>(m_TransitionConfig);
 
-       container.BindTransient<IStatusMenu, StatusMenu>();
-       container.BindTransient<IStatusMenuUI, StatusMenuUI>();
+       container.BindTransient<IBestiaryMenu, BestiaryMenu>();
+       container.BindTransient<IBestiaryMenuUI, BestiaryMenuUI>();
 
        MenuDatabase         menus   = new MenuDatabase();
        IMenuDatabaseBuilder builder = menus;
 
-       builder.Add<IStatusMenu>(GameMenus.Status);
+       builder.Add<IBestiaryMenu>(GameMenus.Bestiary);
        container.BindSingletonFromInstance<IMenuDatabase>(menus);
    }
    ```
 
 4. **Give the Menu UI Provider its layout**: once the menu is declared, the provider's inspector lists it beside the
    framework's, each with a field for its layout.
-5. **Open it**: an entry naming it in another menu's layout (below), `PushMenu(GameMenus.Status)` from another menu's
-   code, or `new MenuArgs(GameMenus.Status)` in `IMenuArgsStore` from another module, as the field opens the party menu.
+5. **Open it**: an entry naming it in another menu's layout (below), `PushMenu(GameMenus.Bestiary)` from another menu's
+   code, or `new MenuArgs(GameMenus.Bestiary)` in `IMenuArgsStore` from another module, as the field opens the party menu.
 
 ### An entry of your own
 
@@ -136,6 +139,11 @@ Load away, is an edit to the layout and nothing else:
 ```
 
 - **`opens`** names the menu it opens, the framework's or your own. Choosing it plays the confirm sound and opens it.
+- **`chooses-member="true"`** has the player choose a party member first, for the menu it opens, as the party menu's
+  Status does: choosing the entry plays the confirm sound and moves the cursor down the layout's `PartyMember`s who
+  show someone, wrapping, its help still the entry's; choosing one plays the confirm sound and opens the menu on them,
+  and Cancel goes back to the entry. With nobody shown, choosing the entry plays the error sound. The menu it opens
+  reads the member from `IChosenMemberStore`.
 - **`command`**, instead, names work the menu carries out itself — the title's `NewGame` and `Quit`. A menu of your own
   carries out its commands by overriding `OnCommand`, playing its own sound, and declares each on its interface,
   `[MenuCommand("Credits")]` beside its `[MenuName]`, so the UI Builder offers it.
@@ -191,8 +199,8 @@ asset, so is a menu it has no layout for.
   swapping at once.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
-  Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save` and
-  `Load` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
+  Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
+  `Load` and `Status` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
   own: the sample's are the starting point. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
@@ -234,12 +242,23 @@ asset, so is a menu it has no layout for.
 - **Config**: music and sound effect volumes and the message speeds, each volume heard live as its slider moves, and
   written when the menu closes.
 - **Language**: every language the game ships, written when the menu closes.
-- **Party**: the menu opened from the field, showing the party, Config, Save and Load, with the location name and a live clock:
+- **Party**: the menu opened from the field, showing the party, Status, Config, Save and Load, with the location name and a live clock:
   the play time as hours and minutes, or the countdown as minutes and seconds in its place while it is on screen, the
   colon blinking once a second. Its choices are entries in its layout, with a help line: Save is offered only when the
   field allows saving, and is greyed out otherwise. Loading from here leaves the field under the menu behind and enters
   the save's. The sample's party is a row a slot down its left, each member's portrait and name; show more of a member
-  as the next point says.
+  as the party point below says.
+- **Status**: one party member's values, on the one screen its layout makes, from the party menu's Status entry. It
+  opens on the member chosen there — the sample's entry has `chooses-member="true"` — or, opened by an entry without
+  it, on the leader. `PreviousMember` and `NextMember` move to the previous or next member, wrapping round, with the
+  cursor sound: the party in slot order, empty slots skipped, and then, where the layout's member says
+  `includes-reserve="true"`, every character who has joined but is not in the party, in roster order. With one member
+  they do nothing. Cancel goes back to the party menu.
+  - **The member shown is a `ChosenMember` named `Member`**, which holds the same elements a `PartyMember` does —
+    `PartyMemberPortrait`, `PartyMemberName`, `PartyMemberNumber` and any of your own — each showing the member it is
+    on, so the layout names `Level`, not a record. The sample's shows the portrait, the name, `Level`, and `Hp` over
+    `MaxHp`, the Starter's own fields.
+  - **For several pages, or tabs**, bind `IStatusMenu` to a menu of your own, as any menu is replaced.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
@@ -258,6 +277,19 @@ asset, so is a menu it has no layout for.
   save in a slot. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
   names are in, as `Characters`) show the member as your Character Database defines them, and **`PartyMemberNumber`**
   any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. An element of your own, such as a
-  bar of HP against its maximum, implements `IPartyMemberElement`. A level your game works out rather than saves
-  cannot be read from a save, so write the leader's into a field of its own as you save. The sample's slot shows the
-  party's portraits and the leader's name.
+  bar of HP against its maximum, implements `IPartyMemberElement` — on UI Toolkit's own `ProgressBar`, for a bar:
+
+  ```csharp
+  [UxmlElement]
+  public sealed partial class HpBar : ProgressBar, IPartyMemberElement
+  {
+      void IPartyMemberElement.Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation)
+      {
+          highValue = record < 0 ? 1f : (float)values.ReadNumber($"Roster[{record}].MaxHp");
+          value     = record < 0 ? 0f : (float)values.ReadNumber($"Roster[{record}].Hp");
+      }
+  }
+  ```
+
+  A level your game works out rather than saves cannot be read from a save, so write the leader's into a field of its
+  own as you save. The sample's slot shows the party's portraits and the leader's name.

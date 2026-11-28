@@ -27,6 +27,7 @@ namespace RPGFramework.Menu.Editor
         private const string PARTY    = "PartyMenu";
         private const string SAVE     = "SaveMenu";
         private const string SLOT     = "SaveSlot";
+        private const string STATUS   = "StatusMenu";
 
         [MenuItem(MENU_PATH + "Title Menu")]
         private static void CreateBeginMenu() => CreateOne(BEGIN);
@@ -49,6 +50,9 @@ namespace RPGFramework.Menu.Editor
         [MenuItem(MENU_PATH + "Save Slot")]
         private static void CreateSaveSlot() => CreateOne(SLOT);
 
+        [MenuItem(MENU_PATH + "Status Menu")]
+        private static void CreateStatusMenu() => CreateOne(STATUS);
+
         /// <summary>Every layout, and a Menu UI Provider holding them.</summary>
         [MenuItem(MENU_PATH + "All Menus")]
         private static void CreateAll()
@@ -64,7 +68,7 @@ namespace RPGFramework.Menu.Editor
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             VisualTreeAsset    saveSlots  = Create(SAVE, folder, stylesheet);
 
-            layouts.arraySize = 7;
+            layouts.arraySize = 8;
 
             SetLayout(layouts, 0, MenuIds.BEGIN, Create(BEGIN, folder, stylesheet));
             SetLayout(layouts, 1, MenuIds.CONFIG, Create(CONFIG, folder, stylesheet));
@@ -73,6 +77,7 @@ namespace RPGFramework.Menu.Editor
             SetLayout(layouts, 4, MenuIds.PARTY, Create(PARTY, folder, stylesheet));
             SetLayout(layouts, 5, MenuIds.SAVE, saveSlots);
             SetLayout(layouts, 6, MenuIds.LOAD, saveSlots);
+            SetLayout(layouts, 7, MenuIds.STATUS, Create(STATUS, folder, stylesheet));
 
             serialized.FindProperty("m_SaveSlot").objectReferenceValue = Create(SLOT, folder, stylesheet);
             serialized.ApplyModifiedPropertiesWithoutUndo();

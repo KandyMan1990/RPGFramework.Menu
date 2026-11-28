@@ -4,7 +4,7 @@ using RPGFramework.Hashing;
 
 namespace RPGFramework.Menu.Tests.Database
 {
-    /// <summary>A game's Status menu added in code, with no name declared on it.</summary>
+    /// <summary>A game's Bestiary menu added in code, with no name declared on it.</summary>
     internal sealed class WhenAGameMenuIsAddedWithoutAName
     {
         private MenusToCheck m_Menus;
@@ -17,7 +17,7 @@ namespace RPGFramework.Menu.Tests.Database
 
             MenuDatabase         database = new MenuDatabase();
             IMenuDatabaseBuilder builder  = database;
-            builder.Add<IStatusMenu>(Fnv1a64.Hash(MenusToCheck.STATUS));
+            builder.Add<IBestiaryMenu>(Fnv1a64.Hash(MenusToCheck.BESTIARY));
 
             m_Problems = MenusToCheck.CheckDatabase(database, m_Menus.Provider);
         }
@@ -32,7 +32,7 @@ namespace RPGFramework.Menu.Tests.Database
         public void ThenItIsReported()
         {
             Assert.AreEqual(1, m_Problems.Count);
-            StringAssert.Contains("IStatusMenu is in the menu database but declares no name", m_Problems[0]);
+            StringAssert.Contains("IBestiaryMenu is in the menu database but declares no name", m_Problems[0]);
         }
     }
 }

@@ -23,6 +23,7 @@ namespace RPGFramework.Menu.SubMenus
                         ISystemSoundConfig  systemSounds,
                         IVariableMap        variableMap,
                         IMemoryService      memoryService,
+                        IChosenMemberStore  chosenMember,
                         ISaveDataService    saveDataService,
                         IPlayTimeStore      playTimeStore) : base(saveSlotMenuUI,
                                                                   inputRouter,
@@ -31,6 +32,7 @@ namespace RPGFramework.Menu.SubMenus
                                                                   systemSounds,
                                                                   variableMap,
                                                                   memoryService,
+                                                                  chosenMember,
                                                                   saveDataService)
         {
             m_PlayTimeStore = playTimeStore;

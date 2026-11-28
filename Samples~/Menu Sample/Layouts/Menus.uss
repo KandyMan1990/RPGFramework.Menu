@@ -150,6 +150,39 @@
     margin-right: 8px;
 }
 
+/* The Status menu: the member's portrait, and their values beside it. */
+.rpg-status {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.rpg-status-portrait {
+    width: 240px;
+    height: 240px;
+    margin-right: 64px;
+}
+
+.rpg-status-name {
+    margin-bottom: 24px;
+    font-size: 64px;
+}
+
+.rpg-status-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.rpg-status-caption {
+    width: 120px;
+}
+
+.rpg-status-number {
+    margin-left: 12px;
+}
+
 /* Save and Load: the slots, and the question asked over them. */
 #SaveMenu .rpg-menu-title-area {
     height: 20%;

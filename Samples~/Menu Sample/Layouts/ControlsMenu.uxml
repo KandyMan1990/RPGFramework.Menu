@@ -60,6 +60,24 @@
                     <ui:Label name="Keyboard&amp;Mouse" class="rpg-ui-label rpg-menu-control"/>
                     <ui:Label name="Gamepad" class="rpg-ui-label rpg-menu-control"/>
                 </RPGFramework.Menu.UI.ControlRow>
+                <RPGFramework.Menu.UI.ControlRow actions="UI/PreviousMember" class="rpg-menu-setting">
+                    <ui:Label text="Previous member" class="rpg-ui-label rpg-menu-control-name">
+                        <Bindings>
+                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="ConfigMenu/Control_PreviousMember"/>
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Label name="Keyboard&amp;Mouse" class="rpg-ui-label rpg-menu-control"/>
+                    <ui:Label name="Gamepad" class="rpg-ui-label rpg-menu-control"/>
+                </RPGFramework.Menu.UI.ControlRow>
+                <RPGFramework.Menu.UI.ControlRow actions="UI/NextMember" class="rpg-menu-setting">
+                    <ui:Label text="Next member" class="rpg-ui-label rpg-menu-control-name">
+                        <Bindings>
+                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="ConfigMenu/Control_NextMember"/>
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Label name="Keyboard&amp;Mouse" class="rpg-ui-label rpg-menu-control"/>
+                    <ui:Label name="Gamepad" class="rpg-ui-label rpg-menu-control"/>
+                </RPGFramework.Menu.UI.ControlRow>
                 <RPGFramework.Menu.UI.ControlRow actions="Player/Movement, UI/Navigate" part="up" class="rpg-menu-setting">
                     <ui:Label text="Up" class="rpg-ui-label rpg-menu-control-name">
                         <Bindings>

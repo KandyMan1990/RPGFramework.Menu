@@ -39,13 +39,15 @@ namespace RPGFramework.Menu.SubMenus
                                ISystemSoundConfig systemSounds,
                                IVariableMap       variableMap,
                                IMemoryService     memoryService,
+                               IChosenMemberStore chosenMember,
                                ISaveDataService   saveDataService) : base(saveSlotMenuUI,
                                                                           inputRouter,
                                                                           menuModule,
                                                                           sfxPlayer,
                                                                           systemSounds,
                                                                           variableMap,
-                                                                          memoryService)
+                                                                          memoryService,
+                                                                          chosenMember)
         {
             m_SaveDataService = saveDataService;
             m_Files           = Array.Empty<string>();

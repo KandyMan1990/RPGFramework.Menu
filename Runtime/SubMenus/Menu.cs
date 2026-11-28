@@ -22,6 +22,7 @@ namespace RPGFramework.Menu.SubMenus
         protected readonly IMenuModule        m_MenuModule;
         protected readonly ISfxPlayer         m_SfxPlayer;
         protected readonly ISystemSoundConfig m_SystemSounds;
+        protected readonly IChosenMemberStore m_ChosenMember;
 
         private readonly IVariableMap   m_VariableMap;
         private readonly IMemoryService m_MemoryService;
@@ -29,13 +30,17 @@ namespace RPGFramework.Menu.SubMenus
         // Whether each of the UI's entries is offered, as it was last greyed: what a choice is judged by is what shows.
         private bool[] m_Offered;
 
+        // The entry a party member is being chosen for; -1 for none.
+        private int m_ChoosingFor;
+
         protected Menu(TMenuUI            menuUI,
                        IInputRouter       inputRouter,
                        IMenuModule        menuModule,
                        ISfxPlayer         sfxPlayer,
                        ISystemSoundConfig systemSounds,
                        IVariableMap       variableMap,
-                       IMemoryService     memoryService)
+                       IMemoryService     memoryService,
+                       IChosenMemberStore chosenMember)
         {
             m_MenuUI        = menuUI;
             m_InputRouter   = inputRouter;
@@ -44,11 +49,14 @@ namespace RPGFramework.Menu.SubMenus
             m_SystemSounds  = systemSounds;
             m_VariableMap   = variableMap;
             m_MemoryService = memoryService;
+            m_ChosenMember  = chosenMember;
             m_Offered       = Array.Empty<bool>();
+            m_ChoosingFor   = -1;
 
             m_MenuUI.OnCursorMoved  += OnCursorMoved;
             m_MenuUI.OnEntriesFound += GreyEntries;
             m_MenuUI.OnEntryChosen  += OnEntryChosen;
+            m_MenuUI.OnMemberChosen += OnMemberChosen;
         }
 
         async Task IMenu.OnEnterAsync(VisualElement parent, ulong menuId, Dictionary<string, object> args)
@@ -69,9 +77,15 @@ namespace RPGFramework.Menu.SubMenus
             await OnSuspendAsync(hideUI);
         }
 
+        // A member chosen keeps the cursor through the cover, so it goes back to the entry only now, unseen.
         async Task IMenu.OnResumeAsync()
         {
             await OnResumeAsync();
+
+            if (m_ChoosingFor >= 0)
+            {
+                EndMemberChoice();
+            }
 
             GreyEntries();
 
@@ -99,9 +113,21 @@ namespace RPGFramework.Menu.SubMenus
             m_MenuUI.SetInputEnabled(enabled);
         }
 
+        // While a member is chosen, Cancel ends the choice and nothing else is the menu's.
         bool IInputContext.Handle(ulong action)
         {
-            return HandleAction(action);
+            if (m_ChoosingFor < 0)
+            {
+                return HandleAction(action);
+            }
+
+            if (action == CoreActions.Cancel)
+            {
+                PlaySound(m_SystemSounds.Cancel);
+                EndMemberChoice();
+            }
+
+            return true;
         }
 
         bool IInputContext.TakesMovement => true;
@@ -142,15 +168,50 @@ namespace RPGFramework.Menu.SubMenus
 
             MenuChoice choice = m_MenuUI.Entries[entry];
 
-            if (choice.Opens != 0)
+            if (choice.ChoosesMember)
+            {
+                if (!m_MenuUI.ShowsAMember)
+                {
+                    PlaySound(m_SystemSounds.Error);
+                    return;
+                }
+
+                PlaySound(m_SystemSounds.Confirm);
+
+                m_ChoosingFor = entry;
+                m_MenuUI.ChooseMember(entry);
+            }
+            else if (choice.Opens != 0)
             {
                 PlaySound(m_SystemSounds.Confirm);
+                m_ChosenMember.Set(-1);
                 m_MenuModule.PushMenu(choice.Opens).FireAndForget();
             }
             else if (choice.Command != 0)
             {
                 OnCommand(choice.Command);
             }
+        }
+
+        // The choice stays open, the cursor on the member, while the screen covers; it ends as this menu resumes. The push
+        // takes input away at once, so nothing is chosen twice.
+        private void OnMemberChosen(int record)
+        {
+            if (m_ChoosingFor < 0)
+            {
+                return;
+            }
+
+            PlaySound(m_SystemSounds.Confirm);
+
+            m_ChosenMember.Set(record);
+            m_MenuModule.PushMenu(m_MenuUI.Entries[m_ChoosingFor].Opens).FireAndForget();
+        }
+
+        private void EndMemberChoice()
+        {
+            m_ChoosingFor = -1;
+            m_MenuUI.EndMemberChoice();
         }
 
         /// <summary>

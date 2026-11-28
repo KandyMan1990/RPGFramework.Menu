@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.Memory;
 using RPGFramework.Core.SaveData;
@@ -19,50 +18,26 @@ namespace RPGFramework.Menu.UI
         [UxmlAttribute]
         public int PartySlot { get; set; }
 
-        private IPartyMemberElement[] m_Elements;
+        /// <summary>The roster record of the member it last showed; -1 for an empty slot.</summary>
+        internal int Record { get; private set; }
+
+        private readonly PartyMemberElements m_Elements;
 
         public PartyMember()
         {
-            m_Elements = null;
+            m_Elements = new PartyMemberElements(this);
+            Record     = -1;
         }
 
         internal void Show(SavePreview values, ICharacterDatabase characters, ILocalisationService localisation)
         {
-            byte stored = values.Read<byte>($"{CoreVariables.PARTY}[{PartySlot}]");
+            byte stored = values.Read<byte>(PartyPaths.Slot(PartySlot));
             int  record = stored == CoreVariables.EMPTY_PARTY_SLOT ? -1 : stored;
 
-            CharacterDefinition character = null;
-
-            if (record >= 0)
-            {
-                characters.TryGetDefinition(values.Read<ulong>($"{CoreVariables.ROSTER}[{record}].{CoreVariables.ROSTER_CHARACTER}"), out character);
-            }
-
+            Record           = record;
             style.visibility = record < 0 ? Visibility.Hidden : Visibility.Visible;
 
-            m_Elements ??= FindElements();
-
-            for (int i = 0; i < m_Elements.Length; i++)
-            {
-                m_Elements[i].Show(values, record, character, localisation);
-            }
-        }
-
-        // The layout is fixed once made, so its elements are found once; counting them first would take the same walk.
-        private IPartyMemberElement[] FindElements()
-        {
-            List<VisualElement>       descendants = this.Query<VisualElement>().ToList();
-            List<IPartyMemberElement> elements    = new List<IPartyMemberElement>();
-
-            for (int i = 0; i < descendants.Count; i++)
-            {
-                if (descendants[i] is IPartyMemberElement element)
-                {
-                    elements.Add(element);
-                }
-            }
-
-            return elements.ToArray();
+            m_Elements.Show(values, record, characters, localisation);
         }
     }
 }

@@ -31,6 +31,7 @@ namespace RPGFramework.Menu.SubMenus
                             ISystemSoundConfig     systemSounds,
                             IVariableMap           variableMap,
                             IMemoryService         memoryService,
+                            IChosenMemberStore     chosenMember,
                             IInputRebindingService rebindingService,
                             ISettingsService       settingsService) : base(controlsMenuUI,
                                                                            inputRouter,
@@ -38,7 +39,8 @@ namespace RPGFramework.Menu.SubMenus
                                                                            sfxPlayer,
                                                                            systemSounds,
                                                                            variableMap,
-                                                                           memoryService)
+                                                                           memoryService,
+                                                                           chosenMember)
         {
             m_RebindingService = rebindingService;
             m_SettingsService  = settingsService;

@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace RPGFramework.Menu.Tests.Layouts
 {
-    /// <summary>A game's Status menu declared, and its layout never given.</summary>
+    /// <summary>A game's Bestiary menu declared, and its layout never given.</summary>
     internal sealed class WhenADeclaredMenuHasNoLayout
     {
         private MenusToCheck m_Menus;
@@ -14,7 +14,7 @@ namespace RPGFramework.Menu.Tests.Layouts
         {
             m_Menus = new MenusToCheck();
 
-            m_Problems = m_Menus.CheckLayouts(new DeclaredMenu(MenusToCheck.STATUS, typeof(IStatusMenu)));
+            m_Problems = m_Menus.CheckLayouts(new DeclaredMenu(MenusToCheck.BESTIARY, typeof(IBestiaryMenu)));
         }
 
         [TearDown]
@@ -27,7 +27,7 @@ namespace RPGFramework.Menu.Tests.Layouts
         public void ThenItIsReported()
         {
             Assert.AreEqual(1, m_Problems.Count);
-            StringAssert.Contains("no layout for Status (IStatusMenu)", m_Problems[0]);
+            StringAssert.Contains("no layout for Bestiary (IBestiaryMenu)", m_Problems[0]);
         }
     }
 }

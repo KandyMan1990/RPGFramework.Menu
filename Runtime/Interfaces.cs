@@ -134,11 +134,32 @@ namespace RPGFramework.Menu
         /// <summary>Raised with an entry's place among <see cref="Entries" /> as the player chooses it, offered or not.</summary>
         event Action<int> OnEntryChosen;
 
+        /// <summary>
+        /// Raised with the roster record of the party member the player chooses, while a choice of one is open
+        /// (<see cref="ChooseMember" />).
+        /// </summary>
+        event Action<int> OnMemberChosen;
+
         /// <summary>What each of the layout's entries does, in the layout's order, once the UI has entered.</summary>
         IReadOnlyList<MenuChoice> Entries { get; }
 
         /// <summary>Greys an entry out, or shows it offered again; greyed, it stays on the cursor's path.</summary>
         void SetEntryGreyed(int entry, bool greyed);
+
+        /// <summary>Whether any of the layout's party members shows someone, who could be chosen.</summary>
+        bool ShowsAMember { get; }
+
+        /// <summary>
+        /// Moves the cursor to the layout's party members who show someone, for the player to choose one for
+        /// <paramref name="entry" />: only they take the cursor until the choice ends.
+        /// </summary>
+        void ChooseMember(int entry);
+
+        /// <summary>
+        /// Ends a choice of party member, the cursor back on the entry it was for: at once, or, while the UI is suspended
+        /// under the menu the member was chosen for, as it shows again.
+        /// </summary>
+        void EndMemberChoice();
 
         /// <summary>The element focused when the menu opens.</summary>
         VisualElement GetDefaultFocusedElement();
@@ -202,6 +223,15 @@ namespace RPGFramework.Menu
     /// <summary>The Load menu: the saves to begin a playthrough from, from the title.</summary>
     [MenuName(MenuIds.LOAD)]
     public interface ILoadMenu : IMenu
+    {
+    }
+
+    /// <summary>
+    /// The Status menu: one party member's values, on one screen the game lays out, moving to the previous or next
+    /// member.
+    /// </summary>
+    [MenuName(MenuIds.STATUS)]
+    public interface IStatusMenu : IMenu
     {
     }
 
@@ -277,6 +307,19 @@ namespace RPGFramework.Menu
 
         /// <summary>Shows the party, each of the layout's <see cref="UI.PartyMember" />s its slot of the playthrough.</summary>
         void ShowParty(SavePreview playthrough);
+    }
+
+    /// <summary>The Status menu's UI: the member it shows, in its layout's <see cref="UI.ChosenMember" />.</summary>
+    public interface IStatusMenuUI : IMenuUI
+    {
+        /// <summary>
+        /// Whether the menu moves on past the party to the characters who have joined outside it, as the layout's member
+        /// says.
+        /// </summary>
+        bool IncludesReserve { get; }
+
+        /// <summary>Shows the member in roster record <paramref name="record" /> of the playthrough; -1 for none.</summary>
+        void ShowMember(SavePreview playthrough, int record);
     }
 
     /// <summary>The save slots' UI, shared by the Save and Load menus.</summary>

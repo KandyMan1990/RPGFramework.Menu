@@ -15,7 +15,7 @@ namespace RPGFramework.Menu.Tests
     [NoAutoStaticsCleanup]
     internal sealed class MenusToCheck
     {
-        internal const string STATUS = "Status";
+        internal const string BESTIARY = "Bestiary";
 
         internal static readonly DeclaredMenu[] Framework =
         {
@@ -25,7 +25,8 @@ namespace RPGFramework.Menu.Tests
             new DeclaredMenu(MenuIds.LANGUAGE, typeof(ILanguageMenu)),
             new DeclaredMenu(MenuIds.LOAD, typeof(ILoadMenu)),
             new DeclaredMenu(MenuIds.PARTY, typeof(IPartyMenu)),
-            new DeclaredMenu(MenuIds.SAVE, typeof(ISaveMenu))
+            new DeclaredMenu(MenuIds.SAVE, typeof(ISaveMenu)),
+            new DeclaredMenu(MenuIds.STATUS, typeof(IStatusMenu))
         };
 
         private readonly MenuUIProvider  m_Provider;

@@ -29,13 +29,15 @@ namespace RPGFramework.Menu.SubMenus
                             ISfxPlayer           sfxPlayer,
                             ISystemSoundConfig   systemSounds,
                             IVariableMap         variableMap,
-                            IMemoryService       memoryService) : base(languageMenuUI,
-                                                                       inputRouter,
-                                                                       menuModule,
-                                                                       sfxPlayer,
-                                                                       systemSounds,
-                                                                       variableMap,
-                                                                       memoryService)
+                            IMemoryService       memoryService,
+                            IChosenMemberStore   chosenMember) : base(languageMenuUI,
+                                                                      inputRouter,
+                                                                      menuModule,
+                                                                      sfxPlayer,
+                                                                      systemSounds,
+                                                                      variableMap,
+                                                                      memoryService,
+                                                                      chosenMember)
         {
             m_LocalisationService = localisationService;
             m_SettingsService     = settingsService;

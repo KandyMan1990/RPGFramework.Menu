@@ -1,0 +1,39 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="StatusMenu" class="rpg-menu">
+        <ui:VisualElement name="TitleContainer" class="rpg-menu-title-area">
+            <ui:Label text="Status" name="TitleLabel" class="rpg-ui-label rpg-menu-title">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Status"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
+            <RPGFramework.Menu.UI.ChosenMember name="Member" class="rpg-status">
+                <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-status-portrait"/>
+                <ui:VisualElement name="Values">
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-status-name"/>
+                    <ui:VisualElement name="Level" class="rpg-status-row">
+                        <ui:Label text="Lv" class="rpg-ui-label rpg-status-caption">
+                            <Bindings>
+                                <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Level"/>
+                            </Bindings>
+                        </ui:Label>
+                        <RPGFramework.Menu.UI.PartyMemberNumber field="Level" class="rpg-ui-label rpg-status-number"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Hp" class="rpg-status-row">
+                        <ui:Label text="HP" class="rpg-ui-label rpg-status-caption">
+                            <Bindings>
+                                <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Hp"/>
+                            </Bindings>
+                        </ui:Label>
+                        <RPGFramework.Menu.UI.PartyMemberNumber field="Hp" class="rpg-ui-label rpg-status-number"/>
+                        <ui:Label text="/" class="rpg-ui-label rpg-status-number"/>
+                        <RPGFramework.Menu.UI.PartyMemberNumber field="MaxHp" class="rpg-ui-label rpg-status-number"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </RPGFramework.Menu.UI.ChosenMember>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

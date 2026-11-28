@@ -36,6 +36,7 @@ namespace RPGFramework.Menu.SubMenus
                          ISystemSoundConfig systemSounds,
                          IVariableMap       variableMap,
                          IMemoryService     memoryService,
+                         IChosenMemberStore chosenMember,
                          ISaveEnabledStore  saveEnabledStore,
                          ILocationNameStore locationNameStore,
                          IPlayTimeStore     playTimeStore,
@@ -46,7 +47,8 @@ namespace RPGFramework.Menu.SubMenus
                                                                    sfxPlayer,
                                                                    systemSounds,
                                                                    variableMap,
-                                                                   memoryService)
+                                                                   memoryService,
+                                                                   chosenMember)
         {
             m_SaveEnabledStore  = saveEnabledStore;
             m_LocationNameStore = locationNameStore;

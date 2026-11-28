@@ -23,6 +23,11 @@
                 </RPGFramework.Menu.UI.PartyMember>
             </ui:VisualElement>
             <ui:VisualElement name="ButtonsContainer" class="rpg-menu-buttons">
+                <RPGFramework.Menu.UI.MenuEntry opens="Status" chooses-member="true" help="PartyMenu/StatusHelp" text="Status">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Status"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
                 <RPGFramework.Menu.UI.MenuEntry opens="Config" help="PartyMenu/ConfigHelp" text="Config">
                     <Bindings>
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Settings"/>

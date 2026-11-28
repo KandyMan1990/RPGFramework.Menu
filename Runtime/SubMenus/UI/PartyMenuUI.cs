@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.UI;
@@ -23,14 +21,12 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private readonly ICharacterDatabase m_Characters;
 
-        private PartyMember[] m_Members;
-        private SavePreview   m_SavePreview;
+        private SavePreview m_SavePreview;
 
         public PartyMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, ICharacterDatabase characters)
             : base(uiProvider, localisationService)
         {
             m_Characters  = characters;
-            m_Members     = Array.Empty<PartyMember>();
             m_SavePreview = null;
         }
 
@@ -38,12 +34,6 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
             m_PlayTimeLabel = m_UIInstance.Q<Label>(PLAY_TIME_LABEL);
             m_LocationName  = (DynamicLocalisedText)m_UIInstance.Q(LOCATION_LABEL).GetBinding(TEXT);
-
-            List<PartyMember> members = new List<PartyMember>();
-
-            m_UIInstance.Query<PartyMember>().ToList(members);
-
-            m_Members = members.ToArray();
         }
 
         protected override void LocaliseUI()

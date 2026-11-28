@@ -1,5 +1,4 @@
 using RPGFramework.Core.Databases;
-using RPGFramework.Core.Memory;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Localisation;
 using UnityEngine.UIElements;
@@ -19,9 +18,15 @@ namespace RPGFramework.Menu.UI
 
         void IPartyMemberElement.Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation)
         {
-            text = record < 0
-                       ? string.Empty
-                       : values.ReadNumber($"{CoreVariables.ROSTER}[{record}].{Field}").ToString("#,0.##", MenuFormat.CultureOf(localisation));
+            if (record < 0)
+            {
+                text = string.Empty;
+                return;
+            }
+
+            double number = values.ReadNumber(PartyPaths.RosterField(record, Field));
+
+            text = MenuFormat.Number(number, localisation);
         }
     }
 }

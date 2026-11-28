@@ -84,6 +84,15 @@ namespace RPGFramework.Menu.Editor
                     problems.Add($"{which} both opens a menu and names a command: choosing it opens the menu, and the command never runs");
                 }
 
+                if (entry.ChoosesMember && !opens)
+                {
+                    problems.Add($"{which} chooses a party member but opens no menu to show them in");
+                }
+                else if (entry.ChoosesMember && layout.Q<PartyMember>() == null)
+                {
+                    problems.Add($"{which} chooses a party member, but the layout has no {nameof(PartyMember)} to choose");
+                }
+
                 if (entry.When != null && names.HasVariableMap)
                 {
                     for (int j = 0; j < entry.When.Length; j++)
@@ -164,7 +173,8 @@ namespace RPGFramework.Menu.Editor
 
         /// <summary>
         /// The problems of the party members a layout shows: each slot one the map's party holds, each element inside a
-        /// member, and each field a number shows one of the roster's records.
+        /// party slot's member or the member a menu shows, neither inside the other, and each field a number shows one of
+        /// the roster's records.
         /// </summary>
         internal static void CheckMembers(string where, VisualElement layout, LayoutNames names, List<string> problems)
         {
@@ -180,12 +190,21 @@ namespace RPGFramework.Menu.Editor
                     {
                         problems.Add($"{where}: a {nameof(PartyMember)} shows slot {member.PartySlot}, which the map's {CoreVariables.PARTY} does not hold");
                     }
+
+                    if (member.GetFirstAncestorOfType<ChosenMember>() != null)
+                    {
+                        problems.Add($"{where}: a {nameof(PartyMember)} is inside a {nameof(ChosenMember)}: each shows a member of its own, so neither may hold the other");
+                    }
+                }
+                else if (element is ChosenMember && element.GetFirstAncestorOfType<PartyMember>() != null)
+                {
+                    problems.Add($"{where}: a {nameof(ChosenMember)} is inside a {nameof(PartyMember)}: each shows a member of its own, so neither may hold the other");
                 }
                 else if (element is IPartyMemberElement)
                 {
-                    if (element.GetFirstAncestorOfType<PartyMember>() == null)
+                    if (element.GetFirstAncestorOfType<PartyMember>() == null && element.GetFirstAncestorOfType<ChosenMember>() == null)
                     {
-                        problems.Add($"{where}: a {element.GetType().Name} is not inside a {nameof(PartyMember)}, which gives it the member it shows");
+                        problems.Add($"{where}: a {element.GetType().Name} is not inside a {nameof(PartyMember)} or a {nameof(ChosenMember)}, which gives it the member it shows");
                     }
                     else if (element is PartyMemberNumber number && names.HasVariableMap)
                     {
@@ -198,8 +217,15 @@ namespace RPGFramework.Menu.Editor
         // A party of one is listed as the map lists any single value, by its name alone.
         private static bool HoldsSlot(int slot, LayoutNames names)
         {
-            return slot >= 0 && (names.TryGetPersistentWidth($"{CoreVariables.PARTY}[{slot}]", out VariableWidth _) ||
-                                 slot == 0 && names.TryGetPersistentWidth(CoreVariables.PARTY, out VariableWidth _));
+            if (slot < 0)
+            {
+                return false;
+            }
+
+            bool listed     = names.TryGetPersistentWidth(PartyPaths.Slot(slot), out VariableWidth _);
+            bool partyOfOne = slot == 0 && names.TryGetPersistentWidth(CoreVariables.PARTY, out VariableWidth _);
+
+            return listed || partyOfOne;
         }
 
         // A roster of one record is listed as Roster.Level, any other as Roster[0].Level.
@@ -208,9 +234,13 @@ namespace RPGFramework.Menu.Editor
             if (string.IsNullOrEmpty(field))
             {
                 problems.Add($"{where}: a {nameof(PartyMemberNumber)} names no field");
+                return;
             }
-            else if (!names.TryGetPersistentWidth($"{CoreVariables.ROSTER}[0].{field}", out VariableWidth _) &&
-                     !names.TryGetPersistentWidth($"{CoreVariables.ROSTER}.{field}", out VariableWidth _))
+
+            string ofFirstRecord = PartyPaths.RosterField(0, field);
+            string ofOnlyRecord  = VariablePath.Field(CoreVariables.ROSTER, field);
+
+            if (!names.TryGetPersistentWidth(ofFirstRecord, out VariableWidth _) && !names.TryGetPersistentWidth(ofOnlyRecord, out VariableWidth _))
             {
                 problems.Add($"{where}: a {nameof(PartyMemberNumber)} shows {field}, which is no field of the map's {CoreVariables.ROSTER}: name one as scripts do, Level or Stats[2]");
             }

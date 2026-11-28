@@ -4,7 +4,7 @@ using RPGFramework.Hashing;
 
 namespace RPGFramework.Menu.Tests.Database
 {
-    /// <summary>A UI provider of the game's own, with a layout for every menu but the Status menu it added.</summary>
+    /// <summary>A UI provider of the game's own, with a layout for every menu but the Bestiary menu it added.</summary>
     internal sealed class WhenAGamesOwnProviderLacksALayout
     {
         private MenusToCheck m_Menus;
@@ -24,9 +24,9 @@ namespace RPGFramework.Menu.Tests.Database
                 provider.Add(Fnv1a64.Hash(MenusToCheck.Framework[i].Name), m_Menus.Layout);
             }
 
-            builder.Add<IStatusMenu>(Fnv1a64.Hash(MenusToCheck.STATUS));
+            builder.Add<IBestiaryMenu>(Fnv1a64.Hash(MenusToCheck.BESTIARY));
 
-            m_Problems = MenusToCheck.CheckDatabase(database, provider, new DeclaredMenu(MenusToCheck.STATUS, typeof(IStatusMenu)));
+            m_Problems = MenusToCheck.CheckDatabase(database, provider, new DeclaredMenu(MenusToCheck.BESTIARY, typeof(IBestiaryMenu)));
         }
 
         [TearDown]
@@ -39,7 +39,7 @@ namespace RPGFramework.Menu.Tests.Database
         public void ThenItIsReported()
         {
             Assert.AreEqual(1, m_Problems.Count);
-            StringAssert.Contains("no layout for IStatusMenu ('Status')", m_Problems[0]);
+            StringAssert.Contains("no layout for IBestiaryMenu ('Bestiary')", m_Problems[0]);
         }
     }
 }

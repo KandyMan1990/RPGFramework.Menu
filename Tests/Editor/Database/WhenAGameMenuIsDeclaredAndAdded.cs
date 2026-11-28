@@ -4,7 +4,7 @@ using RPGFramework.Hashing;
 
 namespace RPGFramework.Menu.Tests.Database
 {
-    /// <summary>A game's Status menu declared, and added under its name's hash.</summary>
+    /// <summary>A game's Bestiary menu declared, and added under its name's hash.</summary>
     internal sealed class WhenAGameMenuIsDeclaredAndAdded
     {
         private MenusToCheck m_Menus;
@@ -17,9 +17,9 @@ namespace RPGFramework.Menu.Tests.Database
 
             MenuDatabase         database = new MenuDatabase();
             IMenuDatabaseBuilder builder  = database;
-            builder.Add<IStatusMenu>(Fnv1a64.Hash(MenusToCheck.STATUS));
+            builder.Add<IBestiaryMenu>(Fnv1a64.Hash(MenusToCheck.BESTIARY));
 
-            m_Problems = MenusToCheck.CheckDatabase(database, m_Menus.Provider, new DeclaredMenu(MenusToCheck.STATUS, typeof(IStatusMenu)));
+            m_Problems = MenusToCheck.CheckDatabase(database, m_Menus.Provider, new DeclaredMenu(MenusToCheck.BESTIARY, typeof(IBestiaryMenu)));
         }
 
         [TearDown]
