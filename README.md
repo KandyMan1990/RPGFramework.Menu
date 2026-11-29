@@ -30,9 +30,9 @@ make it your own:
    Starter's are Q or the pad's west button, and 1 and 3 or the shoulder buttons.
 2. **Make the layouts your own.** Each label and button names its localisation key with a `StaticLocalisedText`
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
-   sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `Locations` and `Characters` — so with text of your own,
-   choose each label's key in the UI Builder, from a list of the keys your sheets hold, and add or leave out any text
-   you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
+   sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `ItemMenu`, `Items`, `Locations` and
+   `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
    module share it. **Whatever opens the menu module names the menu in it first** — nothing is opened by default: your
@@ -40,10 +40,13 @@ make it your own:
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
 5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
-   the Status menu and the save slots show each member's name and portrait from it.
+   the Status menu, the Item menu and the save slots show each member's name and portrait from it.
+6. **Export your Item Database** (RPGFramework.Core) from its inspector: the Item menu reads it, and its kinds' icons,
+   from `StreamingAssets/Items.bin` as it opens, and lets it go as it closes.
 
 **Or make the layouts without the sample**, from **Assets > Create > RPG Framework > Menu > Layouts**: one entry per
-menu, and the save slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the folder selected.
+menu, the save slot and the item slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the
+folder selected.
 They are the sample's, copied as new files of your own. Each refers to your menu stylesheet, found wherever it is by its
 first line, `/* RPG Framework menus */`, or made beside the new layout if the project has none.
 
@@ -169,16 +172,17 @@ Load away, is an edit to the layout and nothing else:
 
 Put a label of the class **`rpg-help-line`** in a menu's layout, and it shows the `help` of the entry the cursor is on,
 in the player's language, empty for an entry with none. A layout without one shows no help. `Menus.uss` places the
-sample's across the top of the party menu and Config.
+sample's across the top of the party menu, Config and the Item menu, where a row's help is its item's description.
 
 **The names are checked before a menu opens.** `[MenuName]` is read only in the editor and left out of a player. The
-provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them) and
-a missing save slot. It shows, too, what a layout names that your project does not hold: an entry opening a menu nothing
+provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them), a
+missing save slot, and a missing item slot where the Item menu has a layout. It shows, too, what a layout names that your project does not hold: an entry opening a menu nothing
 declares, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a save slot showing a value that is not a persistent variable, or a `SaveSlotText` showing one that is not a
 `ULong`; a `PartyMember` showing a slot your `Party` does not hold, a `PartyMemberNumber` showing a field your
-`Roster` lacks, or a member's element outside any `PartyMember`; and an element a menu's UI finds by name (`[LayoutElement]`)
+`Roster` lacks, or a member's element outside any `PartyMember`; an item slot's element outside the item slot; and an
+element a menu's UI finds by name (`[LayoutElement]`)
 that its layout lacks, holds as another type, or binds otherwise. A menu's UI is the class implementing the UI's
 interface its menu's class names; yours, if you bind one in the framework's place. The menu scene is checked the same
 way as it loads in play mode, logging what is wrong, and a player build fails on it. As the menu module enters in
@@ -200,7 +204,7 @@ asset, so is a menu it has no layout for.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load` and `Status` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
+  `Load`, `Status` and `Item` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
   own: the sample's are the starting point. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
@@ -242,7 +246,7 @@ asset, so is a menu it has no layout for.
 - **Config**: music and sound effect volumes and the message speeds, each volume heard live as its slider moves, and
   written when the menu closes.
 - **Language**: every language the game ships, written when the menu closes.
-- **Party**: the menu opened from the field, showing the party, Status, Config, Save and Load, with the location name and a live clock:
+- **Party**: the menu opened from the field, showing the party, Item, Status, Config, Save and Load, with the location name and a live clock:
   the play time as hours and minutes, or the countdown as minutes and seconds in its place while it is on screen, the
   colon blinking once a second. Its choices are entries in its layout, with a help line: Save is offered only when the
   field allows saving, and is greyed out otherwise. Loading from here leaves the field under the menu behind and enters
@@ -259,6 +263,39 @@ asset, so is a menu it has no layout for.
     on, so the layout names `Level`, not a record. The sample's shows the portrait, the name, `Level`, and `Hp` over
     `MaxHp`, the Starter's own fields.
   - **For several pages, or tabs**, bind `IStatusMenu` to a menu of your own, as any menu is replaced.
+- **Item**: the party's items, from the party menu's Item entry: a row for each slot of Core's inventory, in pages,
+  beside the party. It opens on the list, on the first slot, as if Use had been chosen.
+  - **Its commands are entries** naming `command="Use"`, `"Rearrange"` and `"Sort"`, a row along the top: left and
+    right move between them. Cancel on the list goes back to them, on the command the list was opened by, and Cancel
+    there goes back to the party menu.
+  - **The list is a `ScrollView` named `Items`**, shown a page at a time: a page is as many rows as it shows, the
+    sample's ten. Up and down wrap within the page, and left and right turn it, wrapping round the pages. Two
+    labels, `Page` and `Pages`, show the page and how many there are, in the language's digits; the sample puts a
+    `/` between them under the list.
+  - **Use** chooses an item. The menu does not use items, so each plays the error sound.
+  - **Rearrange**: confirm marks a slot, an empty one too, and confirm on another swaps the two. The same item twice —
+    the marked slot itself, or two empty slots — plays the error sound, and Cancel clears the mark.
+  - **Sort** orders the inventory by kind, in the order your Item Database lists its kinds, then in its order of items,
+    empty slots last, and puts the cursor on Use. Bind an `IItemSortOrder` (RPGFramework.Core) of your own for another
+    order.
+  - **Each row has a layout of its own**, the **Item Slot** on your Menu UI Provider. **`ItemIcon`** shows the icon of
+    the item's kind, **`ItemName`** its name, naming the sheet your items' names are in, as `Items`, and
+    **`ItemCount`** how many the party has. An empty slot's row hides what it holds, keeping its place; an item the menu
+    cannot use, or your database does not hold, gives its row the class `rpg-unusable`, grey in `Menus.uss`, and the
+    row Rearrange marks has `rpg-marked`.
+  - **Anything else is an element of your own** implementing `IItemSlotElement`, which is handed each slot's item, as
+    your database defines it, its count and the database — a mark on the items a battle can use, say:
+
+    ```csharp
+    [UxmlElement]
+    public sealed partial class BattleMark : Label, IItemSlotElement
+    {
+        void IItemSlotElement.Show(ItemDefinition item, int count, IItemDatabase items, ILocalisationService localisation)
+        {
+            style.visibility = item != null && item.UsableInBattle ? Visibility.Visible : Visibility.Hidden;
+        }
+    }
+    ```
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.

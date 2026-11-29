@@ -21,5 +21,7 @@ namespace RPGFramework.Menu.Tests
         VisualTreeAsset IMenuUIProvider.GetLayout(ulong menuId) => m_Layouts[menuId];
 
         VisualTreeAsset IMenuUIProvider.SaveSlot => null;
+
+        VisualTreeAsset IMenuUIProvider.ItemSlot => null;
     }
 }

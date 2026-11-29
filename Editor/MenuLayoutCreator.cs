@@ -20,14 +20,16 @@ namespace RPGFramework.Menu.Editor
         private const string STYLESHEET_LINE = "/* RPG Framework menus */";
         private const string TEMPLATE_STYLE  = "<Style src=\"" + STYLESHEET + "\"/>";
 
-        private const string BEGIN    = "BeginMenu";
-        private const string CONFIG   = "ConfigMenu";
-        private const string LANGUAGE = "LanguageMenu";
-        private const string CONTROLS = "ControlsMenu";
-        private const string PARTY    = "PartyMenu";
-        private const string SAVE     = "SaveMenu";
-        private const string SLOT     = "SaveSlot";
-        private const string STATUS   = "StatusMenu";
+        private const string BEGIN     = "BeginMenu";
+        private const string CONFIG    = "ConfigMenu";
+        private const string LANGUAGE  = "LanguageMenu";
+        private const string CONTROLS  = "ControlsMenu";
+        private const string PARTY     = "PartyMenu";
+        private const string SAVE      = "SaveMenu";
+        private const string SLOT      = "SaveSlot";
+        private const string STATUS    = "StatusMenu";
+        private const string ITEM      = "ItemMenu";
+        private const string ITEM_SLOT = "ItemSlot";
 
         [MenuItem(MENU_PATH + "Title Menu")]
         private static void CreateBeginMenu() => CreateOne(BEGIN);
@@ -53,6 +55,12 @@ namespace RPGFramework.Menu.Editor
         [MenuItem(MENU_PATH + "Status Menu")]
         private static void CreateStatusMenu() => CreateOne(STATUS);
 
+        [MenuItem(MENU_PATH + "Item Menu")]
+        private static void CreateItemMenu() => CreateOne(ITEM);
+
+        [MenuItem(MENU_PATH + "Item Slot")]
+        private static void CreateItemSlot() => CreateOne(ITEM_SLOT);
+
         /// <summary>Every layout, and a Menu UI Provider holding them.</summary>
         [MenuItem(MENU_PATH + "All Menus")]
         private static void CreateAll()
@@ -68,7 +76,7 @@ namespace RPGFramework.Menu.Editor
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             VisualTreeAsset    saveSlots  = Create(SAVE, folder, stylesheet);
 
-            layouts.arraySize = 8;
+            layouts.arraySize = 9;
 
             SetLayout(layouts, 0, MenuIds.BEGIN, Create(BEGIN, folder, stylesheet));
             SetLayout(layouts, 1, MenuIds.CONFIG, Create(CONFIG, folder, stylesheet));
@@ -78,8 +86,10 @@ namespace RPGFramework.Menu.Editor
             SetLayout(layouts, 5, MenuIds.SAVE, saveSlots);
             SetLayout(layouts, 6, MenuIds.LOAD, saveSlots);
             SetLayout(layouts, 7, MenuIds.STATUS, Create(STATUS, folder, stylesheet));
+            SetLayout(layouts, 8, MenuIds.ITEM, Create(ITEM, folder, stylesheet));
 
             serialized.FindProperty("m_SaveSlot").objectReferenceValue = Create(SLOT, folder, stylesheet);
+            serialized.FindProperty("m_ItemSlot").objectReferenceValue = Create(ITEM_SLOT, folder, stylesheet);
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             AssetDatabase.SaveAssets();

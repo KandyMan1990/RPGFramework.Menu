@@ -15,9 +15,14 @@ namespace RPGFramework.Menu
         [SerializeField]
         private VisualTreeAsset m_SaveSlot;
 
+        [SerializeField]
+        private VisualTreeAsset m_ItemSlot;
+
         private Dictionary<ulong, VisualTreeAsset> m_ByMenu;
 
         VisualTreeAsset IMenuUIProvider.SaveSlot => m_SaveSlot;
+
+        VisualTreeAsset IMenuUIProvider.ItemSlot => m_ItemSlot;
 
 #if UNITY_EDITOR
         // As it is edited; a player only ever loads it.
@@ -52,7 +57,7 @@ namespace RPGFramework.Menu
         private struct MenuLayout
         {
             [SerializeField]
-            [Tooltip("The menu's name: Begin, Config, Language, Controls, Party, Save or Load for the framework's, or a game's own")]
+            [Tooltip("The menu's name: Begin, Config, Language, Controls, Party, Save, Load, Status or Item for the framework's, or a game's own")]
             private string m_Menu;
 
             [SerializeField]

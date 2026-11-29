@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RPGFramework.Menu.SharedTypes.Constants;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -88,6 +89,11 @@ namespace RPGFramework.Menu.Editor
             if (serialized.FindProperty("m_SaveSlot").objectReferenceValue == null)
             {
                 problems.Add($"{where} has no Save Slot layout, which each row of the Save and Load menus is made from");
+            }
+
+            if (IndexOf(layouts, MenuIds.ITEM) >= 0 && serialized.FindProperty("m_ItemSlot").objectReferenceValue == null)
+            {
+                problems.Add($"{where} has no Item Slot layout, which each row of the Item menu is made from");
             }
         }
 

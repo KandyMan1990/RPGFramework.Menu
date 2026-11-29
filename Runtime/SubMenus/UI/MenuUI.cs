@@ -336,6 +336,15 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
         }
 
+        /// <summary>
+        /// The help line's text while the cursor is on <paramref name="focused" />, which is not an entry, such as a row the
+        /// UI made, in the current language: empty by default.
+        /// </summary>
+        protected virtual string GetHelp(VisualElement focused)
+        {
+            return string.Empty;
+        }
+
         protected virtual void ShowUI(bool isShow)
         {
             m_UIInstance.SetEnabledAndVisible(isShow);
@@ -444,7 +453,13 @@ namespace RPGFramework.Menu.SubMenus.UI
                 entry = m_ChoosingFor;
             }
 
-            string help = entry >= 0 ? m_Entries[entry].Help : null;
+            if (entry < 0)
+            {
+                m_HelpLine.text = GetHelp(focused);
+                return;
+            }
+
+            string help = m_Entries[entry].Help;
 
             m_HelpLine.text = string.IsNullOrEmpty(help) ? string.Empty : m_LocalisationService.Get(help);
         }

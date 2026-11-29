@@ -10,8 +10,8 @@ namespace RPGFramework.Menu.Editor
 {
     /// <summary>
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables and
-    /// help key, the persistent values its save slot shows, and the party's slots and fields its members show — and the elements each menu's UI finds by name that its
-    /// layout lacks. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
+    /// help key, the persistent values its save slot shows, and the party's slots and fields its members show — the
+    /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
     /// variable or key removed, a layout given to another menu, an element renamed, the file edited by hand — and in play
     /// each is a menu that throws as it opens, or a choice that does nothing.
     /// </summary>
@@ -41,6 +41,7 @@ namespace RPGFramework.Menu.Editor
 
                 CheckEntries(where, menu, instance, names, problems);
                 CheckMembers(where, instance, names, problems);
+                CheckItemSlotElements(where, instance, problems);
 
                 if (ui != null)
                 {
@@ -54,6 +55,7 @@ namespace RPGFramework.Menu.Editor
 
                 CheckSaveSlot($"{slot.name} (the save slot)", instance, names, problems);
                 CheckMembers($"{slot.name} (the save slot)", instance, names, problems);
+                CheckItemSlotElements($"{slot.name} (the save slot)", instance, problems);
             }
         }
 
@@ -210,6 +212,24 @@ namespace RPGFramework.Menu.Editor
                     {
                         CheckField(where, number.Field, names, problems);
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// The problems of the item slot elements in <paramref name="layout" />, which is not the item slot's: only that
+        /// layout's are handed the item they show. An item's name naming no sheet is Localisation's check to report, as
+        /// any dynamic text's is.
+        /// </summary>
+        internal static void CheckItemSlotElements(string where, VisualElement layout, List<string> problems)
+        {
+            List<VisualElement> elements = layout.Query<VisualElement>().ToList();
+
+            for (int i = 0; i < elements.Count; i++)
+            {
+                if (elements[i] is IItemSlotElement)
+                {
+                    problems.Add($"{where}: an item slot element, {elements[i].GetType().Name}, is outside the item slot's layout, which gives it the item it shows");
                 }
             }
         }

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.Input;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SubMenus;
@@ -25,6 +26,12 @@ namespace RPGFramework.Menu
         /// something of the save.
         /// </summary>
         VisualTreeAsset SaveSlot { get; }
+
+        /// <summary>
+        /// The layout of one row of the Item menu, each of its <see cref="IItemSlotElement" />s showing something of the
+        /// slot's item.
+        /// </summary>
+        VisualTreeAsset ItemSlot { get; }
     }
 
     /// <summary>
@@ -53,6 +60,21 @@ namespace RPGFramework.Menu
         /// empty slot, and null for a character the game's database does not hold.
         /// </summary>
         void Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation);
+    }
+
+    /// <summary>
+    /// An element of an item slot's layout that shows something of the item in the slot, filled as the slot is shown and
+    /// again as the language changes. The framework's show the icon of the item's kind, its name and how many the party
+    /// has; a game's own implements this.
+    /// </summary>
+    public interface IItemSlotElement
+    {
+        /// <summary>
+        /// Shows <paramref name="count" /> of <paramref name="item" />, as <paramref name="items" /> defines it, its text
+        /// in <paramref name="localisation" />'s language: null and 0 for an empty slot, and null for an item the database
+        /// does not hold.
+        /// </summary>
+        void Show(ItemDefinition item, int count, IItemDatabase items, ILocalisationService localisation);
     }
 
     /// <summary>
@@ -235,6 +257,18 @@ namespace RPGFramework.Menu
     {
     }
 
+    /// <summary>
+    /// The Item menu: the party's items, a row a slot in pages, used, rearranged and sorted by the commands its layout
+    /// holds.
+    /// </summary>
+    [MenuName(MenuIds.ITEM)]
+    [MenuCommand(ItemMenuCommands.USE)]
+    [MenuCommand(ItemMenuCommands.REARRANGE)]
+    [MenuCommand(ItemMenuCommands.SORT)]
+    public interface IItemMenu : IMenu
+    {
+    }
+
     /// <summary>The Language menu's UI.</summary>
     public interface ILanguageMenuUI : IMenuUI
     {
@@ -320,6 +354,39 @@ namespace RPGFramework.Menu
 
         /// <summary>Shows the member in roster record <paramref name="record" /> of the playthrough; -1 for none.</summary>
         void ShowMember(SavePreview playthrough, int record);
+    }
+
+    /// <summary>
+    /// The Item menu's UI: its commands are its layout's entries, beside a row for each slot of the inventory, laid out
+    /// as <see cref="IMenuUIProvider.ItemSlot" />, in pages of as many rows as its list shows.
+    /// </summary>
+    public interface IItemMenuUI : IMenuUI
+    {
+        /// <summary>Raised with a slot's place as the player chooses its row.</summary>
+        event Action<int> OnSlotChosen;
+
+        /// <summary>The slot whose row the cursor is on; -1 while it is on anything else.</summary>
+        int FocusedSlot { get; }
+
+        /// <summary>
+        /// The inventory the rows show, a row a slot, and the database defining its items; set before the UI enters.
+        /// </summary>
+        void SetItems(IInventoryStore inventory, IItemDatabase items);
+
+        /// <summary>Shows every slot again, as the inventory holds it now.</summary>
+        void ShowSlots();
+
+        /// <summary>Shows the party, each of the layout's <see cref="UI.PartyMember" />s its slot of the playthrough.</summary>
+        void ShowParty(SavePreview playthrough);
+
+        /// <summary>Marks a slot as the one rearranging moves, or clears its mark.</summary>
+        void SetSlotMarked(int slot, bool marked);
+
+        /// <summary>Moves the cursor to a slot's row.</summary>
+        void FocusSlot(int slot);
+
+        /// <summary>Moves the cursor to an entry, by its place among <see cref="IMenuUI.Entries" />.</summary>
+        void FocusEntry(int entry);
     }
 
     /// <summary>The save slots' UI, shared by the Save and Load menus.</summary>

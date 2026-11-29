@@ -29,7 +29,8 @@ namespace RPGFramework.Menu
                           { MenuIds.Party, typeof(IPartyMenu) },
                           { MenuIds.Save, typeof(ISaveMenu) },
                           { MenuIds.Load, typeof(ILoadMenu) },
-                          { MenuIds.Status, typeof(IStatusMenu) }
+                          { MenuIds.Status, typeof(IStatusMenu) },
+                          { MenuIds.Item, typeof(IItemMenu) }
                       };
         }
 
