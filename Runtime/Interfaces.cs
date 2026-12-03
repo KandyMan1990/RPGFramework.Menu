@@ -149,7 +149,7 @@ namespace RPGFramework.Menu
 
         /// <summary>
         /// Raised as the UI has found its layout's entries, before the cursor is put on one, for the menu to grey those it
-        /// does not offer.
+        /// does not offer, and act on anything else they name.
         /// </summary>
         event Action OnEntriesFound;
 
@@ -369,12 +369,22 @@ namespace RPGFramework.Menu
         int FocusedSlot { get; }
 
         /// <summary>
-        /// The inventory the rows show, a row a slot, and the database defining its items; set before the UI enters.
+        /// Which items each entry lists, in the order of <see cref="IMenuUI.Entries" />: the kinds an
+        /// <see cref="UI.ItemMenuEntry" /> names, every slot for any other entry. Found with the entries.
+        /// </summary>
+        IReadOnlyList<ItemListKinds> Lists { get; }
+
+        /// <summary>
+        /// The inventory the rows show and the database defining its items; set before the UI enters.
         /// </summary>
         void SetItems(IInventoryStore inventory, IItemDatabase items);
 
-        /// <summary>Shows every slot again, as the inventory holds it now.</summary>
-        void ShowSlots();
+        /// <summary>
+        /// Lists the slots <paramref name="listed" /> marks, a slot to a row in the inventory's order, as the inventory
+        /// holds them now, showing the page the cursor is on, or the first while it is off the list. Until it is called,
+        /// every slot is listed.
+        /// </summary>
+        void ShowSlots(bool[] listed);
 
         /// <summary>Shows the party, each of the layout's <see cref="UI.PartyMember" />s its slot of the playthrough.</summary>
         void ShowParty(SavePreview playthrough);
@@ -382,7 +392,7 @@ namespace RPGFramework.Menu
         /// <summary>Marks a slot as the one rearranging moves, or clears its mark.</summary>
         void SetSlotMarked(int slot, bool marked);
 
-        /// <summary>Moves the cursor to a slot's row.</summary>
+        /// <summary>Moves the cursor to a listed slot's row.</summary>
         void FocusSlot(int slot);
 
         /// <summary>Moves the cursor to an entry, by its place among <see cref="IMenuUI.Entries" />.</summary>

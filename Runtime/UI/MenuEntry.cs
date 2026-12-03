@@ -12,10 +12,11 @@ namespace RPGFramework.Menu.UI
     /// else the layout puts in it. It opens a menu, by name, or runs a command the menu carries out itself, or neither,
     /// for its menu to handle; it may have the player choose a party member first, for the menu it opens; it is greyed
     /// while any variable <see cref="When" /> names is false; and its help is the text <see cref="Help" /> names, shown in
-    /// the menu's help line while the cursor is on it.
+    /// the menu's help line while the cursor is on it. A menu's own entry derives from it for attributes of its own, as
+    /// <see cref="ItemMenuEntry" /> does.
     /// </summary>
     [UxmlElement]
-    public sealed partial class MenuEntry : VisualElement
+    public partial class MenuEntry : VisualElement
     {
         private const string ENTRY_CLASS = "rpg-menu-entry";
         private const string LABEL_CLASS = "rpg-ui-label";

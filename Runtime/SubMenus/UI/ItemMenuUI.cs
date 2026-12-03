@@ -45,13 +45,19 @@ namespace RPGFramework.Menu.SubMenus.UI
         private IInventoryStore      m_Inventory;
         private IItemDatabase        m_Database;
         private MenuEntry[]          m_Commands;
+        private ItemListKinds[]      m_Lists;
         private VisualElement[]      m_Rows;
         private VisualElement[]      m_RowLayouts;
         private IItemSlotElement[][] m_SlotElements;
         private ItemDefinition[]     m_Shown;
         private SavePreview          m_Playthrough;
         private int                  m_RowsPerPage;
-        private int                  m_PageSlot;
+        private int                  m_PageRow;
+
+        // A row a slot, laid out once: the first rows show the slots listed, in order, and the rest nothing, so a page
+        // is always where the list was laid out.
+        private int[] m_RowSlots;
+        private int   m_ListedCount;
 
         public ItemMenuUI(IMenuUIProvider      uiProvider,
                           ILocalisationService localisationService,
@@ -64,18 +70,31 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Inventory    = null;
             m_Database     = null;
             m_Commands     = Array.Empty<MenuEntry>();
+            m_Lists        = Array.Empty<ItemListKinds>();
             m_Rows         = Array.Empty<VisualElement>();
             m_RowLayouts   = Array.Empty<VisualElement>();
             m_SlotElements = Array.Empty<IItemSlotElement[]>();
             m_Shown        = Array.Empty<ItemDefinition>();
             m_Playthrough  = null;
             m_RowsPerPage  = 0;
-            m_PageSlot     = 0;
+            m_PageRow      = 0;
+            m_RowSlots     = Array.Empty<int>();
+            m_ListedCount  = 0;
         }
 
-        int IItemMenuUI.FocusedSlot => FocusedSlot;
+        int IItemMenuUI.FocusedSlot
+        {
+            get
+            {
+                int row = FocusedRow;
 
-        private int FocusedSlot => Array.IndexOf(m_Rows, m_UIInstance.focusController.focusedElement as VisualElement);
+                return row >= 0 ? m_RowSlots[row] : -1;
+            }
+        }
+
+        IReadOnlyList<ItemListKinds> IItemMenuUI.Lists => m_Lists;
+
+        private int FocusedRow => Array.IndexOf(m_Rows, m_UIInstance.focusController.focusedElement as VisualElement);
 
         void IItemMenuUI.SetItems(IInventoryStore inventory, IItemDatabase items)
         {
@@ -83,9 +102,36 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Database  = items;
         }
 
-        void IItemMenuUI.ShowSlots()
+        void IItemMenuUI.ShowSlots(bool[] listed)
         {
+            int count = 0;
+
+            for (int slot = 0; slot < listed.Length; slot++)
+            {
+                if (listed[slot])
+                {
+                    m_RowSlots[count++] = slot;
+                }
+            }
+
+            for (int row = 0; row < m_Rows.Length; row++)
+            {
+                m_Rows[row].focusable = row < count;
+
+                if (row >= count)
+                {
+                    m_RowSlots[row] = -1;
+                }
+            }
+
+            m_ListedCount = count;
+
+            LinkPages();
             Localise();
+
+            int focused = FocusedRow;
+
+            ShowPageOf(focused >= 0 ? focused : 0);
         }
 
         void IItemMenuUI.ShowParty(SavePreview playthrough)
@@ -97,12 +143,12 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         void IItemMenuUI.SetSlotMarked(int slot, bool marked)
         {
-            m_Rows[slot].EnableInClassList(MARKED_CLASS, marked);
+            m_Rows[RowOf(slot)].EnableInClassList(MARKED_CLASS, marked);
         }
 
         void IItemMenuUI.FocusSlot(int slot)
         {
-            m_Rows[slot].Focus();
+            m_Rows[RowOf(slot)].Focus();
         }
 
         void IItemMenuUI.FocusEntry(int entry)
@@ -111,7 +157,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // It opens on the list, as if Use had been chosen.
-        protected override VisualElement GetDefaultFocusedElement() => m_Rows.Length > 0 ? m_Rows[0] : base.GetDefaultFocusedElement();
+        protected override VisualElement GetDefaultFocusedElement() => m_ListedCount > 0 ? m_Rows[0] : base.GetDefaultFocusedElement();
 
         // A slot's layout is cloned per slot once the UI is hooked up, after the sheets load, so one is cloned to find its
         // sheets, beside those the database's names and descriptions are in.
@@ -163,7 +209,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             for (int i = 0; i < m_Rows.Length; i++)
             {
-                ShowSlot(i);
+                ShowRow(i);
             }
 
             ShowPageNumber();
@@ -172,16 +218,18 @@ namespace RPGFramework.Menu.SubMenus.UI
         // A row's help is what its item does; an empty row has none.
         protected override string GetHelp(VisualElement focused)
         {
-            int            slot = Array.IndexOf(m_Rows, focused);
-            ItemDefinition item = slot >= 0 ? m_Shown[slot] : null;
+            int            row  = Array.IndexOf(m_Rows, focused);
+            ItemDefinition item = row >= 0 ? m_Shown[row] : null;
 
             return item != null && m_LocalisationService.TryGet(item.DescriptionKey, out string help) ? help : string.Empty;
         }
 
-        // The commands are a row: left and right move between them, wrapping, and up and down go nowhere.
+        // The commands are a row: left and right move between them, wrapping, and up and down go nowhere. Each lists the
+        // kinds it names, every slot for an entry naming none.
         private void LinkCommands()
         {
             m_Commands = m_UIInstance.Query<MenuEntry>().ToList().ToArray();
+            m_Lists    = new ItemListKinds[m_Commands.Length];
 
             m_Selection.LinkRow(m_Commands, true);
 
@@ -189,10 +237,12 @@ namespace RPGFramework.Menu.SubMenus.UI
             {
                 m_Selection.SetNeighbour(m_Commands[i], NavigationMoveEvent.Direction.Up,   null);
                 m_Selection.SetNeighbour(m_Commands[i], NavigationMoveEvent.Direction.Down, null);
+
+                m_Lists[i] = m_Commands[i] is ItemMenuEntry entry ? entry.ToListKinds() : new ItemListKinds(Array.Empty<ulong>(), false);
             }
         }
 
-        // One page of every row until the list is laid out and its page measured. Whatever the layout holds in the list is
+        // One page of every slot until the list is laid out and its page measured. Whatever the layout holds in the list is
         // there for the UI Builder to show, and goes.
         private void AddRows()
         {
@@ -204,44 +254,48 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_RowLayouts   = new VisualElement[slots];
             m_SlotElements = new IItemSlotElement[slots][];
             m_Shown        = new ItemDefinition[slots];
+            m_RowSlots     = new int[slots];
 
             for (int i = 0; i < slots; i++)
             {
-                int               slot   = i;
-                VisualElement     row    = new VisualElement();
-                TemplateContainer layout = m_UIProvider.ItemSlot.Instantiate();
+                int               row     = i;
+                VisualElement     element = new VisualElement();
+                TemplateContainer layout  = m_UIProvider.ItemSlot.Instantiate();
 
-                row.Add(layout);
+                element.Add(layout);
 
-                m_Selection.RegisterChosen(row, () => m_OnSlotChosen?.Invoke(slot));
-                row.RegisterCallback<FocusInEvent>(_ => ShowPageOf(slot));
+                m_Selection.RegisterChosen(element, () => m_OnSlotChosen?.Invoke(m_RowSlots[row]));
+                element.RegisterCallback<FocusInEvent>(_ => ShowPageOf(row));
 
-                m_Items.Add(row);
+                m_Items.Add(element);
 
-                m_Rows[i]         = row;
+                m_Rows[i]         = element;
                 m_RowLayouts[i]   = layout;
                 m_SlotElements[i] = FindSlotElements(layout);
+                m_RowSlots[i]     = i;
             }
 
+            m_ListedCount = slots;
             m_RowsPerPage = slots;
 
             LinkPages();
         }
 
-        // An empty slot hides what its row holds, keeping its height; an item the menu cannot use, or no database holds, is
-        // greyed.
-        private void ShowSlot(int slot)
+        // An empty slot hides what its row holds, keeping its height, as does a row listing no slot; an item the menu
+        // cannot use, or no database holds, is greyed.
+        private void ShowRow(int row)
         {
-            ulong          item       = m_Inventory.GetSlotItem(slot);
-            int            count      = m_Inventory.GetSlotCount(slot);
+            int            slot       = m_RowSlots[row];
+            ulong          item       = slot >= 0 ? m_Inventory.GetSlotItem(slot) : 0;
+            int            count      = slot >= 0 ? m_Inventory.GetSlotCount(slot) : 0;
             ItemDefinition definition = m_Database.TryGetDefinition(item, out ItemDefinition found) ? found : null;
 
-            m_Shown[slot] = definition;
+            m_Shown[row] = definition;
 
-            m_RowLayouts[slot].style.visibility = item == 0 ? Visibility.Hidden : Visibility.Visible;
-            m_Rows[slot].EnableInClassList(UNUSABLE_CLASS, item != 0 && (definition == null || !definition.UsableInMenu));
+            m_RowLayouts[row].style.visibility = item == 0 ? Visibility.Hidden : Visibility.Visible;
+            m_Rows[row].EnableInClassList(UNUSABLE_CLASS, item != 0 && (definition == null || !definition.UsableInMenu));
 
-            IItemSlotElement[] elements = m_SlotElements[slot];
+            IItemSlotElement[] elements = m_SlotElements[row];
 
             for (int i = 0; i < elements.Length; i++)
             {
@@ -250,18 +304,18 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // Up and down wrap within a page; left and right go to the same row of the page before or after, wrapping round
-        // the pages, or to the last row of a shorter last page.
+        // the pages, or to the last row of a shorter last page. Only the rows listing a slot are linked.
         private void LinkPages()
         {
-            int slots = m_Rows.Length;
+            int rows  = m_ListedCount;
             int pages = PageCount;
 
-            for (int i = 0; i < slots; i++)
+            for (int i = 0; i < rows; i++)
             {
                 int page     = i    / m_RowsPerPage;
                 int first    = page * m_RowsPerPage;
-                int last     = math.min(first + m_RowsPerPage, slots) - 1;
-                int place    = i                                      - first;
+                int last     = math.min(first + m_RowsPerPage, rows) - 1;
+                int place    = i                                     - first;
                 int previous = PlaceOn((page + pages - 1) % pages, place);
                 int next     = PlaceOn((page         + 1) % pages, place);
 
@@ -272,17 +326,22 @@ namespace RPGFramework.Menu.SubMenus.UI
             }
         }
 
-        private int PageCount => (m_Rows.Length + m_RowsPerPage - 1) / m_RowsPerPage;
+        // An empty list is one page, shown as the first of one.
+        private int PageCount => math.max(1, PagesOf(m_ListedCount));
 
-        private int PlaceOn(int page, int place) => math.min(page * m_RowsPerPage + place, m_Rows.Length - 1);
+        private int PagesOf(int rows) => (rows + m_RowsPerPage - 1) / m_RowsPerPage;
 
-        private void Link(int slot, NavigationMoveEvent.Direction direction, int neighbour)
+        private int PlaceOn(int page, int place) => math.min(page * m_RowsPerPage + place, m_ListedCount - 1);
+
+        private int RowOf(int slot) => Array.IndexOf(m_RowSlots, slot);
+
+        private void Link(int row, NavigationMoveEvent.Direction direction, int neighbour)
         {
-            m_Selection.SetNeighbour(m_Rows[slot], direction, neighbour == slot ? null : m_Rows[neighbour]);
+            m_Selection.SetNeighbour(m_Rows[row], direction, neighbour == row ? null : m_Rows[neighbour]);
         }
 
-        // A page is as many rows as the list's view shows, every row one slot layout high. The last page is padded out to
-        // a whole one, so it too shows from its first row.
+        // A page is as many rows as the list's view shows, every row one slot layout high. The rows are padded out to whole
+        // pages, so the last page too shows from its first row, however few a list's rows are.
         private void OnListResized(GeometryChangedEvent evt)
         {
             float pitch = m_Rows.Length > 1 ? m_Rows[1].layout.y - m_Rows[0].layout.y : m_Rows[0].layout.height;
@@ -302,20 +361,20 @@ namespace RPGFramework.Menu.SubMenus.UI
                 LinkPages();
             }
 
-            m_Items.contentContainer.style.paddingBottom = (PageCount * m_RowsPerPage - m_Rows.Length) * pitch;
+            m_Items.contentContainer.style.paddingBottom = (PagesOf(m_Rows.Length) * m_RowsPerPage - m_Rows.Length) * pitch;
 
-            int focused = FocusedSlot;
+            int focused = FocusedRow;
 
-            ShowPageOf(focused >= 0 ? focused : m_PageSlot);
+            ShowPageOf(focused >= 0 ? focused : m_PageRow);
         }
 
         // The list shows a page at a time, as the cursor moves onto it, and stays on it while the cursor is on the
         // commands.
-        private void ShowPageOf(int slot)
+        private void ShowPageOf(int row)
         {
-            float top = m_Rows[slot / m_RowsPerPage * m_RowsPerPage].layout.y;
+            float top = m_Rows[row / m_RowsPerPage * m_RowsPerPage].layout.y;
 
-            m_PageSlot = slot;
+            m_PageRow = row;
 
             if (!float.IsNaN(top))
             {
@@ -328,7 +387,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         // The page shown and how many there are, in the language's digits.
         private void ShowPageNumber()
         {
-            int page = m_PageSlot / m_RowsPerPage + 1;
+            int page = m_PageRow / m_RowsPerPage + 1;
 
             m_Page.text  = MenuFormat.Number(page,      m_LocalisationService);
             m_Pages.text = MenuFormat.Number(PageCount, m_LocalisationService);

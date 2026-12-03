@@ -9,8 +9,8 @@ using UnityEngine.UIElements;
 namespace RPGFramework.Menu.Editor
 {
     /// <summary>
-    /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables and
-    /// help key, the persistent values its save slot shows, and the party's slots and fields its members show — the
+    /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
+    /// key and, on the Item menu's, kinds, the persistent values its save slot shows, and the party's slots and fields its members show — the
     /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
     /// variable or key removed, a layout given to another menu, an element renamed, the file edited by hand — and in play
     /// each is a menu that throws as it opens, or a choice that does nothing.
@@ -111,6 +111,11 @@ namespace RPGFramework.Menu.Editor
                 if (!string.IsNullOrEmpty(entry.Help))
                 {
                     CheckHelp(which, entry.Help, names, problems);
+                }
+
+                if (entry is ItemMenuEntry itemEntry)
+                {
+                    CheckKinds(which, itemEntry, names, problems);
                 }
             }
         }
@@ -315,6 +320,42 @@ namespace RPGFramework.Menu.Editor
             else if (!names.HasKey(help))
             {
                 problems.Add($"{which} has the help key {help}, which no sheet holds");
+            }
+        }
+
+        // Naming both, it lists only its kinds.
+        private static void CheckKinds(string which, ItemMenuEntry entry, LayoutNames names, List<string> problems)
+        {
+            bool only   = entry.Kinds       != null && entry.Kinds.Length       > 0;
+            bool except = entry.ExceptKinds != null && entry.ExceptKinds.Length > 0;
+
+            if (only && except)
+            {
+                problems.Add($"{which} names both kinds and except-kinds: it lists only its kinds, and except-kinds is ignored");
+            }
+
+            CheckKindNames(which, "kinds", entry.Kinds, names, problems);
+            CheckKindNames(which, "except-kinds", entry.ExceptKinds, names, problems);
+        }
+
+        // Among several names Unity keeps an empty one, which a row of the UI Builder's list left at None writes.
+        private static void CheckKindNames(string which, string attribute, string[] kinds, LayoutNames names, List<string> problems)
+        {
+            if (kinds == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                if (string.IsNullOrEmpty(kinds[i]))
+                {
+                    problems.Add($"{which} has an empty name in its {attribute}, a row left at None");
+                }
+                else if (!names.IsItemKind(kinds[i]))
+                {
+                    problems.Add($"{which} names the kind '{kinds[i]}' in its {attribute}, which the item database does not declare");
+                }
             }
         }
 

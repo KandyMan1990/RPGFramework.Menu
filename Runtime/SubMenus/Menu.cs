@@ -189,7 +189,7 @@ namespace RPGFramework.Menu.SubMenus
             }
             else if (choice.Command != 0)
             {
-                OnCommand(choice.Command);
+                OnCommand(choice.Command, entry);
             }
         }
 
@@ -225,10 +225,15 @@ namespace RPGFramework.Menu.SubMenus
         }
 
         /// <summary>
-        /// An offered entry naming <paramref name="command" />, the hash of its name, was chosen: work the menu carries out
-        /// itself, playing its own sound, as the title's New Game and Quit.
+        /// An offered entry naming a command was chosen: work the menu carries out itself, playing its own sound, as the
+        /// title's New Game and Quit.
         /// </summary>
-        protected virtual void OnCommand(ulong command)
+        /// <param name="command">The hash of the command's name.</param>
+        /// <param name="entry">
+        /// The entry's place among the UI's entries, which tells apart two naming one command, as the Item menu's lists by
+        /// kind do.
+        /// </param>
+        protected virtual void OnCommand(ulong command, int entry)
         {
         }
 

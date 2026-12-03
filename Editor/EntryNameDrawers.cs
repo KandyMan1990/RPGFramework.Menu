@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RPGFramework.Core.Editor;
 using RPGFramework.Menu.UI;
 using UnityEditor;
 using UnityEngine.UIElements;
@@ -88,6 +89,27 @@ namespace RPGFramework.Menu.Editor
             }
 
             return name;
+        }
+    }
+
+    /// <summary>
+    /// One of an Item menu entry's <c>kinds</c> or <c>except-kinds</c>, picked from the kinds the project's item database
+    /// declares.
+    /// </summary>
+    [CustomPropertyDrawer(typeof(DeclaredItemKindAttribute))]
+    internal sealed class DeclaredItemKindDrawer : PropertyDrawer
+    {
+        public override VisualElement CreatePropertyGUI(SerializedProperty property)
+        {
+            IReadOnlyList<string> kinds = ((IItemNames)new ItemNames()).Kinds;
+            string[]              names = new string[kinds.Count];
+
+            for (int i = 0; i < kinds.Count; i++)
+            {
+                names[i] = kinds[i];
+            }
+
+            return NameDropdown.Create(property, names, name => name);
         }
     }
 }

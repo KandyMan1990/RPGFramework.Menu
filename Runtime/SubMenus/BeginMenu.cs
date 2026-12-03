@@ -80,7 +80,7 @@ namespace RPGFramework.Menu.SubMenus
             return menuId != MenuIds.Load || m_SaveDataService.GetListOfSaveFiles().Length > 0;
         }
 
-        protected override void OnCommand(ulong command)
+        protected override void OnCommand(ulong command, int entry)
         {
             if (command == BeginMenuCommands.NewGame)
             {

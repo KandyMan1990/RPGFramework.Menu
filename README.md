@@ -148,7 +148,8 @@ Load away, is an edit to the layout and nothing else:
   and Cancel goes back to the entry. With nobody shown, choosing the entry plays the error sound. The menu it opens
   reads the member from `IChosenMemberStore`.
 - **`command`**, instead, names work the menu carries out itself — the title's `NewGame` and `Quit`. A menu of your own
-  carries out its commands by overriding `OnCommand`, playing its own sound, and declares each on its interface,
+  carries out its commands by overriding `OnCommand`, handed the command and the entry's place among the layout's
+  entries, playing its own sound, and declares each on its interface,
   `[MenuCommand("Credits")]` beside its `[MenuName]`, so the UI Builder offers it.
 - **`when`** names Bool variables in your variable map, one or several separated by commas —
   `when="HasMenuAbility, GfUnsealed"`: while any is false the entry is greyed — still on the cursor's path, choosing
@@ -264,9 +265,9 @@ asset, so is a menu it has no layout for.
     `MaxHp`, the Starter's own fields.
   - **For several pages, or tabs**, bind `IStatusMenu` to a menu of your own, as any menu is replaced.
 - **Item**: the party's items, from the party menu's Item entry: a row for each slot of Core's inventory, in pages,
-  beside the party. It opens on the list, on the first slot, as if Use had been chosen.
+  beside the party. It opens on the list, on its first row, as if Use had been chosen.
   - **Its commands are entries** naming `command="Use"`, `"Rearrange"` and `"Sort"`, a row along the top: left and
-    right move between them. Cancel on the list goes back to them, on the command the list was opened by, and Cancel
+    right move between them. Cancel on the list goes back to them, on the entry the list was opened by, and Cancel
     there goes back to the party menu.
   - **The list is a `ScrollView` named `Items`**, shown a page at a time: a page is as many rows as it shows, the
     sample's ten. Up and down wrap within the page, and left and right turn it, wrapping round the pages. Two
@@ -278,6 +279,22 @@ asset, so is a menu it has no layout for.
   - **Sort** orders the inventory by kind, in the order your Item Database lists its kinds, then in its order of items,
     empty slots last, and puts the cursor on Use. Bind an `IItemSortOrder` (RPGFramework.Core) of your own for another
     order.
+  - **Lists by kind**: an entry may list only some of the party's items, by the kinds your Item Database declares. Make
+    it an **`ItemMenuEntry`** and name **`kinds`**, the only kinds it lists, packed with no blank rows, or
+    **`except-kinds`**, the kinds it leaves out, every other slot listed, empty ones as blank rows so Rearrange can
+    still move an item into a gap. Several are separated by commas, and the UI Builder offers each from your
+    database's kinds. An entry naming neither, or a plain `MenuEntry`, lists every slot, as the sample's one list
+    does. So a key items list is one more entry with the command Use:
+
+    ```xml
+    <RPGFramework.Menu.UI.ItemMenuEntry command="Use" except-kinds="Key" help="ItemMenu/UseHelp" text="Use"/>
+    <RPGFramework.Menu.UI.ItemMenuEntry command="Use" kinds="Key" help="ItemMenu/KeyItemsHelp" text="Key Items"/>
+    ```
+
+    The menu opens on what the first Use entry lists, and choosing Use or Rearrange shows what its entry lists; with
+    nothing listed, it plays the error sound and the cursor stays on the entry. Rearrange in a packed list swaps the
+    two slots its rows stand for, and Sort always sorts the whole inventory, then lists what the first Use entry does.
+    Tabs, as a modern game shows its categories, are the same entries laid out as tabs.
   - **Each row has a layout of its own**, the **Item Slot** on your Menu UI Provider. **`ItemIcon`** shows the icon of
     the item's kind, **`ItemName`** its name, naming the sheet your items' names are in, as `Items`, and
     **`ItemCount`** how many the party has. An empty slot's row hides what it holds, keeping its place; an item the menu

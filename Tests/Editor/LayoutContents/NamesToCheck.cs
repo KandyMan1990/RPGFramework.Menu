@@ -13,13 +13,18 @@ using Object = UnityEngine.Object;
 namespace RPGFramework.Menu.Tests.LayoutContents
 {
     /// <summary>
-    /// A project's names as the Menu Sample's are: the framework's menus and the title's commands, a new variable map
-    /// holding the variables the framework requires, and the party menu's sheet holding one help key. No menu's UI is
-    /// known unless one is named, so only what a test asks for is checked of a layout's elements.
+    /// A project's names as the Menu Sample's are: the framework's menus, the title's commands and the Item menu's Use, a
+    /// new variable map holding the variables the framework requires, the party menu's sheet holding one help key, and
+    /// an item database declaring two kinds. No menu's UI is known unless one is named, so only what a test asks for is
+    /// checked of a layout's elements.
     /// </summary>
     internal sealed class NamesToCheck
     {
         internal const string HELP = "PartyMenu/SaveHelp";
+
+        internal const string RECOVERY = "Recovery";
+
+        internal const string KEY = "Key";
 
         private readonly VariableMapAsset       m_Map;
         private readonly LocalisationSheetAsset m_Sheet;
@@ -55,10 +60,11 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             DeclaredMenuCommand[] commands =
             {
                 new DeclaredMenuCommand(BeginMenuCommands.NEW_GAME, MenuIds.BEGIN),
-                new DeclaredMenuCommand(BeginMenuCommands.QUIT, MenuIds.BEGIN)
+                new DeclaredMenuCommand(BeginMenuCommands.QUIT, MenuIds.BEGIN),
+                new DeclaredMenuCommand(ItemMenuCommands.USE, MenuIds.ITEM)
             };
 
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet });
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY });
         }
 
         internal LayoutNames Names => m_Names;
