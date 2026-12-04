@@ -41,6 +41,7 @@ namespace RPGFramework.Menu.Editor
 
                 CheckEntries(where, menu, instance, names, problems);
                 CheckMembers(where, instance, names, problems);
+                CheckJoinedCount(where, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
 
                 if (ui != null)
@@ -179,9 +180,9 @@ namespace RPGFramework.Menu.Editor
         }
 
         /// <summary>
-        /// The problems of the party members a layout shows: each slot one the map's party holds, each element inside a
-        /// party slot's member or the member a menu shows, neither inside the other, and each field a number shows one of
-        /// the roster's records.
+        /// The problems of the party members a layout shows: each slot one the map's party holds, or each place among those
+        /// who have joined one its roster holds, each element inside a party member or the member a menu shows, neither
+        /// inside the other, and each field a number shows one of the roster's records.
         /// </summary>
         internal static void CheckMembers(string where, VisualElement layout, LayoutNames names, List<string> problems)
         {
@@ -193,9 +194,9 @@ namespace RPGFramework.Menu.Editor
 
                 if (element is PartyMember member)
                 {
-                    if (names.HasVariableMap && !HoldsSlot(member.PartySlot, names))
+                    if (names.HasVariableMap)
                     {
-                        problems.Add($"{where}: a {nameof(PartyMember)} shows slot {member.PartySlot}, which the map's {CoreVariables.PARTY} does not hold");
+                        CheckPlace(where, member, names, problems);
                     }
 
                     if (member.GetFirstAncestorOfType<ChosenMember>() != null)
@@ -222,6 +223,36 @@ namespace RPGFramework.Menu.Editor
         }
 
         /// <summary>
+        /// A menu layout whose joined party members are fewer than the roster's records: a member who joined after the last
+        /// shown could never be chosen. A save slot is not checked, as nobody is chosen there.
+        /// </summary>
+        internal static void CheckJoinedCount(string where, VisualElement layout, LayoutNames names, List<string> problems)
+        {
+            if (!names.HasVariableMap)
+            {
+                return;
+            }
+
+            List<PartyMember> members = layout.Query<PartyMember>().ToList();
+            int               joined  = 0;
+
+            for (int i = 0; i < members.Count; i++)
+            {
+                if (members[i].Joined)
+                {
+                    joined++;
+                }
+            }
+
+            int records = RosterRecords(names);
+
+            if (joined > 0 && joined < records)
+            {
+                problems.Add($"{where}: it shows {joined} joined {nameof(PartyMember)}s, fewer than the {records} records of the map's {CoreVariables.ROSTER}, so a member who joined after the last shown could never be chosen");
+            }
+        }
+
+        /// <summary>
         /// The problems of the item slot elements in <paramref name="layout" />, which is not the item slot's: only that
         /// layout's are handed the item they show. An item's name naming no sheet is Localisation's check to report, as
         /// any dynamic text's is.
@@ -239,6 +270,26 @@ namespace RPGFramework.Menu.Editor
             }
         }
 
+        private static void CheckPlace(string where, PartyMember member, LayoutNames names, List<string> problems)
+        {
+            if (!member.Joined)
+            {
+                if (!HoldsSlot(member.Place, names))
+                {
+                    problems.Add($"{where}: a {nameof(PartyMember)} shows slot {member.Place}, which the map's {CoreVariables.PARTY} does not hold");
+                }
+
+                return;
+            }
+
+            int records = RosterRecords(names);
+
+            if (member.Place < 0 || member.Place >= records)
+            {
+                problems.Add($"{where}: a joined {nameof(PartyMember)} shows place {member.Place}, past the {records} records of the map's {CoreVariables.ROSTER}");
+            }
+        }
+
         // A party of one is listed as the map lists any single value, by its name alone.
         private static bool HoldsSlot(int slot, LayoutNames names)
         {
@@ -251,6 +302,24 @@ namespace RPGFramework.Menu.Editor
             bool partyOfOne = slot == 0 && names.TryGetPersistentWidth(CoreVariables.PARTY, out VariableWidth _);
 
             return listed || partyOfOne;
+        }
+
+        // How many records the map's roster has, each listed with its Joined; a roster of one as Roster.Joined.
+        private static int RosterRecords(LayoutNames names)
+        {
+            if (names.TryGetPersistentWidth(VariablePath.Field(CoreVariables.ROSTER, CoreVariables.ROSTER_JOINED), out VariableWidth _))
+            {
+                return 1;
+            }
+
+            int records = 0;
+
+            while (names.TryGetPersistentWidth(PartyPaths.Joined(records), out VariableWidth _))
+            {
+                records++;
+            }
+
+            return records;
         }
 
         // A roster of one record is listed as Roster.Level, any other as Roster[0].Level.

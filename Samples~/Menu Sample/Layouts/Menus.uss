@@ -242,6 +242,15 @@
     margin-right: 24px;
 }
 
+/* A member beside the list: the name over their HP. */
+.rpg-item-member {
+    flex-grow: 1;
+}
+
+.rpg-item-member .rpg-party-name {
+    flex-grow: 0;
+}
+
 /* An item slot: one row of the list, greyed while the menu cannot use its item, lit while rearranging moves it. */
 .rpg-item-slot {
     flex-grow: 1;
@@ -271,6 +280,11 @@
 
 .rpg-marked {
     background-color: rgba(209, 209, 209, 0.2);
+}
+
+/* Every member an item targets at once, each showing the cursor. */
+.rpg-selectable.rpg-targeted {
+    background-image: url("project://database/Packages/com.rpgframework.core/Runtime/UI/right.png?fileID=2800000&guid=5e7b180264754214a907ba761d020a48&type=3#right");
 }
 
 /* Save and Load: the slots, and the question asked over them. */

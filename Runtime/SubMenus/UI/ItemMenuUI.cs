@@ -41,6 +41,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private Label m_Pages;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IPartyStore        m_Party;
 
         private IInventoryStore      m_Inventory;
         private IItemDatabase        m_Database;
@@ -59,14 +60,19 @@ namespace RPGFramework.Menu.SubMenus.UI
         private int[] m_RowSlots;
         private int   m_ListedCount;
 
+        // Whether the menu can use each slot's item now, by slot, as it was last listed.
+        private bool[] m_Usable;
+
         public ItemMenuUI(IMenuUIProvider      uiProvider,
                           ILocalisationService localisationService,
-                          ICharacterDatabase   characters) : base(uiProvider, localisationService)
+                          ICharacterDatabase   characters,
+                          IPartyStore          party) : base(uiProvider, localisationService)
         {
             m_Items        = null;
             m_Page         = null;
             m_Pages        = null;
             m_Characters   = characters;
+            m_Party        = party;
             m_Inventory    = null;
             m_Database     = null;
             m_Commands     = Array.Empty<MenuEntry>();
@@ -80,6 +86,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_PageRow      = 0;
             m_RowSlots     = Array.Empty<int>();
             m_ListedCount  = 0;
+            m_Usable       = Array.Empty<bool>();
         }
 
         int IItemMenuUI.FocusedSlot
@@ -96,15 +103,28 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private int FocusedRow => Array.IndexOf(m_Rows, m_UIInstance.focusController.focusedElement as VisualElement);
 
+        // The row the cursor is on, or a member is being chosen from; -1 for neither.
+        private int CursorRow
+        {
+            get
+            {
+                int focused = FocusedRow;
+
+                return focused >= 0 ? focused : Array.IndexOf(m_Rows, ChoosingFrom);
+            }
+        }
+
         void IItemMenuUI.SetItems(IInventoryStore inventory, IItemDatabase items)
         {
             m_Inventory = inventory;
             m_Database  = items;
         }
 
-        void IItemMenuUI.ShowSlots(bool[] listed)
+        void IItemMenuUI.ShowSlots(bool[] listed, bool[] usable)
         {
             int count = 0;
+
+            m_Usable = usable;
 
             for (int slot = 0; slot < listed.Length; slot++)
             {
@@ -129,9 +149,9 @@ namespace RPGFramework.Menu.SubMenus.UI
             LinkPages();
             Localise();
 
-            int focused = FocusedRow;
+            int cursor = CursorRow;
 
-            ShowPageOf(focused >= 0 ? focused : 0);
+            ShowPageOf(cursor >= 0 ? cursor : 0);
         }
 
         void IItemMenuUI.ShowParty(SavePreview playthrough)
@@ -203,7 +223,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             {
                 for (int i = 0; i < m_Members.Length; i++)
                 {
-                    m_Members[i].Show(m_Playthrough, m_Characters, m_LocalisationService);
+                    m_Members[i].Show(m_Playthrough, m_Party.RosterSize, m_Characters, m_LocalisationService);
                 }
             }
 
@@ -282,7 +302,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // An empty slot hides what its row holds, keeping its height, as does a row listing no slot; an item the menu
-        // cannot use, or no database holds, is greyed.
+        // cannot use now is greyed.
         private void ShowRow(int row)
         {
             int            slot       = m_RowSlots[row];
@@ -293,7 +313,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Shown[row] = definition;
 
             m_RowLayouts[row].style.visibility = item == 0 ? Visibility.Hidden : Visibility.Visible;
-            m_Rows[row].EnableInClassList(UNUSABLE_CLASS, item != 0 && (definition == null || !definition.UsableInMenu));
+            m_Rows[row].EnableInClassList(UNUSABLE_CLASS, item != 0 && !(slot < m_Usable.Length && m_Usable[slot]));
 
             IItemSlotElement[] elements = m_SlotElements[row];
 

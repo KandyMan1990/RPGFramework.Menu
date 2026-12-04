@@ -16,7 +16,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         {
             m_Names    = new NamesToCheck();
             m_Problems = m_Names.CheckEntries(MenuIds.PARTY,
-                                              new PartyMember { PartySlot = 0 },
+                                              new PartyMember { Place = 0 },
                                               new MenuEntry { name = "StatusBtn", ChoosesMember = true });
         }
 

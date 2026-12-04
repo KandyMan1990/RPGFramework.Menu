@@ -48,6 +48,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private const string GREYED_CLASS    = "rpg-greyed";
         private const string HELP_LINE_CLASS = "rpg-help-line";
+        private const string TARGETED_CLASS  = "rpg-targeted";
 
         private event Action      m_OnBackButtonPressed;
         private event Action      m_OnCursorMoved;
@@ -73,8 +74,11 @@ namespace RPGFramework.Menu.SubMenus.UI
         private MenuChoice[] m_Choices;
         private Label        m_HelpLine;
 
-        // The entry a choice of party member is open for; -1 for none.
-        private int m_ChoosingFor;
+        // The element a choice of party member was opened from, which the cursor goes back to; null for none.
+        private VisualElement m_ChoosingFrom;
+
+        /// <summary>The element a choice of party members was opened from, while one is open; null otherwise.</summary>
+        protected VisualElement ChoosingFrom => m_ChoosingFrom;
 
         protected MenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService)
         {
@@ -86,7 +90,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Entries             = Array.Empty<MenuEntry>();
             m_Choices             = Array.Empty<MenuChoice>();
             m_HelpLine            = null;
-            m_ChoosingFor         = -1;
+            m_ChoosingFrom        = null;
         }
 
         async Task IMenuUI.OnEnterAsync(VisualElement parent, ulong menuId, Dictionary<string, object> args)
@@ -168,8 +172,8 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Members     = Array.Empty<PartyMember>();
             m_Entries     = Array.Empty<MenuEntry>();
             m_Choices     = Array.Empty<MenuChoice>();
-            m_HelpLine    = null;
-            m_ChoosingFor = -1;
+            m_HelpLine     = null;
+            m_ChoosingFrom = null;
         }
 
         void IMenuUI.SetInputEnabled(bool enabled)
@@ -198,8 +202,84 @@ namespace RPGFramework.Menu.SubMenus.UI
             }
         }
 
-        // Only the members showing someone take the cursor, as an empty slot is hidden.
-        void IMenuUI.ChooseMember(int entry)
+        // Only the members showing someone take the cursor, as an empty slot is hidden. Choosing them all, only the first
+        // takes it, linked to nothing, so a press moves nothing and plays nothing.
+        void IMenuUI.ChooseMembers(bool all, int startRecord)
+        {
+            PartyMember[] shown = ShownMembers();
+            PartyMember   start = shown[0];
+
+            m_ChoosingFrom = m_UIInstance.focusController.focusedElement as VisualElement;
+
+            for (int i = 0; i < shown.Length; i++)
+            {
+                if (all)
+                {
+                    shown[i].AddToClassList(TARGETED_CLASS);
+                }
+                else
+                {
+                    shown[i].focusable = true;
+
+                    if (shown[i].Record == startRecord)
+                    {
+                        start = shown[i];
+                    }
+                }
+            }
+
+            if (all)
+            {
+                start.focusable = true;
+                m_Selection.SetNeighbour(start, NavigationMoveEvent.Direction.Up, null);
+                m_Selection.SetNeighbour(start, NavigationMoveEvent.Direction.Down, null);
+            }
+            else
+            {
+                m_Selection.LinkColumn(shown, true);
+            }
+
+            start.Focus();
+        }
+
+        int[] IMenuUI.GetShownRecords()
+        {
+            PartyMember[] shown   = ShownMembers();
+            int[]         records = new int[shown.Length];
+
+            for (int i = 0; i < shown.Length; i++)
+            {
+                records[i] = shown[i].Record;
+            }
+
+            return records;
+        }
+
+        // Suspended under the menu a member was chosen for, the UI focuses the element the choice was opened from as it
+        // shows again.
+        void IMenuUI.EndMemberChoice()
+        {
+            VisualElement from = m_ChoosingFrom;
+
+            m_ChoosingFrom = null;
+
+            if (m_LastFocusedElement != null)
+            {
+                m_LastFocusedElement = from;
+            }
+            else
+            {
+                from?.Focus();
+            }
+
+            for (int i = 0; i < m_Members.Length; i++)
+            {
+                m_Members[i].focusable = false;
+                m_Members[i].RemoveFromClassList(TARGETED_CLASS);
+            }
+        }
+
+        private PartyMember[] ShownMembers()
         {
             int count = 0;
 
@@ -211,45 +291,18 @@ namespace RPGFramework.Menu.SubMenus.UI
                 }
             }
 
-            VisualElement[] shown = new VisualElement[count];
-            int             place = 0;
+            PartyMember[] shown = new PartyMember[count];
+            int           place = 0;
 
             for (int i = 0; i < m_Members.Length; i++)
             {
                 if (m_Members[i].Record >= 0)
                 {
-                    m_Members[i].focusable = true;
-                    shown[place++]         = m_Members[i];
+                    shown[place++] = m_Members[i];
                 }
             }
 
-            m_Selection.LinkColumn(shown, true);
-
-            m_ChoosingFor = entry;
-
-            shown[0].Focus();
-        }
-
-        // Suspended under the menu a member was chosen for, the UI focuses the entry as it shows again.
-        void IMenuUI.EndMemberChoice()
-        {
-            int entry = m_ChoosingFor;
-
-            m_ChoosingFor = -1;
-
-            if (m_LastFocusedElement != null)
-            {
-                m_LastFocusedElement = m_Entries[entry];
-            }
-            else
-            {
-                m_Entries[entry].Focus();
-            }
-
-            for (int i = 0; i < m_Members.Length; i++)
-            {
-                m_Members[i].focusable = false;
-            }
+            return shown;
         }
 
         private void SetInputEnabled(bool enabled)
@@ -397,9 +450,18 @@ namespace RPGFramework.Menu.SubMenus.UI
                 PartyMember member = m_Members[i];
 
                 m_Selection.RegisterChosen(member, () => m_OnMemberChosen?.Invoke(member.Record));
+                member.RegisterCallback<FocusInEvent>(ScrollToMember);
 
                 member.focusable = false;
             }
+        }
+
+        // A member taking the cursor in a column longer than the screen is scrolled to.
+        private static void ScrollToMember(FocusInEvent evt)
+        {
+            VisualElement member = (VisualElement)evt.currentTarget;
+
+            member.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(member);
         }
 
         // The sheets the entries' help is in, beside the layout's own.
@@ -445,13 +507,13 @@ namespace RPGFramework.Menu.SubMenus.UI
                 return;
             }
 
-            int entry = Array.IndexOf(m_Entries, focused);
-
-            // While a member is chosen, the help is still the entry's it is chosen for.
-            if (entry < 0)
+            // While a member is chosen, the help is still that of the element the choice was opened from.
+            if (m_ChoosingFrom != null)
             {
-                entry = m_ChoosingFor;
+                focused = m_ChoosingFrom;
             }
+
+            int entry = Array.IndexOf(m_Entries, focused);
 
             if (entry < 0)
             {

@@ -33,6 +33,10 @@ namespace RPGFramework.Menu.SubMenus
         // The entry a party member is being chosen for; -1 for none.
         private int m_ChoosingFor;
 
+        // Whether a choice of party members the menu opened itself is open, and whether it is of everyone shown at once.
+        private bool m_ChoosingOwn;
+        private bool m_ChoosingAll;
+
         protected Menu(TMenuUI            menuUI,
                        IInputRouter       inputRouter,
                        IMenuModule        menuModule,
@@ -52,6 +56,8 @@ namespace RPGFramework.Menu.SubMenus
             m_ChosenMember  = chosenMember;
             m_Offered       = Array.Empty<bool>();
             m_ChoosingFor   = -1;
+            m_ChoosingOwn   = false;
+            m_ChoosingAll   = false;
 
             m_MenuUI.OnCursorMoved  += OnCursorMoved;
             m_MenuUI.OnEntriesFound += GreyEntries;
@@ -116,7 +122,7 @@ namespace RPGFramework.Menu.SubMenus
         // While a member is chosen, Cancel ends the choice and nothing else is the menu's.
         bool IInputContext.Handle(ulong action)
         {
-            if (m_ChoosingFor < 0)
+            if (!ChoosingMembers)
             {
                 return HandleAction(action);
             }
@@ -131,6 +137,9 @@ namespace RPGFramework.Menu.SubMenus
         }
 
         bool IInputContext.TakesMovement => true;
+
+        /// <summary>Whether a choice of party members is open, an entry's or the menu's own.</summary>
+        protected bool ChoosingMembers => m_ChoosingFor >= 0 || m_ChoosingOwn;
 
         private void OnCursorMoved()
         {
@@ -158,8 +167,14 @@ namespace RPGFramework.Menu.SubMenus
             }
         }
 
+        // An entry clicked while members are chosen is not the menu's, as a press would not be.
         private void OnEntryChosen(int entry)
         {
+            if (ChoosingMembers)
+            {
+                return;
+            }
+
             if (!m_Offered[entry])
             {
                 PlaySound(m_SystemSounds.Error);
@@ -179,7 +194,7 @@ namespace RPGFramework.Menu.SubMenus
                 PlaySound(m_SystemSounds.Confirm);
 
                 m_ChoosingFor = entry;
-                m_MenuUI.ChooseMember(entry);
+                m_MenuUI.ChooseMembers(false, -1);
             }
             else if (choice.Opens != 0)
             {
@@ -197,6 +212,12 @@ namespace RPGFramework.Menu.SubMenus
         // takes input away at once, so nothing is chosen twice.
         private void OnMemberChosen(int record)
         {
+            if (m_ChoosingOwn)
+            {
+                OnMembersChosen(m_ChoosingAll ? m_MenuUI.GetShownRecords() : new[] { record });
+                return;
+            }
+
             if (m_ChoosingFor < 0)
             {
                 return;
@@ -208,9 +229,39 @@ namespace RPGFramework.Menu.SubMenus
             m_MenuModule.PushMenu(m_MenuUI.Entries[m_ChoosingFor].Opens).FireAndForget();
         }
 
-        private void EndMemberChoice()
+        /// <summary>
+        /// Opens a choice of the layout's party members who show someone, from the element the cursor is on: one of them,
+        /// the cursor starting on the member showing <paramref name="startRecord" /> or else the first, or with
+        /// <paramref name="all" /> all of them at once. The choice is the menu's to answer, in
+        /// <see cref="OnMembersChosen" />, and to end; Cancel ends it, back on that element. At least one member must
+        /// show someone (<see cref="IMenuUI.ShowsAMember" />).
+        /// </summary>
+        protected void ChooseMembers(bool all, int startRecord)
         {
+            m_ChoosingOwn = true;
+            m_ChoosingAll = all;
+            m_MenuUI.ChooseMembers(all, startRecord);
+        }
+
+        /// <summary>
+        /// The player chose in a choice the menu opened (<see cref="ChooseMembers" />): the roster record of the member, or
+        /// of every member shown. The choice stays open until the menu ends it.
+        /// </summary>
+        protected virtual void OnMembersChosen(int[] records)
+        {
+        }
+
+        /// <summary>Ends any choice of party members, the cursor back on the element it was opened from.</summary>
+        protected void EndMemberChoice()
+        {
+            if (!ChoosingMembers)
+            {
+                return;
+            }
+
             m_ChoosingFor = -1;
+            m_ChoosingOwn = false;
+            m_ChoosingAll = false;
             m_MenuUI.EndMemberChoice();
         }
 

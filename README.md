@@ -144,13 +144,17 @@ Load away, is an edit to the layout and nothing else:
 - **`opens`** names the menu it opens, the framework's or your own. Choosing it plays the confirm sound and opens it.
 - **`chooses-member="true"`** has the player choose a party member first, for the menu it opens, as the party menu's
   Status does: choosing the entry plays the confirm sound and moves the cursor down the layout's `PartyMember`s who
-  show someone, wrapping, its help still the entry's; choosing one plays the confirm sound and opens the menu on them,
+  show someone, wrapping and scrolling to each, its help still the entry's; choosing one plays the confirm sound and
+  opens the menu on them,
   and Cancel goes back to the entry. With nobody shown, choosing the entry plays the error sound. The menu it opens
   reads the member from `IChosenMemberStore`.
 - **`command`**, instead, names work the menu carries out itself — the title's `NewGame` and `Quit`. A menu of your own
   carries out its commands by overriding `OnCommand`, handed the command and the entry's place among the layout's
   entries, playing its own sound, and declares each on its interface,
-  `[MenuCommand("Credits")]` beside its `[MenuName]`, so the UI Builder offers it.
+  `[MenuCommand("Credits")]` beside its `[MenuName]`, so the UI Builder offers it. A command may open a choice of
+  member of its own, as the Item menu's Use does: `ChooseMembers` from the element the cursor is on, one member or all
+  at once, answered in `OnMembersChosen` with their roster records and ended by `EndMemberChoice`, Cancel going back to
+  that element.
 - **`when`** names Bool variables in your variable map, one or several separated by commas —
   `when="HasMenuAbility, GfUnsealed"`: while any is false the entry is greyed — still on the cursor's path, choosing
   it playing the error sound — so your scripts set them as the story goes. Name each for what offers the entry
@@ -181,8 +185,9 @@ missing save slot, and a missing item slot where the Item menu has a layout. It 
 declares, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a save slot showing a value that is not a persistent variable, or a `SaveSlotText` showing one that is not a
-`ULong`; a `PartyMember` showing a slot your `Party` does not hold, a `PartyMemberNumber` showing a field your
-`Roster` lacks, or a member's element outside any `PartyMember`; an item slot's element outside the item slot; and an
+`ULong`; a `PartyMember` showing a slot your `Party` does not hold, or a `joined` one a place past your `Roster`'s
+records, a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
+showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; an item slot's element outside the item slot; and an
 element a menu's UI finds by name (`[LayoutElement]`)
 that its layout lacks, holds as another type, or binds otherwise. A menu's UI is the class implementing the UI's
 interface its menu's class names; yours, if you bind one in the framework's place. The menu scene is checked the same
@@ -197,7 +202,10 @@ asset, so is a menu it has no layout for.
 
 - **The menu module keeps a stack.** It opens the menu named by `IMenuArgsStore` as it enters, `PushMenu` opens another
   over it, and `PopMenu` closes the top one, suspending and resuming the menu beneath. When the stack empties, the game
-  returns to the module it came from: the field, from the party menu, for instance.
+  returns to the module it came from: the field, from the party menu, for instance. A menu leaves the module with an
+  outcome of its own through `RequestModuleChange`, the screen left covered, as a load is, or `LeaveUncovered`, every
+  menu closed and the module beneath shown again first, so the change that follows covers it with a transition of its
+  own, as a battle from an item does.
 - **Every menu change covers the screen** and reveals it again, with the transitions your **Menu Transition Config**
   names (Create > RPG Framework > Menu > Menu Transition Config), bound by your menu scene installer as
   `IMenuTransitionConfig`, as the sample's is: empty for your game's default transitions, or none at all, the menus then
@@ -273,7 +281,22 @@ asset, so is a menu it has no layout for.
     sample's ten. Up and down wrap within the page, and left and right turn it, wrapping round the pages. Two
     labels, `Page` and `Pages`, show the page and how many there are, in the language's digits; the sample puts a
     `/` between them under the list.
-  - **Use** chooses an item. The menu does not use items, so each plays the error sound.
+  - **Use** uses an item, by Core's `IItemUseService` and the effects your game binds (Core's README, *Items*):
+    - an empty row, or an item the menu cannot use now, plays the error sound: one not usable in the menu, one whose
+      effect your game has no code for, or one its effect refuses now, as a tent away from a save point. Such a row is
+      grey, decided again after every use;
+    - an item with no target is used at once;
+    - an item with a target plays the confirm sound and moves the cursor to the layout's `PartyMember`s who show
+      someone, as an entry choosing a member does, on the first if it finds its target, on the first it would change.
+      An item for all of them gives every one the class `rpg-targeted`, the cursor shown on each in `Menus.uss`, and
+      does not move. Choosing plays the error sound where it would change no one. Cancel goes back to the row;
+    - used, one is taken and its effect's sound plays, or the confirm sound where it has none; the list and the party
+      show what changed, and the cursor stays on the member while any of the item is left, or goes back to the list;
+    - an effect answering an outcome — `MenuOutcomes.START_BATTLE`, the battle in the `BattleArgs` it stored — leaves
+      the menu with it, through `LeaveUncovered`, to the module beneath and then the battle, which returns to it.
+
+    Whom it can be used on is the layout's: the sample's members are the party's slots, and members marked `joined`,
+    one for each record of your roster, offer everyone who has joined, in or out of the party.
   - **Rearrange**: confirm marks a slot, an empty one too, and confirm on another swaps the two. The same item twice —
     the marked slot itself, or two empty slots — plays the error sound, and Cancel clears the mark.
   - **Sort** orders the inventory by kind, in the order your Item Database lists its kinds, then in its order of items,
@@ -298,8 +321,8 @@ asset, so is a menu it has no layout for.
   - **Each row has a layout of its own**, the **Item Slot** on your Menu UI Provider. **`ItemIcon`** shows the icon of
     the item's kind, **`ItemName`** its name, naming the sheet your items' names are in, as `Items`, and
     **`ItemCount`** how many the party has. An empty slot's row hides what it holds, keeping its place; an item the menu
-    cannot use, or your database does not hold, gives its row the class `rpg-unusable`, grey in `Menus.uss`, and the
-    row Rearrange marks has `rpg-marked`.
+    cannot use now gives its row the class `rpg-unusable`, grey in `Menus.uss`, and the row Rearrange marks has
+    `rpg-marked`.
   - **Anything else is an element of your own** implementing `IItemSlotElement`, which is handed each slot's item, as
     your database defines it, its count and the database — a mark on the items a battle can use, say:
 
@@ -327,8 +350,9 @@ asset, so is a menu it has no layout for.
     sample's holds the text saying so — and what is inside a **`SaveSlotDetails`** is hidden for a damaged save.
   - **Anything else is an element of your own** implementing `ISaveSlotElement`, which is handed each save to show.
 - **The party, in any layout** — the party menu's, a save slot's, a menu of your own: a **`PartyMember`** shows one slot
-  of the party, its `party-slot` 0 the leader, hidden while the slot is empty, from the playthrough in a menu and from the
-  save in a slot. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
+  of the party, its `place` 0 the leader, hidden while the slot is empty, from the playthrough in a menu and from the
+  save in a slot. Marked **`joined`**, its `place` counts instead everyone who has joined, in or out of the party, in
+  roster order, read from each record's `Joined`, so one for each record shows the whole roster. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
   names are in, as `Characters`) show the member as your Character Database defines them, and **`PartyMemberNumber`**
   any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. An element of your own, such as a
   bar of HP against its maximum, implements `IPartyMemberElement` — on UI Toolkit's own `ProgressBar`, for a bar:

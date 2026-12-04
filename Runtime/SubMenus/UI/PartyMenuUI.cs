@@ -1,5 +1,6 @@
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.Store;
 using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
@@ -20,13 +21,17 @@ namespace RPGFramework.Menu.SubMenus.UI
         private DynamicLocalisedText m_LocationName;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IPartyStore        m_Party;
 
         private SavePreview m_SavePreview;
 
-        public PartyMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, ICharacterDatabase characters)
-            : base(uiProvider, localisationService)
+        public PartyMenuUI(IMenuUIProvider      uiProvider,
+                           ILocalisationService localisationService,
+                           ICharacterDatabase   characters,
+                           IPartyStore          party) : base(uiProvider, localisationService)
         {
             m_Characters  = characters;
+            m_Party       = party;
             m_SavePreview = null;
         }
 
@@ -45,7 +50,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             for (int i = 0; i < m_Members.Length; i++)
             {
-                m_Members[i].Show(m_SavePreview, m_Characters, m_LocalisationService);
+                m_Members[i].Show(m_SavePreview, m_Party.RosterSize, m_Characters, m_LocalisationService);
             }
         }
 

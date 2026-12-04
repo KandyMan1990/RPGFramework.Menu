@@ -15,8 +15,8 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         [SetUp]
         public void SetUp()
         {
-            PartyMember fourth = new PartyMember { PartySlot = 3 };
-            PartyMember leader = new PartyMember { PartySlot = 0 };
+            PartyMember fourth = new PartyMember { Place = 3 };
+            PartyMember leader = new PartyMember { Place = 0 };
 
             leader.Add(new PartyMemberNumber { Field = "Level" });
 

@@ -13,11 +13,11 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         [SetUp]
         public void SetUp()
         {
-            PartyMember  outerSlot   = new PartyMember { PartySlot = 0 };
+            PartyMember  outerSlot   = new PartyMember { Place = 0 };
             ChosenMember outerChosen = new ChosenMember();
 
             outerSlot.Add(new ChosenMember());
-            outerChosen.Add(new PartyMember { PartySlot = 0 });
+            outerChosen.Add(new PartyMember { Place = 0 });
 
             m_Names    = new NamesToCheck();
             m_Problems = m_Names.CheckMembers(outerSlot, outerChosen);

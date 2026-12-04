@@ -99,6 +99,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             return problems;
         }
 
+        /// <summary>The problems of a menu layout holding <paramref name="elements" /> showing fewer joined members than the roster's records.</summary>
+        internal List<string> CheckJoinedCount(params VisualElement[] elements)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutContentsCheck.CheckJoinedCount("Layout", LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
         internal void Destroy()
         {
             Object.DestroyImmediate(m_Map);

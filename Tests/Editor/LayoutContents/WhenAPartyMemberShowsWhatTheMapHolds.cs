@@ -14,7 +14,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         [SetUp]
         public void SetUp()
         {
-            PartyMember leader = new PartyMember { PartySlot = 0 };
+            PartyMember leader = new PartyMember { Place = 0 };
 
             leader.Add(new PartyMemberNumber { Field = CoreVariables.ROSTER_JOINED });
             leader.Add(new PartyMemberName());

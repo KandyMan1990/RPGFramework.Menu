@@ -167,6 +167,26 @@ namespace RPGFramework.Menu
             m_InputAdapter.Enable();
         }
 
+        // Every menu exits under the cover, so what is revealed is the module beneath, for the change that follows to cover
+        // again with a transition of its own: the transition service skips a cover while the screen is already covered.
+        async Task IMenuModule.LeaveUncovered(byte outcome)
+        {
+            m_InputAdapter.Disable();
+            SetTopMenuInputEnabled(false);
+
+            await CoverAsync();
+
+            while (m_Menus.Count > 0)
+            {
+                IMenu menu = m_Menus.Pop();
+                await menu.OnExitAsync();
+            }
+
+            await RevealAsync();
+
+            LeaveModule(outcome);
+        }
+
         private Task CoverAsync()
         {
             Task covering = m_TransitionConfig.Covers ? m_Transitions.CoverAsync(m_TransitionConfig.Cover) : Task.CompletedTask;

@@ -16,5 +16,8 @@ namespace RPGFramework.Menu.UI
 
         /// <summary>The character a roster record holds, as the hash of their name: <c>Roster[3].Character</c>.</summary>
         internal static string Character(int record) => RosterField(record, CoreVariables.ROSTER_CHARACTER);
+
+        /// <summary>Whether a roster record's character has joined: <c>Roster[3].Joined</c>.</summary>
+        internal static string Joined(int record) => RosterField(record, CoreVariables.ROSTER_JOINED);
     }
 }

@@ -157,8 +157,8 @@ namespace RPGFramework.Menu
         event Action<int> OnEntryChosen;
 
         /// <summary>
-        /// Raised with the roster record of the party member the player chooses, while a choice of one is open
-        /// (<see cref="ChooseMember" />).
+        /// Raised with the roster record of the party member the player chooses, while a choice of members is open
+        /// (<see cref="ChooseMembers" />).
         /// </summary>
         event Action<int> OnMemberChosen;
 
@@ -172,14 +172,20 @@ namespace RPGFramework.Menu
         bool ShowsAMember { get; }
 
         /// <summary>
-        /// Moves the cursor to the layout's party members who show someone, for the player to choose one for
-        /// <paramref name="entry" />: only they take the cursor until the choice ends.
+        /// Moves the cursor from the element it is on to the layout's party members who show someone, who alone take it
+        /// until the choice ends: for the player to choose one, the cursor starting on the member showing
+        /// <paramref name="startRecord" /> or else the first; or, with <paramref name="all" />, every one of them at once,
+        /// each marked as targeted and the cursor still on the first. At least one must show someone
+        /// (<see cref="ShowsAMember" />).
         /// </summary>
-        void ChooseMember(int entry);
+        void ChooseMembers(bool all, int startRecord);
+
+        /// <summary>The roster records of the layout's party members who show someone, in the layout's order.</summary>
+        int[] GetShownRecords();
 
         /// <summary>
-        /// Ends a choice of party member, the cursor back on the entry it was for: at once, or, while the UI is suspended
-        /// under the menu the member was chosen for, as it shows again.
+        /// Ends a choice of party members, the cursor back on the element it was opened from: at once, or, while the UI is
+        /// suspended under the menu a member was chosen for, as it shows again.
         /// </summary>
         void EndMemberChoice();
 
@@ -381,10 +387,11 @@ namespace RPGFramework.Menu
 
         /// <summary>
         /// Lists the slots <paramref name="listed" /> marks, a slot to a row in the inventory's order, as the inventory
-        /// holds them now, showing the page the cursor is on, or the first while it is off the list. Until it is called,
-        /// every slot is listed.
+        /// holds them now, greying each item <paramref name="usable" /> does not mark, both by slot. It shows the page the
+        /// cursor is on, or the row a member is being chosen from, or else the first. Until it is called, every slot is
+        /// listed.
         /// </summary>
-        void ShowSlots(bool[] listed);
+        void ShowSlots(bool[] listed, bool[] usable);
 
         /// <summary>Shows the party, each of the layout's <see cref="UI.PartyMember" />s its slot of the playthrough.</summary>
         void ShowParty(SavePreview playthrough);

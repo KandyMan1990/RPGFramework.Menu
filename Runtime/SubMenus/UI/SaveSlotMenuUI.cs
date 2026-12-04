@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -84,11 +85,15 @@ namespace RPGFramework.Menu.SubMenus.UI
         protected override VisualElement GetDefaultFocusedElement() => m_Rows.Length > 0 ? m_Rows[0] : null;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IPartyStore        m_Party;
 
-        public SaveSlotMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, ICharacterDatabase characters)
-            : base(uiProvider, localisationService)
+        public SaveSlotMenuUI(IMenuUIProvider      uiProvider,
+                              ILocalisationService localisationService,
+                              ICharacterDatabase   characters,
+                              IPartyStore          party) : base(uiProvider, localisationService)
         {
             m_Characters   = characters;
+            m_Party        = party;
             m_Rows         = Array.Empty<VisualElement>();
             m_SlotElements = Array.Empty<ISaveSlotElement[]>();
             m_SlotMembers  = Array.Empty<PartyMember[]>();
@@ -141,7 +146,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 for (int j = 0; j < members.Length; j++)
                 {
-                    members[j].Show(m_Slots[i], m_Characters, m_LocalisationService);
+                    members[j].Show(m_Slots[i], m_Party.RosterSize, m_Characters, m_LocalisationService);
                 }
             }
         }

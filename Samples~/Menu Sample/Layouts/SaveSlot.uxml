@@ -4,20 +4,20 @@
     <ui:VisualElement name="SaveSlot" class="rpg-save-slot">
         <RPGFramework.Menu.UI.SaveSlotDetails name="Details">
             <ui:VisualElement name="Party">
-                <RPGFramework.Menu.UI.PartyMember party-slot="0">
+                <RPGFramework.Menu.UI.PartyMember place="0">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
                 </RPGFramework.Menu.UI.PartyMember>
-                <RPGFramework.Menu.UI.PartyMember party-slot="1">
+                <RPGFramework.Menu.UI.PartyMember place="1">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
                 </RPGFramework.Menu.UI.PartyMember>
-                <RPGFramework.Menu.UI.PartyMember party-slot="2">
+                <RPGFramework.Menu.UI.PartyMember place="2">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
                 </RPGFramework.Menu.UI.PartyMember>
-                <RPGFramework.Menu.UI.PartyMember party-slot="3">
+                <RPGFramework.Menu.UI.PartyMember place="3">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
                 </RPGFramework.Menu.UI.PartyMember>
             </ui:VisualElement>
-            <RPGFramework.Menu.UI.PartyMember party-slot="0" name="Leader">
+            <RPGFramework.Menu.UI.PartyMember place="0" name="Leader">
                 <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label"/>
             </RPGFramework.Menu.UI.PartyMember>
             <RPGFramework.Menu.UI.SaveSlotText variable="LocationName" sheet="Locations" name="Location" class="rpg-ui-label"/>

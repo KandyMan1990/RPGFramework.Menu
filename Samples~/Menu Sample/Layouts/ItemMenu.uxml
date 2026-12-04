@@ -36,24 +36,56 @@
                     <ui:Label text="10" name="Pages" class="rpg-ui-label"/>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Party" class="rpg-item-party">
-                <RPGFramework.Menu.UI.PartyMember party-slot="0" class="rpg-party-member">
+            <ui:ScrollView name="Party" class="rpg-item-party" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
+                <RPGFramework.Menu.UI.PartyMember place="0" joined="true" class="rpg-party-member">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
-                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                    <ui:VisualElement class="rpg-item-member">
+                        <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                        <ui:VisualElement class="rpg-status-row">
+                            <ui:Label text="HP" class="rpg-ui-label rpg-status-caption">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Hp"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.PartyMemberNumber field="Hp" class="rpg-ui-label rpg-status-number"/>
+                            <ui:Label text="/" class="rpg-ui-label rpg-status-number"/>
+                            <RPGFramework.Menu.UI.PartyMemberNumber field="MaxHp" class="rpg-ui-label rpg-status-number"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </RPGFramework.Menu.UI.PartyMember>
-                <RPGFramework.Menu.UI.PartyMember party-slot="1" class="rpg-party-member">
+                <RPGFramework.Menu.UI.PartyMember place="1" joined="true" class="rpg-party-member">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
-                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                    <ui:VisualElement class="rpg-item-member">
+                        <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                        <ui:VisualElement class="rpg-status-row">
+                            <ui:Label text="HP" class="rpg-ui-label rpg-status-caption">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Hp"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.PartyMemberNumber field="Hp" class="rpg-ui-label rpg-status-number"/>
+                            <ui:Label text="/" class="rpg-ui-label rpg-status-number"/>
+                            <RPGFramework.Menu.UI.PartyMemberNumber field="MaxHp" class="rpg-ui-label rpg-status-number"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </RPGFramework.Menu.UI.PartyMember>
-                <RPGFramework.Menu.UI.PartyMember party-slot="2" class="rpg-party-member">
+                <RPGFramework.Menu.UI.PartyMember place="2" joined="true" class="rpg-party-member">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
-                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                    <ui:VisualElement class="rpg-item-member">
+                        <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                        <ui:VisualElement class="rpg-status-row">
+                            <ui:Label text="HP" class="rpg-ui-label rpg-status-caption">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Hp"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.PartyMemberNumber field="Hp" class="rpg-ui-label rpg-status-number"/>
+                            <ui:Label text="/" class="rpg-ui-label rpg-status-number"/>
+                            <RPGFramework.Menu.UI.PartyMemberNumber field="MaxHp" class="rpg-ui-label rpg-status-number"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </RPGFramework.Menu.UI.PartyMember>
-                <RPGFramework.Menu.UI.PartyMember party-slot="3" class="rpg-party-member">
-                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
-                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
-                </RPGFramework.Menu.UI.PartyMember>
-            </ui:VisualElement>
+            </ui:ScrollView>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
