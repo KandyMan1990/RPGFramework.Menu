@@ -26,12 +26,12 @@ make it your own:
 
 1. **Give the Input Adapter your own actions**, the project-wide ones, and their `UI` map. The menus read its `Submit`
    (UI Toolkit's confirm), `Cancel`, `Delete`, which deletes the save the cursor is on, and `PreviousMember` and
-   `NextMember`, which move the Status menu between members, so give your `UI` map those three button actions — the
+   `NextMember`, which move the Status and Magic menus between members, so give your `UI` map those three button actions — the
    Starter's are Q or the pad's west button, and 1 and 3 or the shoulder buttons.
 2. **Make the layouts your own.** Each label and button names its localisation key with a `StaticLocalisedText`
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
-   sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `ItemMenu`, `Items`, `Locations` and
-   `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
+   `MagicMenu`, `Spells`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
@@ -40,12 +40,15 @@ make it your own:
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
 5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
-   the Status menu, the Item menu and the save slots show each member's name and portrait from it.
+   the Status, Item and Magic menus and the save slots show each member's name and portrait from it.
 6. **Export your Item Database** (RPGFramework.Core) from its inspector: the Item menu reads it, and its kinds' icons,
    from `StreamingAssets/Items.bin` as it opens, and lets it go as it closes.
+7. **For magic, export your Spell Database and bind your `ISpellProvider`** (RPGFramework.Core, its README's
+   *Spells*): the Magic menu reads the database from `StreamingAssets/Spells.bin` as it opens, and lists each member's
+   spells as your provider holds them. A game without magic gives the Magic menu no layout and no entry.
 
 **Or make the layouts without the sample**, from **Assets > Create > RPG Framework > Menu > Layouts**: one entry per
-menu, the save slot and the item slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the
+menu, the save slot, the item slot and the magic slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the
 folder selected.
 They are the sample's, copied as new files of your own. Each refers to your menu stylesheet, found wherever it is by its
 first line, `/* RPG Framework menus */`, or made beside the new layout if the project has none.
@@ -213,8 +216,10 @@ asset, so is a menu it has no layout for.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load`, `Status` and `Item` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
-  own: the sample's are the starting point. A layout keeps the names of the elements
+  `Load`, `Status`, `Item` and `Magic` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
+  own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
+  another menu's layout, or the framework itself, which opens `Begin` and `Language` from the title, `Party` and
+  `Save` from the field. A game without a Magic menu, or a Status or Item menu, leaves out its layout and its entry. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
 - **The cursor moves the same way by key, pad or pointer**, between each menu's buttons, with the cursor sound, and
@@ -255,7 +260,7 @@ asset, so is a menu it has no layout for.
 - **Config**: music and sound effect volumes and the message speeds, each volume heard live as its slider moves, and
   written when the menu closes.
 - **Language**: every language the game ships, written when the menu closes.
-- **Party**: the menu opened from the field, showing the party, Item, Status, Config, Save and Load, with the location name and a live clock:
+- **Party**: the menu opened from the field, showing the party, Item, Magic, Status, Config, Save and Load, with the location name and a live clock:
   the play time as hours and minutes, or the countdown as minutes and seconds in its place while it is on screen, the
   colon blinking once a second. Its choices are entries in its layout, with a help line: Save is offered only when the
   field allows saving, and is greyed out otherwise. Loading from here leaves the field under the menu behind and enters
@@ -336,6 +341,36 @@ asset, so is a menu it has no layout for.
         }
     }
     ```
+- **Magic**: a party member's spells, from the party menu's Magic entry: a row for each place of the member's list,
+  as your `ISpellProvider` holds it, in pages, beside the party. It opens on the member chosen there — the sample's
+  entry has `chooses-member="true"` — or the leader, on their first place, and has no commands: Cancel goes back to
+  the party menu.
+  - **The member is a `ChosenMember` named `Member`**, as the Status menu's is, and **`PreviousMember` and
+    `NextMember`** move between members as they do there, with the cursor sound. The cursor goes back to the place it
+    was last on for each member while the menu is open.
+  - **The list is a `ScrollView` named `Spells`**, with `Page` and `Pages`, paged as the Item menu's list is.
+  - **Casting**, by Core's `ISpellCastService`, the effects your game binds and your provider (Core's README,
+    *Spells*):
+    - an empty place, or a spell the member cannot cast now, plays the error sound: one not castable in the menu, one
+      whose effect your game has no code for or refuses now, or one your provider says the member cannot cast — none
+      left, too little MP. Such a row is grey, decided again after every cast;
+    - a spell with no target is cast at once;
+    - a spell with a target plays the confirm sound and moves the cursor to the layout's `PartyMember`s, as an item
+      does, starting on the first it would change where it finds its target, or on them all at once. Choosing plays
+      the error sound where it would change no one; `PreviousMember` and `NextMember` do nothing meanwhile, and Cancel
+      goes back to the row;
+    - cast, the caster pays as your provider says and its effect's sound plays, or the confirm sound where it has
+      none; the list and the party show what changed, and the cursor stays on the member while the caster can cast
+      the spell again from its place, or goes back to the list;
+    - an effect answering an outcome leaves the menu with it, as an item's does.
+  - **Each row has a layout of its own**, the **Magic Slot** on your Menu UI Provider. **`SpellName`** shows the
+    spell's name, naming the sheet your spells' names are in, as `Spells`, and **`SpellNumber`** the number your
+    provider gives its place — what is left, or what a cast costs. An empty place's row hides what it holds; a spell
+    the member cannot cast now gives its row the class `rpg-unusable`.
+  - **Anything else is an element of your own** implementing `ISpellSlotElement`, which is handed each place's spell,
+    as your database defines it, and its number.
+  - **Exchange, sort or a stock to discard** are a game's own: bind `IMagicMenu` to a menu of your own, as any menu is
+    replaced.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.

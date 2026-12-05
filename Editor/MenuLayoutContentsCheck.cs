@@ -11,7 +11,8 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
     /// key and, on the Item menu's, kinds, the persistent values its save slot shows, and the party's slots and fields its members show — the
-    /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
+    /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot, as a
+    /// spell slot's outside the magic slot. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
     /// variable or key removed, a layout given to another menu, an element renamed, the file edited by hand — and in play
     /// each is a menu that throws as it opens, or a choice that does nothing.
     /// </summary>
@@ -43,6 +44,7 @@ namespace RPGFramework.Menu.Editor
                 CheckMembers(where, instance, names, problems);
                 CheckJoinedCount(where, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
+                CheckSpellSlotElements(where, instance, problems);
 
                 if (ui != null)
                 {
@@ -50,13 +52,28 @@ namespace RPGFramework.Menu.Editor
                 }
             }
 
-            if (serialized.FindProperty("m_SaveSlot").objectReferenceValue is VisualTreeAsset slot)
+            VisualTreeAsset slot      = serialized.FindProperty("m_SaveSlot").objectReferenceValue as VisualTreeAsset;
+            VisualTreeAsset itemSlot  = serialized.FindProperty("m_ItemSlot").objectReferenceValue as VisualTreeAsset;
+            VisualTreeAsset magicSlot = serialized.FindProperty("m_MagicSlot").objectReferenceValue as VisualTreeAsset;
+
+            if (slot != null)
             {
                 VisualElement instance = slot.Instantiate();
 
                 CheckSaveSlot($"{slot.name} (the save slot)", instance, names, problems);
                 CheckMembers($"{slot.name} (the save slot)", instance, names, problems);
                 CheckItemSlotElements($"{slot.name} (the save slot)", instance, problems);
+                CheckSpellSlotElements($"{slot.name} (the save slot)", instance, problems);
+            }
+
+            if (itemSlot != null)
+            {
+                CheckSpellSlotElements($"{itemSlot.name} (the item slot)", itemSlot.Instantiate(), problems);
+            }
+
+            if (magicSlot != null)
+            {
+                CheckItemSlotElements($"{magicSlot.name} (the magic slot)", magicSlot.Instantiate(), problems);
             }
         }
 
@@ -114,7 +131,9 @@ namespace RPGFramework.Menu.Editor
                     CheckHelp(which, entry.Help, names, problems);
                 }
 
-                if (entry is ItemMenuEntry itemEntry)
+                ItemMenuEntry itemEntry = entry as ItemMenuEntry;
+
+                if (itemEntry != null)
                 {
                     CheckKinds(which, itemEntry, names, problems);
                 }
@@ -164,15 +183,19 @@ namespace RPGFramework.Menu.Editor
 
             for (int i = 0; i < elements.Count; i++)
             {
-                if (elements[i] is SaveSlotText text)
+                SaveSlotText     text     = elements[i] as SaveSlotText;
+                SaveSlotNumber   number   = elements[i] as SaveSlotNumber;
+                SaveSlotPlayTime playTime = elements[i] as SaveSlotPlayTime;
+
+                if (text != null)
                 {
                     CheckValue(where, nameof(SaveSlotText), text.Variable, true, names, problems);
                 }
-                else if (elements[i] is SaveSlotNumber number)
+                else if (number != null)
                 {
                     CheckValue(where, nameof(SaveSlotNumber), number.Variable, false, names, problems);
                 }
-                else if (elements[i] is SaveSlotPlayTime playTime)
+                else if (playTime != null)
                 {
                     CheckValue(where, nameof(SaveSlotPlayTime), playTime.Variable, false, names, problems);
                 }
@@ -190,9 +213,11 @@ namespace RPGFramework.Menu.Editor
 
             for (int i = 0; i < elements.Count; i++)
             {
-                VisualElement element = elements[i];
+                VisualElement     element = elements[i];
+                PartyMember       member  = element as PartyMember;
+                PartyMemberNumber number  = element as PartyMemberNumber;
 
-                if (element is PartyMember member)
+                if (member != null)
                 {
                     if (names.HasVariableMap)
                     {
@@ -204,17 +229,17 @@ namespace RPGFramework.Menu.Editor
                         problems.Add($"{where}: a {nameof(PartyMember)} is inside a {nameof(ChosenMember)}: each shows a member of its own, so neither may hold the other");
                     }
                 }
-                else if (element is ChosenMember && element.GetFirstAncestorOfType<PartyMember>() != null)
+                else if ((element as ChosenMember) != null && element.GetFirstAncestorOfType<PartyMember>() != null)
                 {
                     problems.Add($"{where}: a {nameof(ChosenMember)} is inside a {nameof(PartyMember)}: each shows a member of its own, so neither may hold the other");
                 }
-                else if (element is IPartyMemberElement)
+                else if ((element as IPartyMemberElement) != null)
                 {
                     if (element.GetFirstAncestorOfType<PartyMember>() == null && element.GetFirstAncestorOfType<ChosenMember>() == null)
                     {
                         problems.Add($"{where}: a {element.GetType().Name} is not inside a {nameof(PartyMember)} or a {nameof(ChosenMember)}, which gives it the member it shows");
                     }
-                    else if (element is PartyMemberNumber number && names.HasVariableMap)
+                    else if (number != null && names.HasVariableMap)
                     {
                         CheckField(where, number.Field, names, problems);
                     }
@@ -263,9 +288,26 @@ namespace RPGFramework.Menu.Editor
 
             for (int i = 0; i < elements.Count; i++)
             {
-                if (elements[i] is IItemSlotElement)
+                if ((elements[i] as IItemSlotElement) != null)
                 {
                     problems.Add($"{where}: an item slot element, {elements[i].GetType().Name}, is outside the item slot's layout, which gives it the item it shows");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The problems of the spell slot elements in <paramref name="layout" />, which is not the magic slot's: only that
+        /// layout's are handed the spell they show.
+        /// </summary>
+        internal static void CheckSpellSlotElements(string where, VisualElement layout, List<string> problems)
+        {
+            List<VisualElement> elements = layout.Query<VisualElement>().ToList();
+
+            for (int i = 0; i < elements.Count; i++)
+            {
+                if ((elements[i] as ISpellSlotElement) != null)
+                {
+                    problems.Add($"{where}: a spell slot element, {elements[i].GetType().Name}, is outside the magic slot's layout, which gives it the spell it shows");
                 }
             }
         }

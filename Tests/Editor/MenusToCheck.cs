@@ -10,12 +10,15 @@ namespace RPGFramework.Menu.Tests
 {
     /// <summary>
     /// A Menu UI Provider as the Menu Sample's is: a layout for each of the framework's menus, under the names they are
-    /// declared by, a save slot and an item slot, authored through the inspector's serialized properties.
+    /// declared by, a save slot, an item slot and a magic slot, authored through the inspector's serialized properties.
     /// </summary>
     [NoAutoStaticsCleanup]
     internal sealed class MenusToCheck
     {
         internal const string BESTIARY = "Bestiary";
+
+        // A layout holding an entry that opens the Bestiary.
+        private const string OPENS_BESTIARY = "Packages/com.rpgframework.menu/Tests/Editor/Layouts/OpensBestiary.uxml";
 
         internal static readonly DeclaredMenu[] Framework =
         {
@@ -25,6 +28,7 @@ namespace RPGFramework.Menu.Tests
             new DeclaredMenu(MenuIds.ITEM, typeof(IItemMenu)),
             new DeclaredMenu(MenuIds.LANGUAGE, typeof(ILanguageMenu)),
             new DeclaredMenu(MenuIds.LOAD, typeof(ILoadMenu)),
+            new DeclaredMenu(MenuIds.MAGIC, typeof(IMagicMenu)),
             new DeclaredMenu(MenuIds.PARTY, typeof(IPartyMenu)),
             new DeclaredMenu(MenuIds.SAVE, typeof(ISaveMenu)),
             new DeclaredMenu(MenuIds.STATUS, typeof(IStatusMenu))
@@ -43,7 +47,8 @@ namespace RPGFramework.Menu.Tests
             SerializedObject serialized = new SerializedObject(m_Provider);
 
             serialized.FindProperty("m_SaveSlot").objectReferenceValue = m_Layout;
-            serialized.FindProperty("m_ItemSlot").objectReferenceValue = m_Layout;
+            serialized.FindProperty("m_ItemSlot").objectReferenceValue  = m_Layout;
+            serialized.FindProperty("m_MagicSlot").objectReferenceValue = m_Layout;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             for (int i = 0; i < Framework.Length; i++)
@@ -57,6 +62,9 @@ namespace RPGFramework.Menu.Tests
         /// <summary>The layout every menu, and each slot, is given.</summary>
         internal VisualTreeAsset Layout => m_Layout;
 
+        /// <summary>A layout whose one entry opens the Bestiary.</summary>
+        internal static VisualTreeAsset OpensBestiary => AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(OPENS_BESTIARY);
+
         internal void AddLayout(string menu)
         {
             SerializedObject   serialized = new SerializedObject(m_Provider);
@@ -66,6 +74,15 @@ namespace RPGFramework.Menu.Tests
             layouts.arraySize++;
             layouts.GetArrayElementAtIndex(index).FindPropertyRelative("m_Menu").stringValue           = menu;
             layouts.GetArrayElementAtIndex(index).FindPropertyRelative("m_Layout").objectReferenceValue = m_Layout;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal void SetLayout(string menu, VisualTreeAsset layout)
+        {
+            SerializedObject   serialized = new SerializedObject(m_Provider);
+            SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
+
+            layouts.GetArrayElementAtIndex(MenuLayoutsCheck.IndexOf(layouts, menu)).FindPropertyRelative("m_Layout").objectReferenceValue = layout;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -86,6 +103,11 @@ namespace RPGFramework.Menu.Tests
         internal void RemoveItemSlot()
         {
             RemoveSlot("m_ItemSlot");
+        }
+
+        internal void RemoveMagicSlot()
+        {
+            RemoveSlot("m_MagicSlot");
         }
 
         /// <summary>The provider's problems, against the framework's menus and any more declared.</summary>

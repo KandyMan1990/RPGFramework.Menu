@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.Input;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.Spells;
 using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.SharedTypes.Constants;
@@ -32,6 +33,12 @@ namespace RPGFramework.Menu
         /// slot's item.
         /// </summary>
         VisualTreeAsset ItemSlot { get; }
+
+        /// <summary>
+        /// The layout of one row of the Magic menu, each of its <see cref="ISpellSlotElement" />s showing something of the
+        /// place's spell.
+        /// </summary>
+        VisualTreeAsset MagicSlot { get; }
     }
 
     /// <summary>
@@ -75,6 +82,20 @@ namespace RPGFramework.Menu
         /// does not hold.
         /// </summary>
         void Show(ItemDefinition item, int count, IItemDatabase items, ILocalisationService localisation);
+    }
+
+    /// <summary>
+    /// An element of a Magic menu row's layout that shows something of the spell in a place of a member's list, filled
+    /// as the row is shown and again as the language changes. The framework's show the spell's name and the place's
+    /// number; a game's own implements this.
+    /// </summary>
+    public interface ISpellSlotElement
+    {
+        /// <summary>
+        /// Shows <paramref name="spell" /> and the number its place shows, what is left or what a cast costs, its text in
+        /// <paramref name="localisation" />'s language: null for an empty place, or a spell the database does not hold.
+        /// </summary>
+        void Show(SpellDefinition spell, int number, ILocalisationService localisation);
     }
 
     /// <summary>
@@ -275,6 +296,15 @@ namespace RPGFramework.Menu
     {
     }
 
+    /// <summary>
+    /// The Magic menu: a party member's spells, a row a place of their list in pages, each cast on whom it targets,
+    /// moving to the previous or next member.
+    /// </summary>
+    [MenuName(MenuIds.MAGIC)]
+    public interface IMagicMenu : IMenu
+    {
+    }
+
     /// <summary>The Language menu's UI.</summary>
     public interface ILanguageMenuUI : IMenuUI
     {
@@ -404,6 +434,47 @@ namespace RPGFramework.Menu
 
         /// <summary>Moves the cursor to an entry, by its place among <see cref="IMenuUI.Entries" />.</summary>
         void FocusEntry(int entry);
+    }
+
+    /// <summary>
+    /// The Magic menu's UI: the member whose spells it lists, in its layout's <see cref="UI.ChosenMember" />, and a row for
+    /// each place of their list, laid out as <see cref="IMenuUIProvider.MagicSlot" />, in pages of as many rows as its
+    /// list shows.
+    /// </summary>
+    public interface IMagicMenuUI : IMenuUI
+    {
+        /// <summary>Raised with a place of the member's list as the player chooses its row.</summary>
+        event Action<int> OnPlaceChosen;
+
+        /// <summary>The place whose row the cursor is on; -1 while it is on anything else.</summary>
+        int FocusedPlace { get; }
+
+        /// <summary>
+        /// Whether the menu moves on past the party to the characters who have joined outside it, as the layout's member
+        /// says.
+        /// </summary>
+        bool IncludesReserve { get; }
+
+        /// <summary>
+        /// The lists the rows show, the database defining their spells, and how many rows there are, the most places any
+        /// member has; set before the UI enters.
+        /// </summary>
+        void SetSpells(ISpellProvider spells, ISpellDatabase database, int rows);
+
+        /// <summary>
+        /// Shows the member in roster record <paramref name="record" />, -1 for none, and lists their places as the
+        /// provider holds them now, greying each spell <paramref name="castable" /> does not mark, by place. It shows the
+        /// page the cursor is on, or else the first; a cursor on a row no longer listed leaves it.
+        /// </summary>
+        void ShowMember(int record, bool[] castable);
+
+        /// <summary>
+        /// Shows the party: the member and each of the layout's <see cref="UI.PartyMember" />s, from the playthrough.
+        /// </summary>
+        void ShowParty(SavePreview playthrough);
+
+        /// <summary>Moves the cursor to a listed place's row.</summary>
+        void FocusPlace(int place);
     }
 
     /// <summary>The save slots' UI, shared by the Save and Load menus.</summary>

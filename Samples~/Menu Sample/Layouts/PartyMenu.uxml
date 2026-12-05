@@ -28,6 +28,11 @@
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Item"/>
                     </Bindings>
                 </RPGFramework.Menu.UI.MenuEntry>
+                <RPGFramework.Menu.UI.MenuEntry opens="Magic" chooses-member="true" help="PartyMenu/MagicHelp" text="Magic">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Magic"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
                 <RPGFramework.Menu.UI.MenuEntry opens="Status" chooses-member="true" help="PartyMenu/StatusHelp" text="Status">
                     <Bindings>
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Status"/>

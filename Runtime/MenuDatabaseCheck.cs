@@ -29,15 +29,18 @@ namespace RPGFramework.Menu
 
         // A database of the game's own cannot list its menus, so only the framework's is checked. The Menu UI Provider
         // asset's layouts are checked against the declared names as its scene loads, so here only a provider of the
-        // game's own is asked for each menu's.
+        // game's own is asked for the layout of each menu something opens.
         internal static void Check(IMenuDatabase database, IMenuUIProvider provider, DeclaredMenu[] declared, List<string> problems)
         {
-            if (database is not MenuDatabase menus)
+            MenuDatabase menus = database as MenuDatabase;
+
+            if (menus == null)
             {
                 return;
             }
 
-            bool askProvider = provider is not MenuUIProvider;
+            bool        askProvider = (provider as MenuUIProvider) == null;
+            OpenedMenus opened      = askProvider ? Opened(menus, provider) : null;
 
             foreach (KeyValuePair<ulong, Type> menu in menus.Menus)
             {
@@ -52,7 +55,7 @@ namespace RPGFramework.Menu
                     problems.Add($"{menu.Value.Name} is declared as '{name}' but added to the menu database under another id: add it under the hash of '{name}'");
                 }
 
-                if (askProvider && !HasLayout(provider, menu.Key))
+                if (askProvider && opened.Contains(menu.Key) && LayoutOf(provider, menu.Key) == null)
                 {
                     problems.Add($"The menus' UI provider has no layout for {menu.Value.Name}{(name != null ? $" ('{name}')" : string.Empty)}");
                 }
@@ -72,17 +75,33 @@ namespace RPGFramework.Menu
             return null;
         }
 
-        private static bool HasLayout(IMenuUIProvider provider, ulong menuId)
+        private static OpenedMenus Opened(MenuDatabase menus, IMenuUIProvider provider)
+        {
+            OpenedMenus opened = new OpenedMenus();
+
+            foreach (KeyValuePair<ulong, Type> menu in menus.Menus)
+            {
+                VisualTreeAsset layout = LayoutOf(provider, menu.Key);
+
+                if (layout != null)
+                {
+                    opened.AddEntriesOf(layout);
+                }
+            }
+
+            return opened;
+        }
+
+        // Null for a menu the provider holds no layout for.
+        private static VisualTreeAsset LayoutOf(IMenuUIProvider provider, ulong menuId)
         {
             try
             {
-                VisualTreeAsset layout = provider.GetLayout(menuId);
-
-                return layout != null;
+                return provider.GetLayout(menuId);
             }
             catch (KeyNotFoundException)
             {
-                return false;
+                return null;
             }
         }
     }

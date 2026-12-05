@@ -277,11 +277,11 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             for (int i = 0; i < descendants.Count; i++)
             {
-                if (descendants[i] is ISaveSlotElement)
+                if ((descendants[i] as ISaveSlotElement) != null)
                 {
                     count++;
                 }
-                else if (descendants[i] is PartyMember)
+                else if ((descendants[i] as PartyMember) != null)
                 {
                     memberCount++;
                 }
@@ -295,11 +295,14 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             for (int i = 0; i < descendants.Count; i++)
             {
-                if (descendants[i] is ISaveSlotElement element)
+                ISaveSlotElement element = descendants[i] as ISaveSlotElement;
+                PartyMember      member  = descendants[i] as PartyMember;
+
+                if (element != null)
                 {
                     elements[next++] = element;
                 }
-                else if (descendants[i] is PartyMember member)
+                else if (member != null)
                 {
                     members[nextMember++] = member;
                 }

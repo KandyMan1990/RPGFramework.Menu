@@ -1,0 +1,8 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="MagicSlot" class="rpg-magic-slot">
+        <RPGFramework.Menu.UI.SpellName sheet="Spells" class="rpg-ui-label rpg-magic-name"/>
+        <RPGFramework.Menu.UI.SpellNumber class="rpg-ui-label rpg-magic-number"/>
+    </ui:VisualElement>
+</ui:UXML>

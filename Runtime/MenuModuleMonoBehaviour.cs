@@ -28,6 +28,8 @@ namespace RPGFramework.Menu
             sceneContainer.BindTransientIfNotRegistered<IStatusMenuUI, StatusMenuUI>();
             sceneContainer.BindTransientIfNotRegistered<IItemMenu, ItemMenu>();
             sceneContainer.BindTransientIfNotRegistered<IItemMenuUI, ItemMenuUI>();
+            sceneContainer.BindTransientIfNotRegistered<IMagicMenu, MagicMenu>();
+            sceneContainer.BindTransientIfNotRegistered<IMagicMenuUI, MagicMenuUI>();
 
             sceneContainer.BindSingletonIfNotRegistered<IChosenMemberStore, ChosenMemberStore>();
             sceneContainer.BindSingletonIfNotRegistered<IMenuDatabase, MenuDatabase>();

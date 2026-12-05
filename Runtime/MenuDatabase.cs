@@ -30,7 +30,8 @@ namespace RPGFramework.Menu
                           { MenuIds.Save, typeof(ISaveMenu) },
                           { MenuIds.Load, typeof(ILoadMenu) },
                           { MenuIds.Status, typeof(IStatusMenu) },
-                          { MenuIds.Item, typeof(IItemMenu) }
+                          { MenuIds.Item, typeof(IItemMenu) },
+                          { MenuIds.Magic, typeof(IMagicMenu) }
                       };
         }
 

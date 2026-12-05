@@ -50,7 +50,9 @@ namespace RPGFramework.Menu.UI
 
             for (int i = 0; i < descendants.Count; i++)
             {
-                if (descendants[i] is IPartyMemberElement element)
+                IPartyMemberElement element = descendants[i] as IPartyMemberElement;
+
+                if (element != null)
                 {
                     elements.Add(element);
                 }

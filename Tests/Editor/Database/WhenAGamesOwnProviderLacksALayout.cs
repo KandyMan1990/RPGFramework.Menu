@@ -1,10 +1,14 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using RPGFramework.Hashing;
+using RPGFramework.Menu.SharedTypes.Constants;
 
 namespace RPGFramework.Menu.Tests.Database
 {
-    /// <summary>A UI provider of the game's own, with a layout for every menu but the Bestiary menu it added.</summary>
+    /// <summary>
+    /// A UI provider of the game's own, with a layout for every menu but the Bestiary menu it added, its party menu's
+    /// opening it.
+    /// </summary>
     internal sealed class WhenAGamesOwnProviderLacksALayout
     {
         private MenusToCheck m_Menus;
@@ -21,7 +25,9 @@ namespace RPGFramework.Menu.Tests.Database
 
             for (int i = 0; i < MenusToCheck.Framework.Length; i++)
             {
-                provider.Add(Fnv1a64.Hash(MenusToCheck.Framework[i].Name), m_Menus.Layout);
+                string name = MenusToCheck.Framework[i].Name;
+
+                provider.Add(Fnv1a64.Hash(name), name == MenuIds.PARTY ? MenusToCheck.OpensBestiary : m_Menus.Layout);
             }
 
             builder.Add<IBestiaryMenu>(Fnv1a64.Hash(MenusToCheck.BESTIARY));

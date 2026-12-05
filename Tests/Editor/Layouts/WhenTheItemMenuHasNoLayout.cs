@@ -4,7 +4,10 @@ using RPGFramework.Menu.SharedTypes.Constants;
 
 namespace RPGFramework.Menu.Tests.Layouts
 {
-    /// <summary>Neither the Item menu's layout nor the item slot given, every other menu's layout given.</summary>
+    /// <summary>
+    /// Neither the Item menu's layout nor the item slot given, every other menu's layout given and none opening it, as a
+    /// game without an Item menu has.
+    /// </summary>
     internal sealed class WhenTheItemMenuHasNoLayout
     {
         private MenusToCheck m_Menus;
@@ -27,10 +30,9 @@ namespace RPGFramework.Menu.Tests.Layouts
         }
 
         [Test]
-        public void ThenOnlyTheLayoutIsReported()
+        public void ThenNothingIsReported()
         {
-            Assert.AreEqual(1, m_Problems.Count);
-            StringAssert.Contains("has no layout for Item", m_Problems[0]);
+            Assert.That(m_Problems, Is.Empty);
         }
     }
 }

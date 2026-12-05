@@ -183,16 +183,22 @@
     margin-left: 12px;
 }
 
-/* The Item menu: its commands along the top, its slots a page at a time, and the party beside them. */
-#ItemMenu .rpg-menu-title-area {
+/*
+ * The Item and Magic menus: the Item menu's commands along the top, or the member whose spells are listed, the slots
+ * or the places a page at a time, and the party beside them.
+ */
+#ItemMenu .rpg-menu-title-area,
+#MagicMenu .rpg-menu-title-area {
     height: 12%;
 }
 
-#ItemMenu .rpg-menu-title {
+#ItemMenu .rpg-menu-title,
+#MagicMenu .rpg-menu-title {
     font-size: 72px;
 }
 
-#ItemMenu .rpg-help-line {
+#ItemMenu .rpg-help-line,
+#MagicMenu .rpg-help-line {
     margin: 1% 8% 1% 8%;
 }
 
@@ -204,7 +210,8 @@
     font-size: 48px;
 }
 
-#ItemMenu .rpg-menu-content {
+#ItemMenu .rpg-menu-content,
+#MagicMenu .rpg-menu-content {
     flex-direction: row;
     align-items: flex-start;
     margin: 0 8% 2% 8%;
@@ -212,47 +219,59 @@
 }
 
 /* Ten rows a page, each as high as Core's cursor. */
-.rpg-item-list-area {
+.rpg-item-list-area,
+.rpg-magic-list-area {
     flex-grow: 1;
 }
 
-.rpg-item-list {
+.rpg-item-list,
+.rpg-magic-list {
     height: 640px;
 }
 
 /* The page shown of how many, under the list's counts. */
-.rpg-item-page {
+.rpg-item-page,
+.rpg-magic-page {
     flex-direction: row;
     justify-content: flex-end;
     margin-right: 24px;
 }
 
-.rpg-item-list TemplateContainer {
+.rpg-item-list TemplateContainer,
+.rpg-magic-list TemplateContainer {
     flex-grow: 1;
 }
 
-.rpg-item-party {
+.rpg-item-party,
+.rpg-magic-party {
     width: 30%;
     margin-left: 4%;
 }
 
-.rpg-item-party .rpg-party-portrait {
+.rpg-item-party .rpg-party-portrait,
+.rpg-magic-party .rpg-party-portrait {
     width: 96px;
     height: 96px;
     margin-right: 24px;
 }
 
 /* A member beside the list: the name over their HP. */
-.rpg-item-member {
+.rpg-item-member,
+.rpg-magic-member {
     flex-grow: 1;
 }
 
-.rpg-item-member .rpg-party-name {
+.rpg-item-member .rpg-party-name,
+.rpg-magic-member .rpg-party-name {
     flex-grow: 0;
 }
 
-/* An item slot: one row of the list, greyed while the menu cannot use its item, lit while rearranging moves it. */
-.rpg-item-slot {
+/*
+ * An item slot or a spell's place: one row of the list, greyed while the menu cannot use its item or the member cast
+ * its spell, an item's lit while rearranging moves it.
+ */
+.rpg-item-slot,
+.rpg-magic-slot {
     flex-grow: 1;
     flex-direction: row;
     align-items: center;
@@ -264,14 +283,31 @@
     margin-right: 24px;
 }
 
-.rpg-item-name {
+.rpg-item-name,
+.rpg-magic-name {
     flex-grow: 1;
 }
 
-.rpg-item-count {
+.rpg-item-count,
+.rpg-magic-number {
     width: 120px;
     margin-right: 24px;
     -unity-text-align: middle-right;
+}
+
+/* The member whose spells are listed: their portrait, name and HP along the top. */
+.rpg-magic-caster {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 8%;
+    margin-right: 8%;
+    font-size: 48px;
+}
+
+.rpg-magic-caster .rpg-party-portrait {
+    width: 64px;
+    height: 64px;
+    margin-right: 24px;
 }
 
 .rpg-unusable .rpg-ui-label {

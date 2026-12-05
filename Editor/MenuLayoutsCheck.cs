@@ -3,13 +3,15 @@ using RPGFramework.Menu.SharedTypes.Constants;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.Editor
 {
     /// <summary>
-    /// Whether a Menu UI Provider holds a layout for every declared menu, under the name it is declared by, and nothing
-    /// else. The names are strings in code and in the asset, so nothing else would notice one wrong: the menu would
-    /// throw only as it opened. What the layouts name is <see cref="MenuLayoutContentsCheck" />'s, checked beside it.
+    /// Whether a Menu UI Provider holds a layout for every declared menu something opens, under the name it is declared
+    /// by, and nothing else: a menu the framework opens itself, or one an entry of its layouts opens
+    /// (<see cref="OpenedMenus" />). The names are strings in code and in the asset, so nothing else would notice one
+    /// wrong: the menu would throw only as it opened. What the layouts name is <see cref="MenuLayoutContentsCheck" />'s, checked beside it.
     /// </summary>
     internal static class MenuLayoutsCheck
     {
@@ -53,6 +55,7 @@ namespace RPGFramework.Menu.Editor
             SerializedObject   serialized = new SerializedObject(provider);
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             string             where      = $"'{provider.name}'";
+            OpenedMenus        opened     = OpenedBy(layouts);
 
             for (int i = 0; i < declared.Length; i++)
             {
@@ -66,7 +69,7 @@ namespace RPGFramework.Menu.Editor
 
                 int found = IndexOf(layouts, declared[i].Name);
 
-                if (found < 0 || Layout(layouts, found) == null)
+                if ((found < 0 || Layout(layouts, found) == null) && opened.Contains(declared[i].Name))
                 {
                     problems.Add($"{where} has no layout for {declared[i].Name} ({declared[i].Menu.Name}): give it one in its inspector");
                 }
@@ -94,6 +97,11 @@ namespace RPGFramework.Menu.Editor
             if (IndexOf(layouts, MenuIds.ITEM) >= 0 && serialized.FindProperty("m_ItemSlot").objectReferenceValue == null)
             {
                 problems.Add($"{where} has no Item Slot layout, which each row of the Item menu is made from");
+            }
+
+            if (IndexOf(layouts, MenuIds.MAGIC) >= 0 && serialized.FindProperty("m_MagicSlot").objectReferenceValue == null)
+            {
+                problems.Add($"{where} has no Magic Slot layout, which each row of the Magic menu is made from");
             }
         }
 
@@ -133,6 +141,23 @@ namespace RPGFramework.Menu.Editor
             return layouts.GetArrayElementAtIndex(index).FindPropertyRelative("m_Layout").objectReferenceValue;
         }
 
+        private static OpenedMenus OpenedBy(SerializedProperty layouts)
+        {
+            OpenedMenus opened = new OpenedMenus();
+
+            for (int i = 0; i < layouts.arraySize; i++)
+            {
+                VisualTreeAsset layout = Layout(layouts, i) as VisualTreeAsset;
+
+                if (layout != null)
+                {
+                    opened.AddEntriesOf(layout);
+                }
+            }
+
+            return opened;
+        }
+
         // The provider is the game's installer's to bind, so it is found by what the scene's components reference.
         private static List<MenuUIProvider> ProvidersIn(Scene scene)
         {
@@ -154,9 +179,14 @@ namespace RPGFramework.Menu.Editor
 
                     while (property.Next(true))
                     {
-                        if (property.propertyType == SerializedPropertyType.ObjectReference &&
-                            property.objectReferenceValue is MenuUIProvider provider &&
-                            !providers.Contains(provider))
+                        if (property.propertyType != SerializedPropertyType.ObjectReference)
+                        {
+                            continue;
+                        }
+
+                        MenuUIProvider provider = property.objectReferenceValue as MenuUIProvider;
+
+                        if (provider != null && !providers.Contains(provider))
                         {
                             providers.Add(provider);
                         }
