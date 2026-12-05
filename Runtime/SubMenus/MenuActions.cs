@@ -25,10 +25,10 @@ namespace RPGFramework.Menu.SubMenus
         /// <summary>The name of the action that deletes the save slot the cursor is on.</summary>
         internal const string DELETE = "Delete";
 
-        /// <summary>The name of the action that shows the previous member, in the Status menu.</summary>
+        /// <summary>The name of the action that shows the previous member, in the Status and Magic menus.</summary>
         internal const string PREVIOUS_MEMBER = "PreviousMember";
 
-        /// <summary>The name of the action that shows the next member, in the Status menu.</summary>
+        /// <summary>The name of the action that shows the next member, in the Status and Magic menus.</summary>
         internal const string NEXT_MEMBER = "NextMember";
 
         internal static readonly ulong Submit = Fnv1a64.Hash(SUBMIT);
@@ -45,8 +45,8 @@ namespace RPGFramework.Menu.SubMenus
             new RequiredAction(SUBMIT, RequiredActionKind.Button, "chooses the button the cursor is on, as UI Toolkit reads it"),
             new RequiredAction(CoreActions.CANCEL, RequiredActionKind.Button, "backs out of a menu"),
             new RequiredAction(DELETE, RequiredActionKind.Button, "deletes the save slot the cursor is on"),
-            new RequiredAction(PREVIOUS_MEMBER, RequiredActionKind.Button, "shows the previous party member in the Status menu"),
-            new RequiredAction(NEXT_MEMBER, RequiredActionKind.Button, "shows the next party member in the Status menu"),
+            new RequiredAction(PREVIOUS_MEMBER, RequiredActionKind.Button, "shows the previous party member in the Status and Magic menus"),
+            new RequiredAction(NEXT_MEMBER, RequiredActionKind.Button, "shows the next party member in the Status and Magic menus"),
             new RequiredAction("Navigate", RequiredActionKind.Direction, "moves the cursor, as UI Toolkit reads it")
         };
 

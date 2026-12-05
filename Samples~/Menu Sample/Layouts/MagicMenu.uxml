@@ -22,6 +22,16 @@
                 <ui:Label text="/" class="rpg-ui-label rpg-status-number"/>
                 <RPGFramework.Menu.UI.PartyMemberNumber field="MaxHp" class="rpg-ui-label rpg-status-number"/>
             </ui:VisualElement>
+            <ui:VisualElement class="rpg-status-row">
+                <ui:Label text="MP" class="rpg-ui-label rpg-status-caption">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Mp"/>
+                    </Bindings>
+                </ui:Label>
+                <RPGFramework.Menu.UI.PartyMemberNumber field="Mp" class="rpg-ui-label rpg-status-number"/>
+                <ui:Label text="/" class="rpg-ui-label rpg-status-number"/>
+                <RPGFramework.Menu.UI.PartyMemberNumber field="MaxMp" class="rpg-ui-label rpg-status-number"/>
+            </ui:VisualElement>
         </RPGFramework.Menu.UI.ChosenMember>
         <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
         <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
