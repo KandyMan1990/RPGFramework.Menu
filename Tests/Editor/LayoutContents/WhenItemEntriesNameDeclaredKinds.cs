@@ -23,16 +23,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
                                               new ItemMenuEntry
                                               {
                                                   name        = "Use",
-                                                  Command     = ItemMenuCommands.USE,
+                                                  Command     = nameof(IItemMenu.Use),
                                                   ExceptKinds = new[] { NamesToCheck.KEY }
                                               },
                                               new ItemMenuEntry
                                               {
                                                   name    = "KeyItems",
-                                                  Command = ItemMenuCommands.USE,
+                                                  Command = nameof(IItemMenu.Use),
                                                   Kinds   = new[] { NamesToCheck.KEY, NamesToCheck.RECOVERY }
                                               },
-                                              new MenuEntry { name = "All", Command = ItemMenuCommands.USE });
+                                              new MenuEntry { name = "All", Command = nameof(IItemMenu.Use) });
         }
 
         [TearDown]

@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using RPGFramework.Menu.SubMenus;
+using RPGFramework.Hashing;
 using RPGFramework.Menu.UI;
 
 namespace RPGFramework.Menu.Tests.Entries
@@ -11,13 +11,13 @@ namespace RPGFramework.Menu.Tests.Entries
         [SetUp]
         public void SetUp()
         {
-            m_Choice = new MenuEntry { Command = BeginMenuCommands.NEW_GAME }.ToChoice();
+            m_Choice = new MenuEntry { Command = nameof(IBeginMenu.NewGame) }.ToChoice();
         }
 
         [Test]
         public void ThenItRunsTheCommandItNames()
         {
-            Assert.AreEqual(BeginMenuCommands.NewGame, m_Choice.Command);
+            Assert.AreEqual(Fnv1a64.Hash(nameof(IBeginMenu.NewGame)), m_Choice.Command);
         }
 
         [Test]

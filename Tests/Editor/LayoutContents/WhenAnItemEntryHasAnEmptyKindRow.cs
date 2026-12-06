@@ -22,7 +22,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             m_Problems = m_Names.CheckEntries(MenuIds.ITEM, new ItemMenuEntry
             {
                 name        = "Use",
-                Command     = ItemMenuCommands.USE,
+                Command     = nameof(IItemMenu.Use),
                 ExceptKinds = new[] { NamesToCheck.KEY, string.Empty }
             });
         }

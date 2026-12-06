@@ -277,12 +277,13 @@ namespace RPGFramework.Menu.SubMenus
 
         /// <summary>
         /// An offered entry naming a command was chosen: work the menu carries out itself, playing its own sound, as the
-        /// title's New Game and Quit.
+        /// title's New Game and Quit. Never written by hand: Menu's source generator writes it for a <c>partial</c> menu
+        /// from the <see cref="MenuCommandAttribute" /> methods of its interfaces, calling the one named.
         /// </summary>
         /// <param name="command">The hash of the command's name.</param>
         /// <param name="entry">
         /// The entry's place among the UI's entries, which tells apart two naming one command, as the Item menu's lists by
-        /// kind do.
+        /// kind do; handed to a command taking an <c>int</c>.
         /// </param>
         protected virtual void OnCommand(ulong command, int entry)
         {

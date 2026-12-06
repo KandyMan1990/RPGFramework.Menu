@@ -18,23 +18,26 @@ namespace RPGFramework.Menu.Editor
         }
     }
 
-    /// <summary>Every command declared with a <see cref="MenuCommandAttribute" />, ordered by menu, then by name.</summary>
+    /// <summary>
+    /// Every command declared with a <see cref="MenuCommandAttribute" /> on a menu's interface, ordered by menu, then by
+    /// name. A command on an interface with no <see cref="MenuNameAttribute" /> is not offered: the debug room's, added in
+    /// code.
+    /// </summary>
     internal static class DeclaredMenuCommands
     {
-        // Counting them first would take the same walk over each type's attributes, so they are listed as found.
+        // Counting them first would take the same walk over each method's interface, so they are listed as found.
         internal static DeclaredMenuCommand[] FindAll()
         {
-            TypeCache.TypeCollection  types    = TypeCache.GetTypesWithAttribute<MenuCommandAttribute>();
-            List<DeclaredMenuCommand> commands = new List<DeclaredMenuCommand>();
+            TypeCache.MethodCollection methods  = TypeCache.GetMethodsWithAttribute<MenuCommandAttribute>();
+            List<DeclaredMenuCommand>  commands = new List<DeclaredMenuCommand>();
 
-            for (int i = 0; i < types.Count; i++)
+            for (int i = 0; i < methods.Count; i++)
             {
-                MenuNameAttribute menu = types[i].GetCustomAttribute<MenuNameAttribute>(false);
-                string            name = menu?.Name ?? types[i].Name;
+                MenuNameAttribute menu = methods[i].DeclaringType?.GetCustomAttribute<MenuNameAttribute>(false);
 
-                foreach (MenuCommandAttribute command in types[i].GetCustomAttributes<MenuCommandAttribute>(false))
+                if (menu != null && methods[i].DeclaringType.IsInterface)
                 {
-                    commands.Add(new DeclaredMenuCommand(command.Name ?? string.Empty, name));
+                    commands.Add(new DeclaredMenuCommand(methods[i].Name, menu.Name));
                 }
             }
 

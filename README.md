@@ -54,7 +54,8 @@ They are the sample's, copied as new files of your own. Each refers to your menu
 first line, `/* RPG Framework menus */`, or made beside the new layout if the project has none.
 
 To replace a menu or a menu UI with your own, bind its interface — `IBeginMenuUI`, say — in the scene's installer: the
-Menu Module binds each only where nothing is bound yet.
+Menu Module binds each only where nothing is bound yet. A menu with commands — the title's, the Item menu's — is
+replaced by a `partial` class implementing its interface's methods, as below.
 
 ### A menu of your own
 
@@ -82,6 +83,31 @@ one, a Bestiary, say:
    ```csharp
    [MenuName(GameMenus.BESTIARY)]
    public interface IBestiaryMenu : IMenu { }
+   ```
+
+   **Each command is a method on the interface**, marked `[MenuCommand]` and named by the method, which an entry's
+   `command` names (below). It takes nothing, or an `int`: the chosen entry's place among the layout's entries, which
+   tells apart two entries naming one command. Declare the class `partial`: Menu's source generator writes its
+   `OnCommand`, calling the method an entry names, so a menu never writes one. A missing method, a class not
+   `partial`, a command taking anything else, two commands of one name and a hand-written `OnCommand` are compile
+   errors (`RPGMENU001` to `RPGMENU005`).
+
+   ```csharp
+   [MenuName(GameMenus.BESTIARY)]
+   public interface IBestiaryMenu : IMenu
+   {
+       [MenuCommand]
+       void Sort();
+   }
+
+   internal sealed partial class BestiaryMenu : Menu<IBestiaryMenuUI>, IBestiaryMenu
+   {
+       void IBestiaryMenu.Sort()
+       {
+           PlaySound(m_SystemSounds.Confirm);
+           // …
+       }
+   }
    ```
 
    **Mark each element the UI finds by name** with `[LayoutElement]` (RPGFramework.Menu.UI) on the field it fills,
@@ -151,10 +177,9 @@ Load away, is an edit to the layout and nothing else:
   opens the menu on them,
   and Cancel goes back to the entry. With nobody shown, choosing the entry plays the error sound. The menu it opens
   reads the member from `IChosenMemberStore`.
-- **`command`**, instead, names work the menu carries out itself — the title's `NewGame` and `Quit`. A menu of your own
-  carries out its commands by overriding `OnCommand`, handed the command and the entry's place among the layout's
-  entries, playing its own sound, and declares each on its interface,
-  `[MenuCommand("Credits")]` beside its `[MenuName]`, so the UI Builder offers it. A command may open a choice of
+- **`command`**, instead, names work the menu carries out itself — the title's `NewGame` and `Quit`: a
+  `[MenuCommand]` method on the menu's interface (above), playing its own sound, which the UI Builder then offers.
+  A command may open a choice of
   member of its own, as the Item menu's Use does: `ChooseMembers` from the element the cursor is on, one member or all
   at once, answered in `OnMembersChosen` with their roster records and ended by `EndMemberChoice`, Cancel going back to
   that element.

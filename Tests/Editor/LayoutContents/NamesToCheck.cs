@@ -4,7 +4,6 @@ using RPGFramework.Core.Memory;
 using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.Editor;
 using RPGFramework.Menu.SharedTypes.Constants;
-using RPGFramework.Menu.SubMenus;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -59,9 +58,9 @@ namespace RPGFramework.Menu.Tests.LayoutContents
 
             DeclaredMenuCommand[] commands =
             {
-                new DeclaredMenuCommand(BeginMenuCommands.NEW_GAME, MenuIds.BEGIN),
-                new DeclaredMenuCommand(BeginMenuCommands.QUIT, MenuIds.BEGIN),
-                new DeclaredMenuCommand(ItemMenuCommands.USE, MenuIds.ITEM)
+                new DeclaredMenuCommand(nameof(IBeginMenu.NewGame), MenuIds.BEGIN),
+                new DeclaredMenuCommand(nameof(IBeginMenu.Quit), MenuIds.BEGIN),
+                new DeclaredMenuCommand(nameof(IItemMenu.Use), MenuIds.ITEM)
             };
 
             m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY });

@@ -10,6 +10,7 @@ using RPGFramework.Core.Items;
 using RPGFramework.Core.Memory;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
+using RPGFramework.Hashing;
 using RPGFramework.Menu.SharedTypes;
 
 namespace RPGFramework.Menu.SubMenus
@@ -19,7 +20,7 @@ namespace RPGFramework.Menu.SubMenus
     /// targets, Rearrange swaps two slots, and Sort orders the inventory in the game's order. Each entry lists the items
     /// of the kinds it names, every slot for none. The item database is loaded as it opens and let go as it closes.
     /// </summary>
-    internal sealed class ItemMenu : Menu<IItemMenuUI>, IItemMenu
+    internal sealed partial class ItemMenu : Menu<IItemMenuUI>, IItemMenu
     {
         protected override bool m_HidePreviousUIOnSuspend => true;
 
@@ -31,8 +32,11 @@ namespace RPGFramework.Menu.SubMenus
 
         private IItemDatabase m_Items;
 
-        // Use or Rearrange: what choosing a slot does.
-        private ulong m_Command;
+        // The hash of Use's name, which the menu opens as if chosen.
+        private readonly ulong m_Use;
+
+        // Whether choosing a slot rearranges rather than uses.
+        private bool m_Rearranging;
 
         // The entry whose list is shown, by its place among the UI's entries; -1 for every slot, the layout having no Use.
         private int m_List;
@@ -78,7 +82,8 @@ namespace RPGFramework.Menu.SubMenus
             m_SaveDataService = saveDataService;
             m_UseService      = useService;
             m_Items           = null;
-            m_Command         = ItemMenuCommands.Use;
+            m_Use             = Fnv1a64.Hash(nameof(IItemMenu.Use));
+            m_Rearranging     = false;
             m_List            = -1;
             m_Listed          = Array.Empty<bool>();
             m_Usable          = Array.Empty<bool>();
@@ -146,32 +151,40 @@ namespace RPGFramework.Menu.SubMenus
             return true;
         }
 
-        // Choosing Use or Rearrange lists what its entry names, and with nothing listed the cursor stays on it. Sort lists
-        // what Use names, the cursor going back to Use.
-        protected override void OnCommand(ulong command, int entry)
+        void IItemMenu.Use(int entry)
+        {
+            ChooseList(entry, false);
+        }
+
+        void IItemMenu.Rearrange(int entry)
+        {
+            ChooseList(entry, true);
+        }
+
+        // Sort lists what Use names, the cursor going back to Use.
+        void IItemMenu.Sort()
         {
             ClearMark();
+            PlaySound(m_SystemSounds.Confirm);
 
-            if (command == ItemMenuCommands.Sort)
+            int use = EntryOf(m_Use);
+
+            m_Inventory.Sort(m_Items, m_SortOrder);
+            ShowList(use);
+
+            m_Rearranging = false;
+            m_ListSlot    = FirstListed();
+
+            if (use >= 0)
             {
-                PlaySound(m_SystemSounds.Confirm);
-
-                int use = EntryOf(ItemMenuCommands.Use);
-
-                m_Inventory.Sort(m_Items, m_SortOrder);
-                ShowList(use);
-
-                m_Command  = ItemMenuCommands.Use;
-                m_ListSlot = FirstListed();
-
-                if (use >= 0)
-                {
-                    m_MenuUI.FocusEntry(use);
-                }
-
-                return;
+                m_MenuUI.FocusEntry(use);
             }
+        }
 
+        // Choosing Use or Rearrange lists what its entry names, and with nothing listed the cursor stays on it.
+        private void ChooseList(int entry, bool rearranging)
+        {
+            ClearMark();
             ShowList(entry);
 
             int slot = m_ListSlot >= 0 && m_Listed[m_ListSlot] ? m_ListSlot : FirstListed();
@@ -184,18 +197,18 @@ namespace RPGFramework.Menu.SubMenus
 
             PlaySound(m_SystemSounds.Confirm);
 
-            m_Command  = command;
-            m_ListSlot = slot;
+            m_Rearranging = rearranging;
+            m_ListSlot    = slot;
             m_MenuUI.FocusSlot(slot);
         }
 
         // It opens on the list as if Use had been chosen: what the first entry naming it lists, on the first slot.
         private void OnEntriesFound()
         {
-            ShowList(EntryOf(ItemMenuCommands.Use));
+            ShowList(EntryOf(m_Use));
 
-            m_Command  = ItemMenuCommands.Use;
-            m_ListSlot = FirstListed();
+            m_Rearranging = false;
+            m_ListSlot    = FirstListed();
         }
 
         // Rearranging marks a slot, then swaps it with the next chosen, unless the two hold the same: the marked slot
@@ -207,7 +220,7 @@ namespace RPGFramework.Menu.SubMenus
                 return;
             }
 
-            if (m_Command != ItemMenuCommands.Rearrange)
+            if (!m_Rearranging)
             {
                 ChooseItem(slot);
                 return;

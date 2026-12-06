@@ -19,7 +19,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             m_Problems = m_Names.CheckEntries(MenuIds.ITEM, new ItemMenuEntry
             {
                 name    = "KeyItems",
-                Command = ItemMenuCommands.USE,
+                Command = nameof(IItemMenu.Use),
                 Kinds   = new[] { NamesToCheck.KEY, "Gem" }
             });
         }

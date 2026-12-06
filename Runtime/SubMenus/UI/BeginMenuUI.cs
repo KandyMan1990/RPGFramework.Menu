@@ -21,9 +21,9 @@ namespace RPGFramework.Menu.SubMenus.UI
         // Added in code, so a game's layout holds nothing for it: before Quit's entry, or after the last without one.
         protected override void AddEntries()
         {
-            MenuEntry quit = m_UIInstance.Query<MenuEntry>().Where(entry => entry.Command == BeginMenuCommands.QUIT).First();
+            MenuEntry quit = m_UIInstance.Query<MenuEntry>().Where(entry => entry.Command == nameof(IBeginMenu.Quit)).First();
             MenuEntry last = m_UIInstance.Query<MenuEntry>().Last();
-            MenuEntry room = new MenuEntry { name = "DebugRoomBtn", text = "Debug Room", Command = BeginMenuCommands.DEBUG_ROOM };
+            MenuEntry room = new MenuEntry { name = "DebugRoomBtn", text = "Debug Room", Command = nameof(IDebugBeginMenu.DebugRoom) };
 
             if (quit != null)
             {

@@ -8,7 +8,6 @@ using RPGFramework.Core.Spells;
 using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.SharedTypes.Constants;
-using RPGFramework.Menu.SubMenus;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu
@@ -245,11 +244,26 @@ namespace RPGFramework.Menu
 
     /// <summary>The title menu: its entries, New Game, Load Game, Settings and Quit in the sample, and the game's version.</summary>
     [MenuName(MenuIds.BEGIN)]
-    [MenuCommand(BeginMenuCommands.NEW_GAME)]
-    [MenuCommand(BeginMenuCommands.QUIT)]
     public interface IBeginMenu : IMenu
     {
+        /// <summary>Begins a new game in the module the game's router names for a playthrough.</summary>
+        [MenuCommand]
+        void NewGame();
+
+        /// <summary>Plays the cancel sound out and quits.</summary>
+        [MenuCommand]
+        void Quit();
     }
+#if ENABLE_RPG_FRAMEWORK_DEBUG
+
+    /// <summary>The title's entry for the debug room, added in code, so never offered in the UI Builder.</summary>
+    internal interface IDebugBeginMenu
+    {
+        /// <summary>Begins a playthrough in the debug room.</summary>
+        [MenuCommand]
+        void DebugRoom();
+    }
+#endif
 
     /// <summary>The Config menu: language, volumes and message speeds, saved to the player's settings.</summary>
     [MenuName(MenuIds.CONFIG)]
@@ -289,11 +303,21 @@ namespace RPGFramework.Menu
     /// holds.
     /// </summary>
     [MenuName(MenuIds.ITEM)]
-    [MenuCommand(ItemMenuCommands.USE)]
-    [MenuCommand(ItemMenuCommands.REARRANGE)]
-    [MenuCommand(ItemMenuCommands.SORT)]
     public interface IItemMenu : IMenu
     {
+        /// <summary>Lists what the entry names, an item used as its row is chosen.</summary>
+        /// <param name="entry">The entry's place among the menu UI's entries.</param>
+        [MenuCommand]
+        void Use(int entry);
+
+        /// <summary>Lists what the entry names, two rows chosen in turn swapping.</summary>
+        /// <param name="entry">The entry's place among the menu UI's entries.</param>
+        [MenuCommand]
+        void Rearrange(int entry);
+
+        /// <summary>Sorts the inventory in the game's order.</summary>
+        [MenuCommand]
+        void Sort();
     }
 
     /// <summary>

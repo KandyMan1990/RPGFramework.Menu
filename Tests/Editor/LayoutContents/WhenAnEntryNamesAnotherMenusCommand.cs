@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using RPGFramework.Menu.SharedTypes.Constants;
-using RPGFramework.Menu.SubMenus;
 using RPGFramework.Menu.UI;
 
 namespace RPGFramework.Menu.Tests.LayoutContents
@@ -16,7 +15,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         public void SetUp()
         {
             m_Names    = new NamesToCheck();
-            m_Problems = m_Names.CheckEntries(MenuIds.PARTY, new MenuEntry { name = "NewGameBtn", Command = BeginMenuCommands.NEW_GAME });
+            m_Problems = m_Names.CheckEntries(MenuIds.PARTY, new MenuEntry { name = "NewGameBtn", Command = nameof(IBeginMenu.NewGame) });
         }
 
         [TearDown]

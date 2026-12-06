@@ -13,7 +13,7 @@ using RPGFramework.Menu.SharedTypes.Constants;
 
 namespace RPGFramework.Menu.SubMenus
 {
-    internal sealed class BeginMenu : Menu<IBeginMenuUI>, IBeginMenu
+    internal sealed partial class BeginMenu : Menu<IBeginMenuUI>, IBeginMenu
     {
         protected override bool m_HidePreviousUIOnSuspend => true;
 
@@ -80,25 +80,7 @@ namespace RPGFramework.Menu.SubMenus
             return menuId != MenuIds.Load || m_SaveDataService.GetListOfSaveFiles().Length > 0;
         }
 
-        protected override void OnCommand(ulong command, int entry)
-        {
-            if (command == BeginMenuCommands.NewGame)
-            {
-                BeginNewGame();
-            }
-            else if (command == BeginMenuCommands.Quit)
-            {
-                QuitAsync().FireAndForget();
-            }
-#if ENABLE_RPG_FRAMEWORK_DEBUG
-            else if (command == BeginMenuCommands.DebugRoom)
-            {
-                OpenDebugRoom();
-            }
-#endif
-        }
-
-        private void BeginNewGame()
+        void IBeginMenu.NewGame()
         {
             PlaySound(m_SystemSounds.NewGame);
 
@@ -112,18 +94,10 @@ namespace RPGFramework.Menu.SubMenus
             m_MenuModule.PopMenu().FireAndForget();
         }
 
-#if ENABLE_RPG_FRAMEWORK_DEBUG
-        // The room plays a playthrough begun here, as New Game begins one.
-        private void OpenDebugRoom()
+        void IBeginMenu.Quit()
         {
-            PlaySound(m_SystemSounds.Confirm);
-
-            m_SaveDataService.BeginSave(m_SaveDataService.GetUnusedSaveFileName());
-
-            m_MenuModule.RequestModuleChange(DebugMenuOutcomes.DEBUG_ROOM);
-            m_MenuModule.PopMenu().FireAndForget();
+            QuitAsync().FireAndForget();
         }
-#endif
 
         // The cancel sound plays out before the game closes: quitting at once also cut its bundle's load short, which
         // in the editor left the bundle loaded into the next play session. It quits even if the sound failed, which is
@@ -173,4 +147,20 @@ namespace RPGFramework.Menu.SubMenus
             }
         }
     }
+#if ENABLE_RPG_FRAMEWORK_DEBUG
+
+    internal sealed partial class BeginMenu : IDebugBeginMenu
+    {
+        // The room plays a playthrough begun here, as New Game begins one.
+        void IDebugBeginMenu.DebugRoom()
+        {
+            PlaySound(m_SystemSounds.Confirm);
+
+            m_SaveDataService.BeginSave(m_SaveDataService.GetUnusedSaveFileName());
+
+            m_MenuModule.RequestModuleChange(DebugMenuOutcomes.DEBUG_ROOM);
+            m_MenuModule.PopMenu().FireAndForget();
+        }
+    }
+#endif
 }
