@@ -33,6 +33,11 @@
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Magic"/>
                     </Bindings>
                 </RPGFramework.Menu.UI.MenuEntry>
+                <RPGFramework.Menu.UI.MenuEntry opens="Equip" chooses-member="true" help="PartyMenu/EquipHelp" text="Equip">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Equip"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
                 <RPGFramework.Menu.UI.MenuEntry opens="Status" chooses-member="true" help="PartyMenu/StatusHelp" text="Status">
                     <Bindings>
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Status"/>

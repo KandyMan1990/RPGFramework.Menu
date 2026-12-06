@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using RPGFramework.Core.Memory;
+using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.UI;
 using UnityEditor;
 using UnityEngine.UIElements;
@@ -12,7 +13,8 @@ namespace RPGFramework.Menu.Editor
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
     /// key and, on the Item menu's, kinds, the persistent values its save slot shows, and the party's slots and fields its members show — the
     /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot, as a
-    /// spell slot's outside the magic slot. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
+    /// spell slot's outside the magic slot, an equip slot's outside the equip slot and a piece's outside both of the Equip
+    /// menu's slots. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
     /// variable or key removed, a layout given to another menu, an element renamed, the file edited by hand — and in play
     /// each is a menu that throws as it opens, or a choice that does nothing.
     /// </summary>
@@ -45,6 +47,9 @@ namespace RPGFramework.Menu.Editor
                 CheckJoinedCount(where, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
+                CheckEquipSlotElements(where, instance, problems);
+                CheckEquipmentElements(where, instance, problems);
+                CheckWornEquipment(where, menu, instance, problems);
 
                 if (ui != null)
                 {
@@ -55,25 +60,60 @@ namespace RPGFramework.Menu.Editor
             VisualTreeAsset slot      = serialized.FindProperty("m_SaveSlot").objectReferenceValue as VisualTreeAsset;
             VisualTreeAsset itemSlot  = serialized.FindProperty("m_ItemSlot").objectReferenceValue as VisualTreeAsset;
             VisualTreeAsset magicSlot = serialized.FindProperty("m_MagicSlot").objectReferenceValue as VisualTreeAsset;
+            VisualTreeAsset equipSlot = serialized.FindProperty("m_EquipSlot").objectReferenceValue as VisualTreeAsset;
+            VisualTreeAsset pieceSlot = serialized.FindProperty("m_EquipmentSlot").objectReferenceValue as VisualTreeAsset;
 
             if (slot != null)
             {
+                string        where    = $"{slot.name} (the save slot)";
                 VisualElement instance = slot.Instantiate();
 
-                CheckSaveSlot($"{slot.name} (the save slot)", instance, names, problems);
-                CheckMembers($"{slot.name} (the save slot)", instance, names, problems);
-                CheckItemSlotElements($"{slot.name} (the save slot)", instance, problems);
-                CheckSpellSlotElements($"{slot.name} (the save slot)", instance, problems);
+                CheckSaveSlot(where, instance, names, problems);
+                CheckMembers(where, instance, names, problems);
+                CheckItemSlotElements(where, instance, problems);
+                CheckSpellSlotElements(where, instance, problems);
+                CheckEquipSlotElements(where, instance, problems);
+                CheckEquipmentElements(where, instance, problems);
+                CheckWornEquipment(where, null, instance, problems);
             }
 
             if (itemSlot != null)
             {
-                CheckSpellSlotElements($"{itemSlot.name} (the item slot)", itemSlot.Instantiate(), problems);
+                string        where    = $"{itemSlot.name} (the item slot)";
+                VisualElement instance = itemSlot.Instantiate();
+
+                CheckSpellSlotElements(where, instance, problems);
+                CheckEquipSlotElements(where, instance, problems);
+                CheckEquipmentElements(where, instance, problems);
             }
 
             if (magicSlot != null)
             {
-                CheckItemSlotElements($"{magicSlot.name} (the magic slot)", magicSlot.Instantiate(), problems);
+                string        where    = $"{magicSlot.name} (the magic slot)";
+                VisualElement instance = magicSlot.Instantiate();
+
+                CheckItemSlotElements(where, instance, problems);
+                CheckEquipSlotElements(where, instance, problems);
+                CheckEquipmentElements(where, instance, problems);
+            }
+
+            if (equipSlot != null)
+            {
+                string        where    = $"{equipSlot.name} (the equip slot)";
+                VisualElement instance = equipSlot.Instantiate();
+
+                CheckItemSlotElements(where, instance, problems);
+                CheckSpellSlotElements(where, instance, problems);
+            }
+
+            if (pieceSlot != null)
+            {
+                string        where    = $"{pieceSlot.name} (the equipment slot)";
+                VisualElement instance = pieceSlot.Instantiate();
+
+                CheckItemSlotElements(where, instance, problems);
+                CheckSpellSlotElements(where, instance, problems);
+                CheckEquipSlotElements(where, instance, problems);
             }
         }
 
@@ -142,10 +182,13 @@ namespace RPGFramework.Menu.Editor
 
         /// <summary>
         /// The problems of the elements <paramref name="ui" /> finds in <paramref name="layout" /> by name: each field it
-        /// marks with <see cref="LayoutElementAttribute" />, as its code looks the element up.
+        /// marks with <see cref="LayoutElementAttribute" />, as its code looks the element up. One needed only for a command
+        /// is checked only where an entry of the layout names that command.
         /// </summary>
         internal static void CheckElements(string where, Type ui, VisualElement layout, List<string> problems)
         {
+            List<MenuEntry> entries = layout.Query<MenuEntry>().ToList();
+
             for (Type type = ui; type != null; type = type.BaseType)
             {
                 FieldInfo[] fields = type.GetFields(FIELDS);
@@ -154,7 +197,7 @@ namespace RPGFramework.Menu.Editor
                 {
                     LayoutElementAttribute element = fields[i].GetCustomAttribute<LayoutElementAttribute>(false);
 
-                    if (element == null)
+                    if (element == null || (element.ForCommand != null && !NamesCommand(entries, element.ForCommand)))
                     {
                         continue;
                     }
@@ -244,6 +287,19 @@ namespace RPGFramework.Menu.Editor
                         CheckField(where, number.Field, names, problems);
                     }
                 }
+                else if ((element as IPartyMemberChangeElement) != null)
+                {
+                    PartyMemberNumberChange change = element as PartyMemberNumberChange;
+
+                    if (element.GetFirstAncestorOfType<ChosenMember>() == null)
+                    {
+                        problems.Add($"{where}: a {element.GetType().Name} is not inside a {nameof(ChosenMember)}, the one element shown a change tried");
+                    }
+                    else if (change != null && names.HasVariableMap)
+                    {
+                        CheckField(where, change.Field, names, problems);
+                    }
+                }
             }
         }
 
@@ -310,6 +366,67 @@ namespace RPGFramework.Menu.Editor
                     problems.Add($"{where}: a spell slot element, {elements[i].GetType().Name}, is outside the magic slot's layout, which gives it the spell it shows");
                 }
             }
+        }
+
+        /// <summary>
+        /// The problems of the equip slot elements in <paramref name="layout" />, which is not the equip slot's: only that
+        /// layout's are handed the slot they show.
+        /// </summary>
+        internal static void CheckEquipSlotElements(string where, VisualElement layout, List<string> problems)
+        {
+            List<VisualElement> elements = layout.Query<VisualElement>().ToList();
+
+            for (int i = 0; i < elements.Count; i++)
+            {
+                if ((elements[i] as IEquipSlotElement) != null)
+                {
+                    problems.Add($"{where}: an equip slot element, {elements[i].GetType().Name}, is outside the equip slot's layout, which gives it the slot it shows");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The problems of the equipment elements in <paramref name="layout" />, which is neither the equip slot's nor the
+        /// equipment slot's: only theirs are handed the piece they show.
+        /// </summary>
+        internal static void CheckEquipmentElements(string where, VisualElement layout, List<string> problems)
+        {
+            List<VisualElement> elements = layout.Query<VisualElement>().ToList();
+
+            for (int i = 0; i < elements.Count; i++)
+            {
+                if ((elements[i] as IEquipmentElement) != null)
+                {
+                    problems.Add($"{where}: an equipment element, {elements[i].GetType().Name}, is outside the equip slot's and the equipment slot's layouts, which give it the piece it shows");
+                }
+            }
+        }
+
+        /// <summary>
+        /// What a member wears named in the layout of <paramref name="menu" />, null for a save slot, where nothing loads
+        /// the equipment database it is named through: only the Status and Equip menus do.
+        /// </summary>
+        internal static void CheckWornEquipment(string where, string menu, VisualElement layout, List<string> problems)
+        {
+            if (menu == MenuIds.STATUS || menu == MenuIds.EQUIP || layout.Q<PartyMemberEquipment>() == null)
+            {
+                return;
+            }
+
+            problems.Add($"{where}: a {nameof(PartyMemberEquipment)} is in a layout whose menu loads no equipment database to name the piece through; only the Status and Equip menus do");
+        }
+
+        private static bool NamesCommand(List<MenuEntry> entries, string command)
+        {
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Command == command)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static void CheckPlace(string where, PartyMember member, LayoutNames names, List<string> problems)

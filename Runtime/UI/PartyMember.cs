@@ -51,7 +51,7 @@ namespace RPGFramework.Menu.UI
             Record           = record;
             style.visibility = record < 0 ? Visibility.Hidden : Visibility.Visible;
 
-            m_Elements.Show(values, record, characters, localisation);
+            m_Elements.Show(values, null, record, characters, localisation);
         }
 
         private int SlotRecord(SavePreview values)

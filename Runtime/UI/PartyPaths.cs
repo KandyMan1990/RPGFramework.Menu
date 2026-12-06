@@ -3,8 +3,8 @@ using RPGFramework.Core.Memory;
 namespace RPGFramework.Menu.UI
 {
     /// <summary>
-    /// The paths of the party's variables, as scripts write them and a save's preview reads them: a party slot, and a
-    /// field of a roster record.
+    /// The paths of the party's variables, as scripts write them and a save's preview reads them: a party slot, a field
+    /// of a roster record, and what it wears.
     /// </summary>
     internal static class PartyPaths
     {
@@ -19,5 +19,13 @@ namespace RPGFramework.Menu.UI
 
         /// <summary>Whether a roster record's character has joined: <c>Roster[3].Joined</c>.</summary>
         internal static string Joined(int record) => RosterField(record, CoreVariables.ROSTER_JOINED);
+
+        /// <summary>What a roster record wears in a slot, as the hash of the piece's name: <c>Roster[3].Equipment[1]</c>.</summary>
+        internal static string Equipment(int record, int slot)
+        {
+            string field = VariablePath.Element(CoreVariables.ROSTER_EQUIPMENT, slot);
+
+            return RosterField(record, field);
+        }
     }
 }

@@ -8,22 +8,28 @@ namespace RPGFramework.Menu.UI
 {
     /// <summary>
     /// The <see cref="IPartyMemberElement" />s inside an element that shows one member — a <see cref="PartyMember" />'s
-    /// slot, or a <see cref="ChosenMember" />'s — each handed the member's record and definition.
+    /// slot, or a <see cref="ChosenMember" />'s — each handed the member's record and definition, and the
+    /// <see cref="IPartyMemberChangeElement" />s, each handed a change tried as well.
     /// </summary>
     internal sealed class PartyMemberElements
     {
         private readonly VisualElement m_Holder;
 
-        private IPartyMemberElement[] m_Elements;
+        private IPartyMemberElement[]       m_Elements;
+        private IPartyMemberChangeElement[] m_Changes;
 
         internal PartyMemberElements(VisualElement holder)
         {
             m_Holder   = holder;
             m_Elements = null;
+            m_Changes  = null;
         }
 
-        /// <summary>Shows roster record <paramref name="record" /> of <paramref name="values" />; -1 for none.</summary>
-        internal void Show(SavePreview values, int record, ICharacterDatabase characters, ILocalisationService localisation)
+        /// <summary>
+        /// Shows roster record <paramref name="record" /> of <paramref name="values" />, -1 for none, and as
+        /// <paramref name="trial" /> has them: null for no change tried.
+        /// </summary>
+        internal void Show(SavePreview values, SavePreview trial, int record, ICharacterDatabase characters, ILocalisationService localisation)
         {
             CharacterDefinition character = null;
 
@@ -34,31 +40,46 @@ namespace RPGFramework.Menu.UI
                 characters.TryGetDefinition(characterName, out character);
             }
 
-            m_Elements ??= FindElements();
+            if (m_Elements == null)
+            {
+                FindElements();
+            }
 
             for (int i = 0; i < m_Elements.Length; i++)
             {
                 m_Elements[i].Show(values, record, character, localisation);
             }
+
+            for (int i = 0; i < m_Changes.Length; i++)
+            {
+                m_Changes[i].Show(values, trial, record, localisation);
+            }
         }
 
         // The layout is fixed once made, so its elements are found once; counting them first would take the same walk.
-        private IPartyMemberElement[] FindElements()
+        private void FindElements()
         {
-            List<VisualElement>       descendants = m_Holder.Query<VisualElement>().ToList();
-            List<IPartyMemberElement> elements    = new List<IPartyMemberElement>();
+            List<VisualElement>             descendants = m_Holder.Query<VisualElement>().ToList();
+            List<IPartyMemberElement>       elements    = new List<IPartyMemberElement>();
+            List<IPartyMemberChangeElement> changes     = new List<IPartyMemberChangeElement>();
 
             for (int i = 0; i < descendants.Count; i++)
             {
-                IPartyMemberElement element = descendants[i] as IPartyMemberElement;
+                IPartyMemberElement       element = descendants[i] as IPartyMemberElement;
+                IPartyMemberChangeElement change  = descendants[i] as IPartyMemberChangeElement;
 
                 if (element != null)
                 {
                     elements.Add(element);
                 }
+                else if (change != null)
+                {
+                    changes.Add(change);
+                }
             }
 
-            return elements.ToArray();
+            m_Elements = elements.ToArray();
+            m_Changes  = changes.ToArray();
         }
     }
 }

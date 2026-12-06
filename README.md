@@ -26,12 +26,12 @@ make it your own:
 
 1. **Give the Input Adapter your own actions**, the project-wide ones, and their `UI` map. The menus read its `Submit`
    (UI Toolkit's confirm), `Cancel`, `Delete`, which deletes the save the cursor is on, and `PreviousMember` and
-   `NextMember`, which move the Status and Magic menus between members, so give your `UI` map those three button actions — the
+   `NextMember`, which move the Status, Magic and Equip menus between members, so give your `UI` map those three button actions — the
    Starter's are Q or the pad's west button, and 1 and 3 or the shoulder buttons.
 2. **Make the layouts your own.** Each label and button names its localisation key with a `StaticLocalisedText`
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
-   `MagicMenu`, `Spells`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
@@ -40,21 +40,25 @@ make it your own:
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
 5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
-   the Status, Item and Magic menus and the save slots show each member's name and portrait from it.
+   the Status, Item, Magic and Equip menus and the save slots show each member's name and portrait from it.
 6. **Export your Item Database** (RPGFramework.Core) from its inspector: the Item menu reads it, and its kinds' icons,
    from `StreamingAssets/Items.bin` as it opens, and lets it go as it closes.
 7. **For magic, export your Spell Database and bind your `ISpellProvider`** (RPGFramework.Core, its README's
    *Spells*): the Magic menu reads the database from `StreamingAssets/Spells.bin` as it opens, and lists each member's
    spells as your provider holds them. A game without magic gives the Magic menu no layout and no entry.
+8. **For equipment, export your Equipment Database and bind your `IEquipmentProvider`** (RPGFramework.Core, its
+   README's *Equipment*): the Equip menu reads the database from `StreamingAssets/Equipment.bin` as it opens, and lets
+   it go as it closes; your provider says what a piece gives. A game where nothing is worn gives the Equip menu no
+   layout and no entry.
 
 **Or make the layouts without the sample**, from **Assets > Create > RPG Framework > Menu > Layouts**: one entry per
-menu, the save slot, the item slot and the magic slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the
+menu, the save slot, the item slot, the magic slot, the equip slot and the equipment slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the
 folder selected.
 They are the sample's, copied as new files of your own. Each refers to your menu stylesheet, found wherever it is by its
 first line, `/* RPG Framework menus */`, or made beside the new layout if the project has none.
 
 To replace a menu or a menu UI with your own, bind its interface — `IBeginMenuUI`, say — in the scene's installer: the
-Menu Module binds each only where nothing is bound yet. A menu with commands — the title's, the Item menu's — is
+Menu Module binds each only where nothing is bound yet. A menu with commands — the title's, the Item and Equip menus' — is
 replaced by a `partial` class implementing its interface's methods, as below.
 
 ### A menu of your own
@@ -209,13 +213,15 @@ sample's across the top of the party menu, Config and the Item menu, where a row
 
 **The names are checked before a menu opens.** `[MenuName]` is read only in the editor and left out of a player. The
 provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them), a
-missing save slot, and a missing item slot where the Item menu has a layout. It shows, too, what a layout names that your project does not hold: an entry opening a menu nothing
+missing save slot, and a missing item, magic, equip or equipment slot where the menu using it has a layout. It shows, too, what a layout names that your project does not hold: an entry opening a menu nothing
 declares, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a save slot showing a value that is not a persistent variable, or a `SaveSlotText` showing one that is not a
 `ULong`; a `PartyMember` showing a slot your `Party` does not hold, or a `joined` one a place past your `Roster`'s
 records, a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
-showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; an item slot's element outside the item slot; and an
+showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; a `PartyMemberNumberChange`
+outside a `ChosenMember`, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
+Database; an item slot's, a spell's, an equip slot's or a piece's element outside its own slot; and an
 element a menu's UI finds by name (`[LayoutElement]`)
 that its layout lacks, holds as another type, or binds otherwise. A menu's UI is the class implementing the UI's
 interface its menu's class names; yours, if you bind one in the framework's place. The menu scene is checked the same
@@ -241,10 +247,10 @@ asset, so is a menu it has no layout for.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load`, `Status`, `Item` and `Magic` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
+  `Load`, `Status`, `Item`, `Magic` and `Equip` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
   own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
   another menu's layout, or the framework itself, which opens `Begin` and `Language` from the title, `Party` and
-  `Save` from the field. A game without a Magic menu, or a Status or Item menu, leaves out its layout and its entry. A layout keeps the names of the elements
+  `Save` from the field. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
 - **The cursor moves the same way by key, pad or pointer**, between each menu's buttons, with the cursor sound, and
@@ -285,7 +291,7 @@ asset, so is a menu it has no layout for.
 - **Config**: music and sound effect volumes and the message speeds, each volume heard live as its slider moves, and
   written when the menu closes.
 - **Language**: every language the game ships, written when the menu closes.
-- **Party**: the menu opened from the field, showing the party, Item, Magic, Status, Config, Save and Load, with the location name and a live clock:
+- **Party**: the menu opened from the field, showing the party, Item, Magic, Equip, Status, Config, Save and Load, with the location name and a live clock:
   the play time as hours and minutes, or the countdown as minutes and seconds in its place while it is on screen, the
   colon blinking once a second. Its choices are entries in its layout, with a help line: Save is offered only when the
   field allows saving, and is greyed out otherwise. Loading from here leaves the field under the menu behind and enters
@@ -396,6 +402,35 @@ asset, so is a menu it has no layout for.
     as your database defines it, and its number.
   - **Exchange, sort or a stock to discard** are a game's own: bind `IMagicMenu` to a menu of your own, as any menu is
     replaced.
+- **Equip**: what a party member wears, from the party menu's Equip entry: a row for each slot your Equipment Database
+  declares, showing what is worn there, beside a list of what the slot the cursor is on could take, in pages. It opens
+  on the member chosen there — the sample's entry has `chooses-member="true"` — or the leader, on their first slot.
+  - **The member is a `ChosenMember` named `Member`**, as the Status menu's is, and **`PreviousMember` and
+    `NextMember`** move between members as they do there, with the cursor sound, while the cursor is not in the list.
+  - **The slots are made in an element named `Slots`**, a row each; whatever the layout holds there is for the UI
+    Builder, and goes. **The list is a `ScrollView` named `Pieces`**, with `Page` and `Pages`, paged as the Item
+    menu's list is: the pieces the member could put on in that slot now, as Core's `IEquipService` and your provider
+    decide.
+  - **Choosing a slot** moves the cursor into the list with the confirm sound, or plays the error sound when nothing is
+    listed. **Each piece the cursor lands on is tried on the member**, and a **`PartyMemberNumberChange`** in the
+    member shows what a number would become (below). **Choosing a piece puts it on**, what came off going back, with
+    the slot's own sound or the confirm sound, and the cursor goes back to the slot. Cancel in the list goes back to
+    the slot, and anywhere else to the party menu.
+  - **Delete on a slot takes off what it holds**, with the cancel sound, where your database lets the slot be empty and
+    what comes off has room to go back, and otherwise plays the error sound.
+  - **Remove All and Optimise are commands**: entries with `command="RemoveAll"` and `command="Optimise"`, the sample's
+    in a row beside the member, up from the first slot. Remove All asks first, with No selected, and takes off whatever
+    can come off; Optimise puts on what Core's `IEquipmentOptimiser`, or the one you bind, thinks best. Either plays the
+    error sound where nothing would change. A layout offering Remove All holds a `QuestionPanel` with a `YesBtn` and a
+    `NoBtn`, as the save slots' does; one without it needs none.
+  - **Each slot has a layout of its own**, the **Equip Slot** on your Menu UI Provider: **`EquipSlotName`** shows the
+    slot's name, naming the sheet your slots' names are in, as `Equipment`, and **`EquipmentIcon`** and
+    **`EquipmentName`** what is worn there, nothing for an empty slot. **Each row of the list** is the **Equipment
+    Slot**: `EquipmentIcon`, `EquipmentName` and **`EquipmentCount`**, how many the party carries. The help line shows
+    the description of the piece worn in a slot, or of a row's.
+  - **Anything else is an element of your own** implementing `IEquipSlotElement`, which is handed the slot, or
+    `IEquipmentElement`, which is handed a piece, as your database defines it, how many are carried (none for a
+    slot's) and the database.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
@@ -414,7 +449,11 @@ asset, so is a menu it has no layout for.
   save in a slot. Marked **`joined`**, its `place` counts instead everyone who has joined, in or out of the party, in
   roster order, read from each record's `Joined`, so one for each record shows the whole roster. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
   names are in, as `Characters`) show the member as your Character Database defines them, and **`PartyMemberNumber`**
-  any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. An element of your own, such as a
+  any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. **`PartyMemberEquipment`** shows
+  the name of what they wear in its `equip-slot`, naming the sheet your pieces' names are in, as `Equipment`, in the
+  Status and Equip menus, which load your Equipment Database. Inside a `ChosenMember`, **`PartyMemberNumberChange`**
+  shows a field as the piece the Equip menu tries on would make it, and is classed `rpg-raised` or `rpg-lowered` when
+  that differs from now — lit in `Menus.uss`; beside a `PartyMemberNumber` of the same field it shows the change. An element of your own, such as a
   bar of HP against its maximum, implements `IPartyMemberElement` — on UI Toolkit's own `ProgressBar`, for a bar:
 
   ```csharp

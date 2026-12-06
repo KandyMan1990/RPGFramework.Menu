@@ -25,5 +25,9 @@ namespace RPGFramework.Menu.Tests
         VisualTreeAsset IMenuUIProvider.ItemSlot => null;
 
         VisualTreeAsset IMenuUIProvider.MagicSlot => null;
+
+        VisualTreeAsset IMenuUIProvider.EquipSlot => null;
+
+        VisualTreeAsset IMenuUIProvider.EquipmentSlot => null;
     }
 }

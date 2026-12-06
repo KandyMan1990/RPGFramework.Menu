@@ -1,0 +1,90 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="EquipMenu" class="rpg-menu">
+        <ui:VisualElement name="TitleContainer" class="rpg-menu-title-area">
+            <ui:Label text="Equip" name="TitleLabel" class="rpg-ui-label rpg-menu-title">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="EquipMenu/Title"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+        <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
+            <ui:VisualElement name="Side" class="rpg-equip-side">
+                <RPGFramework.Menu.UI.ChosenMember name="Member" class="rpg-equip-member">
+                    <ui:VisualElement class="rpg-equip-member-name">
+                        <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                        <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                        <ui:Label text="Lv" class="rpg-ui-label rpg-status-caption">
+                            <Bindings>
+                                <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Level"/>
+                            </Bindings>
+                        </ui:Label>
+                        <RPGFramework.Menu.UI.PartyMemberNumber field="Level" class="rpg-ui-label rpg-status-number"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="rpg-status-row">
+                        <ui:Label text="Attack" class="rpg-ui-label rpg-status-caption">
+                            <Bindings>
+                                <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                            </Bindings>
+                        </ui:Label>
+                        <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-status-number"/>
+                        <ui:Label text="→" class="rpg-ui-label rpg-status-number"/>
+                        <RPGFramework.Menu.UI.PartyMemberNumberChange field="Attack" class="rpg-ui-label rpg-status-number"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="rpg-status-row">
+                        <ui:Label text="Defence" class="rpg-ui-label rpg-status-caption">
+                            <Bindings>
+                                <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                            </Bindings>
+                        </ui:Label>
+                        <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-status-number"/>
+                        <ui:Label text="→" class="rpg-ui-label rpg-status-number"/>
+                        <RPGFramework.Menu.UI.PartyMemberNumberChange field="Defence" class="rpg-ui-label rpg-status-number"/>
+                    </ui:VisualElement>
+                </RPGFramework.Menu.UI.ChosenMember>
+                <ui:VisualElement name="Commands" class="rpg-equip-commands">
+                    <RPGFramework.Menu.UI.MenuEntry command="RemoveAll" help="EquipMenu/RemoveAllHelp" text="Remove All">
+                        <Bindings>
+                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="EquipMenu/RemoveAll"/>
+                        </Bindings>
+                    </RPGFramework.Menu.UI.MenuEntry>
+                    <RPGFramework.Menu.UI.MenuEntry command="Optimise" help="EquipMenu/OptimiseHelp" text="Optimise">
+                        <Bindings>
+                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="EquipMenu/Optimise"/>
+                        </Bindings>
+                    </RPGFramework.Menu.UI.MenuEntry>
+                </ui:VisualElement>
+                <ui:VisualElement name="Slots" class="rpg-equip-slots"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="List" class="rpg-equip-list-area">
+                <ui:ScrollView name="Pieces" class="rpg-equip-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden"/>
+                <ui:VisualElement name="PageNumber" class="rpg-equip-page">
+                    <ui:Label text="1" name="Page" class="rpg-ui-label"/>
+                    <ui:Label text="/" class="rpg-ui-label"/>
+                    <ui:Label text="10" name="Pages" class="rpg-ui-label"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="QuestionPanel">
+            <ui:Label text="Remove everything?" name="RemoveAllQuestionLabel" class="rpg-ui-label">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="EquipMenu/RemoveAll_Question"/>
+                </Bindings>
+            </ui:Label>
+            <ui:VisualElement name="QuestionButtons">
+                <ui:Label name="YesBtn" text="Yes" class="rpg-ui-label">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Yes"/>
+                    </Bindings>
+                </ui:Label>
+                <ui:Label name="NoBtn" text="No" class="rpg-ui-label">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/No"/>
+                    </Bindings>
+                </ui:Label>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

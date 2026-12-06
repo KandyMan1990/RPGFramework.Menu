@@ -43,6 +43,8 @@ namespace RPGFramework.Menu.Editor
             root.Add(new PropertyField(serializedObject.FindProperty("m_SaveSlot")));
             root.Add(new PropertyField(serializedObject.FindProperty("m_ItemSlot")));
             root.Add(new PropertyField(serializedObject.FindProperty("m_MagicSlot")));
+            root.Add(new PropertyField(serializedObject.FindProperty("m_EquipSlot")));
+            root.Add(new PropertyField(serializedObject.FindProperty("m_EquipmentSlot")));
             root.Add(m_Problems);
             root.Add(m_RemoveUndeclared);
 

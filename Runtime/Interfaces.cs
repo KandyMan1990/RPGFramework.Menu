@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using RPGFramework.Core.Databases;
+using RPGFramework.Core.Equipment;
 using RPGFramework.Core.Input;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Spells;
@@ -38,6 +39,18 @@ namespace RPGFramework.Menu
         /// place's spell.
         /// </summary>
         VisualTreeAsset MagicSlot { get; }
+
+        /// <summary>
+        /// The layout of one of a member's slots in the Equip menu, each of its <see cref="IEquipSlotElement" />s showing
+        /// something of the slot and each <see cref="IEquipmentElement" /> something of what is worn in it.
+        /// </summary>
+        VisualTreeAsset EquipSlot { get; }
+
+        /// <summary>
+        /// The layout of one row of the Equip menu's list of what the member could wear, each of its
+        /// <see cref="IEquipmentElement" />s showing something of the piece.
+        /// </summary>
+        VisualTreeAsset EquipmentSlot { get; }
     }
 
     /// <summary>
@@ -95,6 +108,31 @@ namespace RPGFramework.Menu
         /// <paramref name="localisation" />'s language: null for an empty place, or a spell the database does not hold.
         /// </summary>
         void Show(SpellDefinition spell, int number, ILocalisationService localisation);
+    }
+
+    /// <summary>
+    /// An element of an Equip menu slot's layout that shows something of the slot, filled as the slot is shown and again
+    /// as the language changes. The framework's shows the slot's name; a game's own implements this.
+    /// </summary>
+    public interface IEquipSlotElement
+    {
+        /// <summary>Shows <paramref name="slot" />, its text in <paramref name="localisation" />'s language.</summary>
+        void Show(EquipSlotDefinition slot, ILocalisationService localisation);
+    }
+
+    /// <summary>
+    /// An element of an Equip menu slot's layout, or of a row of its list, that shows something of a piece of equipment:
+    /// what the slot holds, or what the row offers. The framework's show the icon of the piece's kind, its name and how
+    /// many the party carries; a game's own implements this.
+    /// </summary>
+    public interface IEquipmentElement
+    {
+        /// <summary>
+        /// Shows <paramref name="piece" />, as <paramref name="equipment" /> defines it, and <paramref name="count" />, how
+        /// many the equipment inventory holds, its text in <paramref name="localisation" />'s language: null for nothing
+        /// worn or a piece the database does not hold, and 0 for what a slot holds.
+        /// </summary>
+        void Show(EquipmentDefinition piece, int count, IEquipmentDatabase equipment, ILocalisationService localisation);
     }
 
     /// <summary>
@@ -329,6 +367,22 @@ namespace RPGFramework.Menu
     {
     }
 
+    /// <summary>
+    /// The Equip menu: what a party member wears, a row a slot, each changed from a list of what they could wear there,
+    /// moving to the previous or next member. <see cref="IEquipService" /> holds its rules.
+    /// </summary>
+    [MenuName(MenuIds.EQUIP)]
+    public interface IEquipMenu : IMenu
+    {
+        /// <summary>Asks whether to take off everything that may come off, and does so on yes.</summary>
+        [MenuCommand]
+        void RemoveAll();
+
+        /// <summary>Dresses the member in what the game's <see cref="IEquipmentOptimiser" /> finds best.</summary>
+        [MenuCommand]
+        void Optimise();
+    }
+
     /// <summary>The Language menu's UI.</summary>
     public interface ILanguageMenuUI : IMenuUI
     {
@@ -499,6 +553,74 @@ namespace RPGFramework.Menu
 
         /// <summary>Moves the cursor to a listed place's row.</summary>
         void FocusPlace(int place);
+    }
+
+    /// <summary>
+    /// The Equip menu's UI: the member it dresses, in its layout's <see cref="UI.ChosenMember" />, a row for each slot of the
+    /// equipment database, laid out as <see cref="IMenuUIProvider.EquipSlot" />, and a list of the equipment inventory, a
+    /// row a slot laid out as <see cref="IMenuUIProvider.EquipmentSlot" />, in pages of as many rows as it shows.
+    /// </summary>
+    public interface IEquipMenuUI : IMenuUI
+    {
+        /// <summary>Raised with a slot's place in the database as the player chooses its row.</summary>
+        event Action<int> OnSlotChosen;
+
+        /// <summary>Raised with a slot of the equipment inventory as the player chooses its row in the list.</summary>
+        event Action<int> OnPieceChosen;
+
+        /// <summary>Raised as the cursor lands anywhere, moved by the player or by the menu.</summary>
+        event Action OnFocusChanged;
+
+        /// <summary>Raised with the player's answer to the question asked, true for yes.</summary>
+        event Action<bool> OnQuestionAnswered;
+
+        /// <summary>
+        /// Whether the menu moves on past the party to the characters who have joined outside it, as the layout's member
+        /// says.
+        /// </summary>
+        bool IncludesReserve { get; }
+
+        /// <summary>The slot whose row the cursor is on, by its place in the database; -1 while it is on anything else.</summary>
+        int FocusedSlot { get; }
+
+        /// <summary>The slot of the equipment inventory whose row the cursor is on; -1 while it is on anything else.</summary>
+        int FocusedPiece { get; }
+
+        /// <summary>
+        /// What the members wear, what the party carries and the database defining both, which the rows show; set before
+        /// the UI enters.
+        /// </summary>
+        void SetEquipment(IEquipmentStore worn, IEquipmentInventoryStore carried, IEquipmentDatabase equipment);
+
+        /// <summary>
+        /// Shows the member in roster record <paramref name="record" /> of the playthrough, -1 for none, and what they
+        /// wear in each slot, with no change tried.
+        /// </summary>
+        void ShowMember(SavePreview playthrough, int record);
+
+        /// <summary>
+        /// Shows the member as <paramref name="trial" /> has them, a change tried and put back, beside how they are; null
+        /// for no change.
+        /// </summary>
+        void ShowTrial(SavePreview trial);
+
+        /// <summary>
+        /// Lists the slots of the equipment inventory <paramref name="listed" /> marks, a slot to a row in the inventory's
+        /// order, as it holds them now. It shows the page the cursor is on, or else the first.
+        /// </summary>
+        void ListPieces(bool[] listed);
+
+        /// <summary>Moves the cursor to a slot's row, by its place in the database.</summary>
+        void FocusSlot(int slot);
+
+        /// <summary>Moves the cursor to a listed slot of the equipment inventory's row.</summary>
+        void FocusPiece(int piece);
+
+        /// <summary>Asks whether to take off everything that may come off.</summary>
+        void AskToRemoveAll();
+
+        /// <summary>Closes the question, focus going back to the entry it was asked from.</summary>
+        void CloseQuestion();
     }
 
     /// <summary>The save slots' UI, shared by the Save and Load menus.</summary>

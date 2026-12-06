@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Localisation;
@@ -13,21 +15,55 @@ namespace RPGFramework.Menu.SubMenus.UI
         [LayoutElement(MEMBER)]
         private ChosenMember m_Member;
 
-        private readonly ICharacterDatabase m_Characters;
+        private readonly ICharacterDatabase       m_Characters;
+        private readonly IEquipmentDatabaseLoader m_EquipmentLoader;
 
         private SavePreview m_Playthrough;
         private int         m_Record;
 
-        public StatusMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, ICharacterDatabase characters)
-            : base(uiProvider, localisationService)
+        // Loaded only where the layout names what a member wears; null otherwise.
+        private IEquipmentDatabase m_Equipment;
+
+        public StatusMenuUI(IMenuUIProvider          uiProvider,
+                            ILocalisationService     localisationService,
+                            ICharacterDatabase       characters,
+                            IEquipmentDatabaseLoader equipmentLoader) : base(uiProvider, localisationService)
         {
-            m_Member      = null;
-            m_Characters  = characters;
-            m_Playthrough = null;
-            m_Record      = -1;
+            m_Member          = null;
+            m_Characters      = characters;
+            m_EquipmentLoader = equipmentLoader;
+            m_Playthrough     = null;
+            m_Record          = -1;
+            m_Equipment       = null;
         }
 
         bool IStatusMenuUI.IncludesReserve => m_Member.IncludesReserve;
+
+        // Before the member is shown, the equipment database where the layout names what they wear.
+        protected override async Task OnEnterAsync(Dictionary<string, object> args)
+        {
+            List<PartyMemberEquipment> shown = m_UIInstance.Query<PartyMemberEquipment>().ToList();
+
+            if (shown.Count > 0)
+            {
+                m_Equipment = await m_EquipmentLoader.LoadAsync();
+
+                for (int i = 0; i < shown.Count; i++)
+                {
+                    shown[i].Equipment = m_Equipment;
+                }
+            }
+
+            await base.OnEnterAsync(args);
+        }
+
+        protected override async Task OnExitAsync()
+        {
+            await base.OnExitAsync();
+
+            m_Equipment?.Dispose();
+            m_Equipment = null;
+        }
 
         protected override void HookupUI()
         {

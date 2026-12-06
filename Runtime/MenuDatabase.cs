@@ -31,7 +31,8 @@ namespace RPGFramework.Menu
                           { MenuIds.Load, typeof(ILoadMenu) },
                           { MenuIds.Status, typeof(IStatusMenu) },
                           { MenuIds.Item, typeof(IItemMenu) },
-                          { MenuIds.Magic, typeof(IMagicMenu) }
+                          { MenuIds.Magic, typeof(IMagicMenu) },
+                          { MenuIds.Equip, typeof(IEquipMenu) }
                       };
         }
 

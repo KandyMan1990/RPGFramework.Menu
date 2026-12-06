@@ -10,7 +10,8 @@ namespace RPGFramework.Menu.Tests
 {
     /// <summary>
     /// A Menu UI Provider as the Menu Sample's is: a layout for each of the framework's menus, under the names they are
-    /// declared by, a save slot, an item slot and a magic slot, authored through the inspector's serialized properties.
+    /// declared by, a save slot, an item slot, a magic slot and the Equip menu's two, authored through the inspector's
+    /// serialized properties.
     /// </summary>
     [NoAutoStaticsCleanup]
     internal sealed class MenusToCheck
@@ -25,6 +26,7 @@ namespace RPGFramework.Menu.Tests
             new DeclaredMenu(MenuIds.BEGIN, typeof(IBeginMenu)),
             new DeclaredMenu(MenuIds.CONFIG, typeof(IConfigMenu)),
             new DeclaredMenu(MenuIds.CONTROLS, typeof(IControlsMenu)),
+            new DeclaredMenu(MenuIds.EQUIP, typeof(IEquipMenu)),
             new DeclaredMenu(MenuIds.ITEM, typeof(IItemMenu)),
             new DeclaredMenu(MenuIds.LANGUAGE, typeof(ILanguageMenu)),
             new DeclaredMenu(MenuIds.LOAD, typeof(ILoadMenu)),
@@ -46,9 +48,11 @@ namespace RPGFramework.Menu.Tests
 
             SerializedObject serialized = new SerializedObject(m_Provider);
 
-            serialized.FindProperty("m_SaveSlot").objectReferenceValue = m_Layout;
-            serialized.FindProperty("m_ItemSlot").objectReferenceValue  = m_Layout;
-            serialized.FindProperty("m_MagicSlot").objectReferenceValue = m_Layout;
+            serialized.FindProperty("m_SaveSlot").objectReferenceValue      = m_Layout;
+            serialized.FindProperty("m_ItemSlot").objectReferenceValue      = m_Layout;
+            serialized.FindProperty("m_MagicSlot").objectReferenceValue     = m_Layout;
+            serialized.FindProperty("m_EquipSlot").objectReferenceValue     = m_Layout;
+            serialized.FindProperty("m_EquipmentSlot").objectReferenceValue = m_Layout;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             for (int i = 0; i < Framework.Length; i++)
@@ -108,6 +112,11 @@ namespace RPGFramework.Menu.Tests
         internal void RemoveMagicSlot()
         {
             RemoveSlot("m_MagicSlot");
+        }
+
+        internal void RemoveEquipSlot()
+        {
+            RemoveSlot("m_EquipSlot");
         }
 
         /// <summary>The provider's problems, against the framework's menus and any more declared.</summary>

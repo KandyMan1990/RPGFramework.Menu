@@ -7,7 +7,8 @@ namespace RPGFramework.Menu.UI
 {
     /// <summary>
     /// The party member a menu shows, such as the Status menu's, holding the <see cref="IPartyMemberElement" />s that
-    /// show them: the member the menu opens on, then each one the player moves to.
+    /// show them: the member the menu opens on, then each one the player moves to. In the Equip menu, its
+    /// <see cref="PartyMemberNumberChange" />s show a change tried as well.
     /// </summary>
     [UxmlElement]
     public sealed partial class ChosenMember : VisualElement
@@ -28,7 +29,13 @@ namespace RPGFramework.Menu.UI
 
         internal void Show(SavePreview values, int record, ICharacterDatabase characters, ILocalisationService localisation)
         {
-            m_Elements.Show(values, record, characters, localisation);
+            m_Elements.Show(values, null, record, characters, localisation);
+        }
+
+        /// <summary>Shows the member as they are, and as <paramref name="trial" /> has them: null for no change tried.</summary>
+        internal void Show(SavePreview values, SavePreview trial, int record, ICharacterDatabase characters, ILocalisationService localisation)
+        {
+            m_Elements.Show(values, trial, record, characters, localisation);
         }
     }
 }

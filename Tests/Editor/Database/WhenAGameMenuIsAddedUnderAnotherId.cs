@@ -17,7 +17,7 @@ namespace RPGFramework.Menu.Tests.Database
 
             MenuDatabase         database = new MenuDatabase();
             IMenuDatabaseBuilder builder  = database;
-            builder.Add<IBestiaryMenu>(Fnv1a64.Hash("Equip"));
+            builder.Add<IBestiaryMenu>(Fnv1a64.Hash("Journal"));
 
             m_Problems = MenusToCheck.CheckDatabase(database, m_Menus.Provider, new DeclaredMenu(MenusToCheck.BESTIARY, typeof(IBestiaryMenu)));
         }

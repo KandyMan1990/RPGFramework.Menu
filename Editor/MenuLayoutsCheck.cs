@@ -103,6 +103,16 @@ namespace RPGFramework.Menu.Editor
             {
                 problems.Add($"{where} has no Magic Slot layout, which each row of the Magic menu is made from");
             }
+
+            if (IndexOf(layouts, MenuIds.EQUIP) >= 0 && serialized.FindProperty("m_EquipSlot").objectReferenceValue == null)
+            {
+                problems.Add($"{where} has no Equip Slot layout, which each of a member's slots in the Equip menu is made from");
+            }
+
+            if (IndexOf(layouts, MenuIds.EQUIP) >= 0 && serialized.FindProperty("m_EquipmentSlot").objectReferenceValue == null)
+            {
+                problems.Add($"{where} has no Equipment Slot layout, which each row of the Equip menu's list is made from");
+            }
         }
 
         internal static bool IsDeclared(string name, DeclaredMenu[] declared)
