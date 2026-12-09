@@ -1,5 +1,4 @@
 using System;
-using RPGFramework.Core;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using Unity.Mathematics;
