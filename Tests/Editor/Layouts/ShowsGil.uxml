@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <RPGFramework.Menu.UI.SaveSlotNumber variable="Gil" name="Money"/>
+    <RPGFramework.Menu.UI.SaveSlotNumber variable="Hero.Level" name="Level"/>
+</ui:UXML>

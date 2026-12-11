@@ -99,6 +99,14 @@ namespace RPGFramework.Menu.Tests
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        internal void SetSaveSlot(VisualTreeAsset slot)
+        {
+            SerializedObject serialized = new SerializedObject(m_Provider);
+
+            serialized.FindProperty("m_SaveSlot").objectReferenceValue = slot;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         internal void RemoveSaveSlot()
         {
             RemoveSlot("m_SaveSlot");

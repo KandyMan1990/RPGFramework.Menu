@@ -3,6 +3,7 @@
     "rootNamespace": "RPGFramework.Menu.Tests",
     "references": [
         "RPGFramework.Core",
+        "RPGFramework.Core.Editor",
         "RPGFramework.Core.SharedTypes",
         "RPGFramework.Hashing",
         "RPGFramework.Localisation",

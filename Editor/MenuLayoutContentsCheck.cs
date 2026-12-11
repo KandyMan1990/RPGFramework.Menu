@@ -605,7 +605,7 @@ namespace RPGFramework.Menu.Editor
 
         // By its name, or its place among the layout's entries; not its text, which a binding writes and the layout may not
         // hold.
-        private static string Describe(MenuEntry entry, int index)
+        internal static string Describe(MenuEntry entry, int index)
         {
             return string.IsNullOrEmpty(entry.name) ? $"{index + 1}" : $"'{entry.name}'";
         }
