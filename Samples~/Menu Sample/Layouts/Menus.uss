@@ -83,7 +83,7 @@
     -unity-text-align: middle-center;
 }
 
-/* The party menu: the location and the clock along its foot. */
+/* The party menu: the location, the party's money and the clock along its foot. */
 #PartyMenu .rpg-menu-buttons {
     margin-top: 10%;
     margin-bottom: 10%;
@@ -98,10 +98,12 @@
     font-size: 36px;
 }
 
+#PartyMenu #Money,
 #PartyMenu #PlayTime {
     flex-direction: row;
 }
 
+.rpg-money-name,
 #PartyMenu #TimeLabel {
     margin-right: 24px;
 }
@@ -381,6 +383,166 @@
 
 .rpg-ui-label.rpg-lowered {
     color: rgb(255, 80, 80);
+}
+
+/*
+ * The Shop menu: its name, the shopkeeper's line and the commands along the top; the goods eight to a page, and beside
+ * them the party's money, how many are traded and the party: who goods bought for a member are for, greyed while they
+ * have no room, and how a piece would change each, greyed where they cannot wear it.
+ */
+#ShopMenu .rpg-menu-title-area {
+    height: 12%;
+}
+
+#ShopMenu .rpg-menu-title {
+    font-size: 72px;
+}
+
+#ShopMenu .rpg-help-line {
+    margin: 1% 8% 1% 8%;
+}
+
+/* As high as a line, so that the layout keeps its place between one and the next, and the UI Builder shows the first. */
+.rpg-shop-lines {
+    height: 60px;
+    overflow: hidden;
+    margin-bottom: 1%;
+    font-size: 36px;
+}
+
+.rpg-ui-label.rpg-shop-line {
+    -unity-text-align: middle-center;
+}
+
+.rpg-shop-commands {
+    flex-direction: row;
+    justify-content: space-evenly;
+    margin-left: 20%;
+    margin-right: 20%;
+    font-size: 48px;
+}
+
+#ShopMenu .rpg-menu-content {
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 0 8% 2% 8%;
+    font-size: 36px;
+}
+
+.rpg-shop-list-area {
+    flex-grow: 1;
+}
+
+.rpg-shop-list {
+    height: 512px;
+}
+
+.rpg-shop-list TemplateContainer {
+    flex-grow: 1;
+}
+
+/* Over the list's counts. */
+.rpg-ui-label.rpg-shop-carried {
+    margin-right: 24px;
+    font-size: 28px;
+    -unity-text-align: middle-right;
+}
+
+.rpg-shop-page {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-right: 24px;
+}
+
+.rpg-shop-slot {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+}
+
+.rpg-shop-icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 24px;
+}
+
+.rpg-shop-name {
+    flex-grow: 1;
+}
+
+.rpg-ui-label.rpg-shop-price,
+.rpg-ui-label.rpg-shop-count {
+    width: 160px;
+    margin-right: 24px;
+    -unity-text-align: middle-right;
+}
+
+.rpg-shop-side {
+    width: 40%;
+    margin-left: 4%;
+}
+
+.rpg-shop-money {
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+/* Kept while nothing is asked, so that the party below stays where it is. */
+.rpg-shop-quantity-area {
+    height: 140px;
+    justify-content: center;
+}
+
+#ShopMenu .rpg-shop-quantity {
+    flex-direction: column;
+}
+
+.rpg-shop-quantity-row {
+    flex-direction: row;
+}
+
+.rpg-shop-caption {
+    flex-grow: 1;
+}
+
+.rpg-shop-party {
+    height: 400px;
+}
+
+.rpg-shop-party .rpg-party-portrait {
+    width: 64px;
+    height: 64px;
+    margin-right: 24px;
+}
+
+/* What the piece the cursor is on would make of each member, beside how they are. */
+.rpg-shop-changes {
+    width: 270px;
+    flex-shrink: 0;
+    font-size: 24px;
+}
+
+.rpg-shop-changes .rpg-ui-label {
+    margin: 0;
+    padding: 0;
+}
+
+.rpg-shop-change {
+    flex-direction: row;
+}
+
+.rpg-ui-label.rpg-shop-change-number {
+    width: 44px;
+    -unity-text-align: middle-right;
+}
+
+.rpg-ui-label.rpg-shop-change-arrow {
+    width: 48px;
+    -unity-text-align: middle-center;
+}
+
+.rpg-cannot-have {
+    opacity: 0.5;
 }
 
 /* Save and Load: the slots, and the question asked over them. */

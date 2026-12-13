@@ -1,0 +1,10 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="ShopSlot" class="rpg-shop-slot">
+        <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+        <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-shop-name"/>
+        <RPGFramework.Menu.UI.ShopWarePrice class="rpg-ui-label rpg-shop-price"/>
+        <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-shop-count"/>
+    </ui:VisualElement>
+</ui:UXML>

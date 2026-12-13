@@ -31,7 +31,7 @@ make it your own:
 2. **Make the layouts your own.** Each label and button names its localisation key with a `StaticLocalisedText`
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
-   `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
@@ -40,7 +40,7 @@ make it your own:
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
 5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
-   the Status, Item, Magic and Equip menus and the save slots show each member's name and portrait from it.
+   the Status, Item, Magic, Equip and Shop menus and the save slots show each member's name and portrait from it.
 6. **Export your Item Database** (RPGFramework.Core) from its inspector: the Item menu reads it, and its kinds' icons,
    from `StreamingAssets/Items.bin` as it opens, and lets it go as it closes.
 7. **For magic, export your Spell Database and bind your `ISpellProvider`** (RPGFramework.Core, its README's
@@ -50,15 +50,18 @@ make it your own:
    README's *Equipment*): the Equip menu reads the database from `StreamingAssets/Equipment.bin` as it opens, and lets
    it go as it closes; your provider says what a piece gives. A game where nothing is worn gives the Equip menu no
    layout and no entry.
+9. **For shops, export your Shop Database** (RPGFramework.Core, its README's *Shops*), and give your items and pieces
+   prices: the Shop menu reads it from `StreamingAssets/Shops.bin` as it opens. A game with no shop gives the Shop menu
+   no layout.
 
 **Or make the layouts without the sample**, from **Assets > Create > RPG Framework > Menu > Layouts**: one entry per
-menu, the save slot, the item slot, the magic slot, the equip slot and the equipment slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the
+menu, the save slot, the item slot, the magic slot, the equip slot, the equipment slot and the shop slot, or **All Menus** for every layout and a Menu UI Provider holding them, in the
 folder selected.
 They are the sample's, copied as new files of your own. Each refers to your menu stylesheet, found wherever it is by its
 first line, `/* RPG Framework menus */`, or made beside the new layout if the project has none.
 
 To replace a menu or a menu UI with your own, bind its interface — `IBeginMenuUI`, say — in the scene's installer: the
-Menu Module binds each only where nothing is bound yet. A menu with commands — the title's, the Item and Equip menus' — is
+Menu Module binds each only where nothing is bound yet. A menu with commands — the title's, the Item, Equip and Shop menus' — is
 replaced by a `partial` class implementing its interface's methods, as below.
 
 ### A menu of your own
@@ -213,16 +216,16 @@ sample's across the top of the party menu, Config and the Item menu, where a row
 
 **The names are checked before a menu opens.** `[MenuName]` is read only in the editor and left out of a player. The
 provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them), a
-missing save slot, and a missing item, magic, equip or equipment slot where the menu using it has a layout. It shows, too, what a layout names that your project does not hold: an entry opening a menu nothing
+missing save slot, and a missing item, magic, equip, equipment or shop slot where the menu using it has a layout. It shows, too, what a layout names that your project does not hold: an entry opening a menu nothing
 declares, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a save slot showing a value that is not a persistent variable, or a `SaveSlotText` showing one that is not a
 `ULong`; a `PartyMember` showing a slot your `Party` does not hold, or a `joined` one a place past your `Roster`'s
 records, a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
 showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; a `PartyMemberNumberChange`
-outside a `ChosenMember`, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
-Database; an item slot's, a spell's, an equip slot's or a piece's element outside its own slot; and an
-element a menu's UI finds by name (`[LayoutElement]`)
+outside a `ChosenMember` or the Shop menu's `PartyMember`s, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
+Database; an item slot's, a spell's, an equip slot's, a piece's or a shop slot's element outside its own slot; a `ShopLine`
+outside the Shop menu's layout; and an element a menu's UI finds by name (`[LayoutElement]`)
 that its layout lacks, holds as another type, or binds otherwise. A menu's UI is the class implementing the UI's
 interface its menu's class names; yours, if you bind one in the framework's place. The menu scene is checked the same
 way as it loads in play mode, logging what is wrong, and a player build fails on it. As the menu module enters in
@@ -247,10 +250,10 @@ asset, so is a menu it has no layout for.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load`, `Status`, `Item`, `Magic` and `Equip` for the framework's, Save and Load sharing the sample's save slots layout, and any of your own. The package ships no layouts of its
-  own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
+  `Load`, `Status`, `Item`, `Magic`, `Equip` and `Shop` for the framework's, Save and Load sharing the sample's save slots layout,
+  and any of your own. The package ships no layouts of its own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
   another menu's layout, or the framework itself, which opens `Begin` and `Language` from the title, `Party` and
-  `Save` from the field. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
+  `Save` from the field, and `Shop` where your Shop Database holds a shop. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
 - **The cursor moves the same way by key, pad or pointer**, between each menu's buttons, with the cursor sound, and
@@ -296,7 +299,7 @@ asset, so is a menu it has no layout for.
   colon blinking once a second. Its choices are entries in its layout, with a help line: Save is offered only when the
   field allows saving, and is greyed out otherwise. Loading from here leaves the field under the menu behind and enters
   the save's. The sample's party is a row a slot down its left, each member's portrait and name; show more of a member
-  as the party point below says.
+  as the party point below says. **The party's money** shows in a label named `MoneyLabel`, where the layout has one.
 - **Status**: one party member's values, on the one screen its layout makes, from the party menu's Status entry. It
   opens on the member chosen there — the sample's entry has `chooses-member="true"` — or, opened by an entry without
   it, on the leader. `PreviousMember` and `NextMember` move to the previous or next member, wrapping round, with the
@@ -431,6 +434,33 @@ asset, so is a menu it has no layout for.
   - **Anything else is an element of your own** implementing `IEquipSlotElement`, which is handed the slot, or
     `IEquipmentElement`, which is handed a piece, as your database defines it, how many are carried (none for a
     slot's) and the database.
+- **Shop**: buying and selling, in the shop its argument names: whatever opens the menus sets it beside the menu,
+  `new MenuArgs(MenuIds.Shop, Fnv1a64.Hash("GeneralStore"))`, the hash of the shop's name in your Shop Database. It
+  opens on its commands, what the shop sells listed already.
+  - **Buy, Sell and Leave are commands**, entries with `command="Buy"` and so on, a row across the top in the sample;
+    without a Leave entry, Cancel leaves. **Buy lists what the shop sells now, Sell everything the party carries**: the
+    items, the pieces, then goods of your own. Each keeps its place in its list while the shop is open.
+  - **The list is a `ScrollView` named `Wares`**, with `Page` and `Pages`, paged as the Item menu's is. What cannot be
+    traded now is listed all the same, its row given the class `rpg-unusable`; choosing it plays the error sound, and
+    the shopkeeper says why.
+  - **Choosing a row asks how many**, in an element named `QuantityPanel` holding the labels `Quantity` and `Total`:
+    left and right change it by one, up and down by ten. Confirming trades them, with the Shop Database's trade sound
+    or the confirm sound, and Cancel goes back to the row.
+  - **Goods of your own bought for a member ask who they are for** first, among the layout's `PartyMember`s, and then
+    how many where your provider wants both (RPGFramework.Core's README, *Shops*). A member with no room for what the
+    cursor is on has the class `rpg-cannot-have`. A layout with no `PartyMember` sells none of these.
+  - **A piece of equipment is tried on everyone the layout shows** as the cursor lands on it in Buy, before it is bought:
+    in the first empty slot that takes it, or the first that does. A `PartyMemberNumberChange` in their `PartyMember`
+    shows what a number would become, and a member who cannot wear it has the class `rpg-cannot-have`. Nothing is worn;
+    the Equip menu puts it on. The sample shows `Attack` and `Defence`.
+  - **`ShopLine`** is one of the shopkeeper's lines, a label shown at its `moment` alone — `Welcome`, `Buying`,
+    `NotEnoughMoney`, `Traded` and the rest the UI Builder lists. Place those you want. The shop's name shows in a label
+    named `ShopName`, its text bound to the sheet your shops' names are in, and the party's money in `MoneyLabel`.
+  - **Each row has a layout of its own**, the **Shop Slot** on your Menu UI Provider: **`ShopWareIcon`**,
+    **`ShopWareName`**, **`ShopWarePrice`**, what one costs or sells for, and **`ShopWareCount`**, how many the party
+    carries, empty as goods are bought for a member. The help line shows the goods' description.
+  - **Anything else is an element of your own** implementing `IShopWareElement`, which is handed the row: the goods, the
+    provider they come from, their price and how many are carried.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
@@ -451,8 +481,8 @@ asset, so is a menu it has no layout for.
   names are in, as `Characters`) show the member as your Character Database defines them, and **`PartyMemberNumber`**
   any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. **`PartyMemberEquipment`** shows
   the name of what they wear in its `equip-slot`, naming the sheet your pieces' names are in, as `Equipment`, in the
-  Status and Equip menus, which load your Equipment Database. Inside a `ChosenMember`, **`PartyMemberNumberChange`**
-  shows a field as the piece the Equip menu tries on would make it, and is classed `rpg-raised` or `rpg-lowered` when
+  Status and Equip menus, which load your Equipment Database. Inside a `ChosenMember`, or the Shop menu's
+  `PartyMember`s, **`PartyMemberNumberChange`** shows a field as the piece tried on would make it, and is classed `rpg-raised` or `rpg-lowered` when
   that differs from now — lit in `Menus.uss`; beside a `PartyMemberNumber` of the same field it shows the change. An element of your own, such as a
   bar of HP against its maximum, implements `IPartyMemberElement` — on UI Toolkit's own `ProgressBar`, for a bar:
 

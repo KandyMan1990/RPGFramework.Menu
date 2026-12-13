@@ -5,6 +5,7 @@ using RPGFramework.Core.Databases;
 using RPGFramework.Core.Equipment;
 using RPGFramework.Core.Input;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.Shops;
 using RPGFramework.Core.Spells;
 using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
@@ -51,6 +52,12 @@ namespace RPGFramework.Menu
         /// <see cref="IEquipmentElement" />s showing something of the piece.
         /// </summary>
         VisualTreeAsset EquipmentSlot { get; }
+
+        /// <summary>
+        /// The layout of one row of the Shop menu's list, each of its <see cref="IShopWareElement" />s showing something of
+        /// the goods.
+        /// </summary>
+        VisualTreeAsset ShopSlot { get; }
     }
 
     /// <summary>
@@ -133,6 +140,16 @@ namespace RPGFramework.Menu
         /// worn or a piece the database does not hold, and 0 for what a slot holds.
         /// </summary>
         void Show(EquipmentDefinition piece, int count, IEquipmentDatabase equipment, ILocalisationService localisation);
+    }
+
+    /// <summary>
+    /// An element of the shop slot's layout showing something of the goods its row holds: the framework's icon, name, price
+    /// and count, or a game's own.
+    /// </summary>
+    public interface IShopWareElement
+    {
+        /// <summary>Shows the goods of <paramref name="row" />, its text in <paramref name="localisation" />'s language.</summary>
+        void Show(ShopRow row, ILocalisationService localisation);
     }
 
     /// <summary>
@@ -383,6 +400,29 @@ namespace RPGFramework.Menu
         void Optimise();
     }
 
+    /// <summary>
+    /// The Shop menu: the shop its menu's argument names (<see cref="SharedTypes.MenuArgs.Argument" />), what it sells and
+    /// what the party carries a row each in pages, each traded for the party's money. <see cref="IShopService" /> holds its
+    /// rules.
+    /// </summary>
+    [MenuName(MenuIds.SHOP)]
+    public interface IShopMenu : IMenu
+    {
+        /// <summary>Lists what the shop sells now, for the party to buy.</summary>
+        /// <param name="entry">The entry's place among the menu UI's entries.</param>
+        [MenuCommand]
+        void Buy(int entry);
+
+        /// <summary>Lists everything the party carries, for it to sell what the shop takes.</summary>
+        /// <param name="entry">The entry's place among the menu UI's entries.</param>
+        [MenuCommand]
+        void Sell(int entry);
+
+        /// <summary>Leaves the shop, as Cancel does.</summary>
+        [MenuCommand]
+        void Leave();
+    }
+
     /// <summary>The Language menu's UI.</summary>
     public interface ILanguageMenuUI : IMenuUI
     {
@@ -621,6 +661,86 @@ namespace RPGFramework.Menu
 
         /// <summary>Closes the question, focus going back to the entry it was asked from.</summary>
         void CloseQuestion();
+    }
+
+    /// <summary>
+    /// The Shop menu's UI: the shop's name, the party's money, the shopkeeper's line for each moment, and a list of goods, a
+    /// row each laid out as <see cref="IMenuUIProvider.ShopSlot" />, in pages of as many rows as it shows; how many are
+    /// traded, and the party, for goods bought for one of them and who could wear a piece.
+    /// </summary>
+    public interface IShopMenuUI : IMenuUI
+    {
+        /// <summary>Raised with a row's place in the list as the player chooses it.</summary>
+        event Action<int> OnRowChosen;
+
+        /// <summary>Raised as the player changes how many, with what by, negative for fewer.</summary>
+        event Action<int> OnQuantityStepped;
+
+        /// <summary>Raised as the player settles on how many.</summary>
+        event Action OnQuantityChosen;
+
+        /// <summary>Raised as the cursor lands anywhere, moved by the player or by the menu.</summary>
+        event Action OnFocusChanged;
+
+        /// <summary>The row the cursor is on; -1 while it is on anything else.</summary>
+        int FocusedRow { get; }
+
+        /// <summary>
+        /// The shop's name as its key's hash, the sheets its goods' text is in, and how many rows its longest list has now;
+        /// set before the UI enters.
+        /// </summary>
+        void SetShop(ulong nameKey, string[] sheetNames, int rows);
+
+        /// <summary>
+        /// Lists these rows, greying each not offered. It shows the page the cursor is on, or the row how many of which, or
+        /// who for, is being asked, or else the first; a cursor on a row no longer listed leaves it.
+        /// </summary>
+        void ShowRows(IReadOnlyList<ShopRow> rows);
+
+        /// <summary>Shows what the party has to spend.</summary>
+        void ShowMoney(uint money);
+
+        /// <summary>Shows the party, each of the layout's <see cref="UI.PartyMember" />s from the playthrough.</summary>
+        void ShowParty(SavePreview playthrough);
+
+        /// <summary>
+        /// Classes the party members in these roster records <c>rpg-cannot-have</c>, as those who cannot wear the piece the
+        /// cursor is on, or have no room for goods bought for them, and no one else.
+        /// </summary>
+        void ShowCannotHave(int[] records);
+
+        /// <summary>
+        /// Whether any of the layout's members shows what a change would make of them, in a
+        /// <see cref="UI.PartyMemberNumberChange" />, so that there is something to try a piece for.
+        /// </summary>
+        bool ShowsChanges { get; }
+
+        /// <summary>
+        /// Shows each party member as a change tried, and put back, would leave them, beside how they are: in the order
+        /// <see cref="IMenuUI.GetShownRecords" /> lists them, null for one it leaves alone; none at all for no change.
+        /// </summary>
+        void ShowTrials(SavePreview[] trials);
+
+        /// <summary>Shows the shopkeeper's line for a moment, and none of the others.</summary>
+        void ShowLine(UI.ShopMoment moment);
+
+        /// <summary>
+        /// Asks how many of a row's goods, which alone takes the cursor until it is closed, starting on
+        /// <paramref name="count" /> coming to <paramref name="total" />.
+        /// </summary>
+        void AskHowMany(int row, int count, long total);
+
+        /// <summary>Shows how many as the player has changed it, and what they come to.</summary>
+        void ShowHowMany(int count, long total);
+
+        /// <summary>Closes the question of how many; the cursor is the menu's to move.</summary>
+        void CloseHowMany();
+
+        /// <summary>Moves the cursor to a row of the list.</summary>
+        void FocusRow(int row);
+
+        /// <summary>Moves the cursor to an entry, by its place among <see cref="IMenuUI.Entries" />.</summary>
+        void FocusEntry(int entry);
     }
 
     /// <summary>The save slots' UI, shared by the Save and Load menus.</summary>

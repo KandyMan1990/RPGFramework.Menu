@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RPGFramework.Core.Editor;
 using RPGFramework.Menu.SharedTypes.Constants;
 using UnityEditor;
 using UnityEngine;
@@ -9,8 +10,8 @@ namespace RPGFramework.Menu.Editor
 {
     /// <summary>
     /// Whether a Menu UI Provider holds a layout for every declared menu something opens, under the name it is declared
-    /// by, and nothing else: a menu the framework opens itself, or one an entry of its layouts opens
-    /// (<see cref="OpenedMenus" />). The names are strings in code and in the asset, so nothing else would notice one
+    /// by, and nothing else: a menu the framework opens itself, one an entry of its layouts opens
+    /// (<see cref="OpenedMenus" />), or the Shop menu where the project has a shop. The names are strings in code and in the asset, so nothing else would notice one
     /// wrong: the menu would throw only as it opened. What the layouts name is <see cref="MenuLayoutContentsCheck" />'s, checked beside it.
     /// </summary>
     internal static class MenuLayoutsCheck
@@ -25,12 +26,13 @@ namespace RPGFramework.Menu.Editor
                 return;
             }
 
-            DeclaredMenu[] declared = DeclaredMenus.FindAll();
-            LayoutNames    names    = LayoutNames.FindInProject(declared);
+            DeclaredMenu[]        declared = DeclaredMenus.FindAll();
+            IReadOnlyList<string> shops    = FindShops();
+            LayoutNames           names    = LayoutNames.FindInProject(declared);
 
             for (int i = 0; i < providers.Count; i++)
             {
-                Check(providers[i], declared, problems);
+                Check(providers[i], declared, shops, problems);
                 MenuLayoutContentsCheck.Check(providers[i], names, problems);
             }
         }
@@ -50,12 +52,20 @@ namespace RPGFramework.Menu.Editor
             return false;
         }
 
-        internal static void Check(MenuUIProvider provider, DeclaredMenu[] declared, List<string> problems)
+        /// <summary>The shops of the project's shop database, any of which opens the Shop menu.</summary>
+        internal static IReadOnlyList<string> FindShops() => ((IShopNames)new ShopNames()).Names;
+
+        internal static void Check(MenuUIProvider provider, DeclaredMenu[] declared, IReadOnlyList<string> shops, List<string> problems)
         {
             SerializedObject   serialized = new SerializedObject(provider);
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             string             where      = $"'{provider.name}'";
             OpenedMenus        opened     = OpenedBy(layouts);
+
+            if (shops.Count > 0)
+            {
+                opened.Add(MenuIds.Shop);
+            }
 
             for (int i = 0; i < declared.Length; i++)
             {
@@ -112,6 +122,11 @@ namespace RPGFramework.Menu.Editor
             if (IndexOf(layouts, MenuIds.EQUIP) >= 0 && serialized.FindProperty("m_EquipmentSlot").objectReferenceValue == null)
             {
                 problems.Add($"{where} has no Equipment Slot layout, which each row of the Equip menu's list is made from");
+            }
+
+            if (IndexOf(layouts, MenuIds.SHOP) >= 0 && serialized.FindProperty("m_ShopSlot").objectReferenceValue == null)
+            {
+                problems.Add($"{where} has no Shop Slot layout, which each row of the Shop menu's list is made from");
             }
         }
 

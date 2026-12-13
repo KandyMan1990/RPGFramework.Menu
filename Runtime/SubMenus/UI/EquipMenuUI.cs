@@ -228,27 +228,10 @@ namespace RPGFramework.Menu.SubMenus.UI
         // cloned to find its sheets, beside those the database's names and descriptions are in.
         protected override string[] GetSheetNames()
         {
-            TemplateContainer slot      = m_UIProvider.EquipSlot.Instantiate();
-            TemplateContainer piece     = m_UIProvider.EquipmentSlot.Instantiate();
-            string[]          layout    = new LocalisedTexts(m_UIInstance, slot, piece).SheetNames;
-            string[]          equipment = m_Database.SheetNames;
-            string[]          names     = new string[layout.Length + equipment.Length];
-            int               count     = layout.Length;
+            TemplateContainer slot  = m_UIProvider.EquipSlot.Instantiate();
+            TemplateContainer piece = m_UIProvider.EquipmentSlot.Instantiate();
 
-            Array.Copy(layout, names, count);
-
-            for (int i = 0; i < equipment.Length; i++)
-            {
-                if (Array.IndexOf(names, equipment[i], 0, count) < 0)
-                {
-                    names[count++] = equipment[i];
-                }
-            }
-
-            string[] sheetNames = new string[count];
-            Array.Copy(names, sheetNames, count);
-
-            return sheetNames;
+            return JoinSheetNames(new LocalisedTexts(m_UIInstance, slot, piece).SheetNames, m_Database.SheetNames);
         }
 
         protected override void HookupUI()
@@ -465,35 +448,6 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             m_AskedFrom?.Focus();
             m_AskedFrom = null;
-        }
-
-        private static T[] FindElements<T>(VisualElement layout) where T : class
-        {
-            List<VisualElement> descendants = layout.Query<VisualElement>().ToList();
-            int                 count       = 0;
-
-            for (int i = 0; i < descendants.Count; i++)
-            {
-                if ((descendants[i] as T) != null)
-                {
-                    count++;
-                }
-            }
-
-            T[] elements = new T[count];
-            int next     = 0;
-
-            for (int i = 0; i < descendants.Count; i++)
-            {
-                T element = descendants[i] as T;
-
-                if (element != null)
-                {
-                    elements[next++] = element;
-                }
-            }
-
-            return elements;
         }
     }
 }

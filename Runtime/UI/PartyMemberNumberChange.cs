@@ -7,8 +7,9 @@ namespace RPGFramework.Menu.UI
     /// <summary>
     /// A number the member's record holds as a change tried would leave it, written as the game's language writes numbers
     /// and classed <c>rpg-raised</c> where it is higher than now or <c>rpg-lowered</c> where lower; with no change tried,
-    /// the number as it is. Shown in a <see cref="ChosenMember" /> alone, which the Equip menu shows a change; beside a
-    /// <see cref="PartyMemberNumber" /> of the same field, it is the number a change would make.
+    /// the number as it is. Placed where a menu shows a change: in the Equip menu's <see cref="ChosenMember" />, or a
+    /// <see cref="PartyMember" /> of the Shop menu's. Beside a <see cref="PartyMemberNumber" /> of the same field, it is the
+    /// number a change would make.
     /// </summary>
     [UxmlElement]
     public sealed partial class PartyMemberNumberChange : Label, IPartyMemberChangeElement

@@ -89,11 +89,14 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         }
 
         /// <summary>The problems of the party members a layout holding <paramref name="elements" /> shows.</summary>
-        internal List<string> CheckMembers(params VisualElement[] elements)
+        internal List<string> CheckMembers(params VisualElement[] elements) => CheckMembersIn(null, elements);
+
+        /// <summary>The problems of the party members the layout of <paramref name="menu" /> holding <paramref name="elements" /> shows.</summary>
+        internal List<string> CheckMembersIn(string menu, params VisualElement[] elements)
         {
             List<string> problems = new List<string>();
 
-            MenuLayoutContentsCheck.CheckMembers("Layout", LayoutOf(elements), m_Names, problems);
+            MenuLayoutContentsCheck.CheckMembers("Layout", menu, LayoutOf(elements), m_Names, problems);
 
             return problems;
         }

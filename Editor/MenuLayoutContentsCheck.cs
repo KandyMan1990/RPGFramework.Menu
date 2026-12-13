@@ -43,13 +43,15 @@ namespace RPGFramework.Menu.Editor
                 Type          ui       = names.UIOf(menu);
 
                 CheckEntries(where, menu, instance, names, problems);
-                CheckMembers(where, instance, names, problems);
+                CheckMembers(where, menu, instance, names, problems);
                 CheckJoinedCount(where, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
+                CheckShopSlotElements(where, instance, problems);
                 CheckWornEquipment(where, menu, instance, problems);
+                CheckShopLines(where, menu, instance, problems);
 
                 if (ui != null)
                 {
@@ -62,6 +64,7 @@ namespace RPGFramework.Menu.Editor
             VisualTreeAsset magicSlot = serialized.FindProperty("m_MagicSlot").objectReferenceValue as VisualTreeAsset;
             VisualTreeAsset equipSlot = serialized.FindProperty("m_EquipSlot").objectReferenceValue as VisualTreeAsset;
             VisualTreeAsset pieceSlot = serialized.FindProperty("m_EquipmentSlot").objectReferenceValue as VisualTreeAsset;
+            VisualTreeAsset shopSlot  = serialized.FindProperty("m_ShopSlot").objectReferenceValue as VisualTreeAsset;
 
             if (slot != null)
             {
@@ -69,12 +72,14 @@ namespace RPGFramework.Menu.Editor
                 VisualElement instance = slot.Instantiate();
 
                 CheckSaveSlot(where, instance, names, problems);
-                CheckMembers(where, instance, names, problems);
+                CheckMembers(where, null, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
+                CheckShopSlotElements(where, instance, problems);
                 CheckWornEquipment(where, null, instance, problems);
+                CheckShopLines(where, null, instance, problems);
             }
 
             if (itemSlot != null)
@@ -85,6 +90,7 @@ namespace RPGFramework.Menu.Editor
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
+                CheckShopSlotElements(where, instance, problems);
             }
 
             if (magicSlot != null)
@@ -95,6 +101,7 @@ namespace RPGFramework.Menu.Editor
                 CheckItemSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
+                CheckShopSlotElements(where, instance, problems);
             }
 
             if (equipSlot != null)
@@ -104,6 +111,7 @@ namespace RPGFramework.Menu.Editor
 
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
+                CheckShopSlotElements(where, instance, problems);
             }
 
             if (pieceSlot != null)
@@ -114,6 +122,18 @@ namespace RPGFramework.Menu.Editor
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
+                CheckShopSlotElements(where, instance, problems);
+            }
+
+            if (shopSlot != null)
+            {
+                string        where    = $"{shopSlot.name} (the shop slot)";
+                VisualElement instance = shopSlot.Instantiate();
+
+                CheckItemSlotElements(where, instance, problems);
+                CheckSpellSlotElements(where, instance, problems);
+                CheckEquipSlotElements(where, instance, problems);
+                CheckEquipmentElements(where, instance, problems);
             }
         }
 
@@ -246,11 +266,12 @@ namespace RPGFramework.Menu.Editor
         }
 
         /// <summary>
-        /// The problems of the party members a layout shows: each slot one the map's party holds, or each place among those
-        /// who have joined one its roster holds, each element inside a party member or the member a menu shows, neither
-        /// inside the other, and each field a number shows one of the roster's records.
+        /// The problems of the party members the layout of <paramref name="menu" /> shows, null for a save slot: each slot
+        /// one the map's party holds, or each place among those who have joined one its roster holds, each element inside a
+        /// party member or the member a menu shows, neither inside the other, each number a change would make where a menu
+        /// shows one, and each field a number shows one of the roster's records.
         /// </summary>
-        internal static void CheckMembers(string where, VisualElement layout, LayoutNames names, List<string> problems)
+        internal static void CheckMembers(string where, string menu, VisualElement layout, LayoutNames names, List<string> problems)
         {
             List<VisualElement> elements = layout.Query<VisualElement>().ToList();
 
@@ -290,10 +311,11 @@ namespace RPGFramework.Menu.Editor
                 else if ((element as IPartyMemberChangeElement) != null)
                 {
                     PartyMemberNumberChange change = element as PartyMemberNumberChange;
+                    bool                    inShop = menu == MenuIds.SHOP && element.GetFirstAncestorOfType<PartyMember>() != null;
 
-                    if (element.GetFirstAncestorOfType<ChosenMember>() == null)
+                    if (!inShop && element.GetFirstAncestorOfType<ChosenMember>() == null)
                     {
-                        problems.Add($"{where}: a {element.GetType().Name} is not inside a {nameof(ChosenMember)}, the one element shown a change tried");
+                        problems.Add($"{where}: a {element.GetType().Name} is not inside a {nameof(ChosenMember)}, or a {nameof(PartyMember)} of the Shop menu's, the members shown a change tried");
                     }
                     else if (change != null && names.HasVariableMap)
                     {
@@ -399,6 +421,35 @@ namespace RPGFramework.Menu.Editor
                 {
                     problems.Add($"{where}: an equipment element, {elements[i].GetType().Name}, is outside the equip slot's and the equipment slot's layouts, which give it the piece it shows");
                 }
+            }
+        }
+
+        /// <summary>
+        /// The problems of the shop slot elements in <paramref name="layout" />, which is not the shop slot's: only that
+        /// layout's are handed the goods they show.
+        /// </summary>
+        internal static void CheckShopSlotElements(string where, VisualElement layout, List<string> problems)
+        {
+            List<VisualElement> elements = layout.Query<VisualElement>().ToList();
+
+            for (int i = 0; i < elements.Count; i++)
+            {
+                if ((elements[i] as IShopWareElement) != null)
+                {
+                    problems.Add($"{where}: a shop slot element, {elements[i].GetType().Name}, is outside the shop slot's layout, which gives it the goods it shows");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A shopkeeper's line in the layout of <paramref name="menu" />, null for a save slot, where nothing says what is
+        /// happening: only the Shop menu does, so anywhere else it would always show.
+        /// </summary>
+        internal static void CheckShopLines(string where, string menu, VisualElement layout, List<string> problems)
+        {
+            if (menu != MenuIds.SHOP && layout.Q<ShopLine>() != null)
+            {
+                problems.Add($"{where}: a {nameof(ShopLine)} is in a layout other than the Shop menu's, which alone shows one at its moment");
             }
         }
 

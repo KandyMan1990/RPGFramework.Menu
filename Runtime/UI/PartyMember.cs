@@ -8,8 +8,9 @@ namespace RPGFramework.Menu.UI
 {
     /// <summary>
     /// One member of the party, or of everyone who has joined, holding the <see cref="IPartyMemberElement" />s that show
-    /// them: in a save slot, from the save; in a menu, from the playthrough. Hidden while there is no one at its place,
-    /// keeping its place in the layout.
+    /// them: in a save slot, from the save; in a menu, from the playthrough. In the Shop menu, its
+    /// <see cref="PartyMemberNumberChange" />s show what the piece the cursor is on would change. Hidden while there is no
+    /// one at its place, keeping its place in the layout.
     /// </summary>
     [UxmlElement]
     public sealed partial class PartyMember : VisualElement
@@ -46,12 +47,18 @@ namespace RPGFramework.Menu.UI
         /// </summary>
         internal void Show(SavePreview values, int rosterSize, ICharacterDatabase characters, ILocalisationService localisation)
         {
+            Show(values, null, rosterSize, characters, localisation);
+        }
+
+        /// <summary>Shows its member as they are, and as <paramref name="trial" /> has them: null for no change tried.</summary>
+        internal void Show(SavePreview values, SavePreview trial, int rosterSize, ICharacterDatabase characters, ILocalisationService localisation)
+        {
             int record = Joined ? JoinedRecord(values, rosterSize) : SlotRecord(values);
 
             Record           = record;
             style.visibility = record < 0 ? Visibility.Hidden : Visibility.Visible;
 
-            m_Elements.Show(values, null, record, characters, localisation);
+            m_Elements.Show(values, trial, record, characters, localisation);
         }
 
         private int SlotRecord(SavePreview values)

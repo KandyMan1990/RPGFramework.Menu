@@ -35,6 +35,8 @@ namespace RPGFramework.Menu.Editor
         private const string EQUIP      = "EquipMenu";
         private const string EQUIP_SLOT = "EquipSlot";
         private const string PIECE_SLOT = "EquipmentSlot";
+        private const string SHOP       = "ShopMenu";
+        private const string SHOP_SLOT  = "ShopSlot";
 
         [MenuItem(MENU_PATH + "Title Menu")]
         private static void CreateBeginMenu() => CreateOne(BEGIN);
@@ -81,6 +83,12 @@ namespace RPGFramework.Menu.Editor
         [MenuItem(MENU_PATH + "Equipment Slot")]
         private static void CreateEquipmentSlot() => CreateOne(PIECE_SLOT);
 
+        [MenuItem(MENU_PATH + "Shop Menu")]
+        private static void CreateShopMenu() => CreateOne(SHOP);
+
+        [MenuItem(MENU_PATH + "Shop Slot")]
+        private static void CreateShopSlot() => CreateOne(SHOP_SLOT);
+
         /// <summary>Every layout, and a Menu UI Provider holding them.</summary>
         [MenuItem(MENU_PATH + "All Menus")]
         private static void CreateAll()
@@ -96,7 +104,7 @@ namespace RPGFramework.Menu.Editor
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             VisualTreeAsset    saveSlots  = Create(SAVE, folder, stylesheet);
 
-            layouts.arraySize = 11;
+            layouts.arraySize = 12;
 
             SetLayout(layouts, 0, MenuIds.BEGIN, Create(BEGIN, folder, stylesheet));
             SetLayout(layouts, 1, MenuIds.CONFIG, Create(CONFIG, folder, stylesheet));
@@ -109,12 +117,14 @@ namespace RPGFramework.Menu.Editor
             SetLayout(layouts, 8, MenuIds.ITEM, Create(ITEM, folder, stylesheet));
             SetLayout(layouts, 9, MenuIds.MAGIC, Create(MAGIC, folder, stylesheet));
             SetLayout(layouts, 10, MenuIds.EQUIP, Create(EQUIP, folder, stylesheet));
+            SetLayout(layouts, 11, MenuIds.SHOP, Create(SHOP, folder, stylesheet));
 
             serialized.FindProperty("m_SaveSlot").objectReferenceValue      = Create(SLOT, folder, stylesheet);
             serialized.FindProperty("m_ItemSlot").objectReferenceValue      = Create(ITEM_SLOT, folder, stylesheet);
             serialized.FindProperty("m_MagicSlot").objectReferenceValue     = Create(MAGIC_SLOT, folder, stylesheet);
             serialized.FindProperty("m_EquipSlot").objectReferenceValue     = Create(EQUIP_SLOT, folder, stylesheet);
             serialized.FindProperty("m_EquipmentSlot").objectReferenceValue = Create(PIECE_SLOT, folder, stylesheet);
+            serialized.FindProperty("m_ShopSlot").objectReferenceValue      = Create(SHOP_SLOT, folder, stylesheet);
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             AssetDatabase.SaveAssets();

@@ -371,6 +371,57 @@ namespace RPGFramework.Menu.SubMenus.UI
         /// </summary>
         protected virtual string[] GetSheetNames() => new LocalisedTexts(m_UIInstance).SheetNames;
 
+        /// <summary>The sheets in either list, each named once.</summary>
+        private protected static string[] JoinSheetNames(string[] first, string[] second)
+        {
+            string[] names = new string[first.Length + second.Length];
+            int      count = first.Length;
+
+            Array.Copy(first, names, count);
+
+            for (int i = 0; i < second.Length; i++)
+            {
+                if (Array.IndexOf(names, second[i], 0, count) < 0)
+                {
+                    names[count++] = second[i];
+                }
+            }
+
+            Array.Resize(ref names, count);
+
+            return names;
+        }
+
+        /// <summary>The elements of a row's layout that are each a <typeparamref name="T" />, in its order.</summary>
+        private protected static T[] FindElements<T>(VisualElement layout) where T : class
+        {
+            List<VisualElement> descendants = layout.Query<VisualElement>().ToList();
+            int                 count       = 0;
+
+            for (int i = 0; i < descendants.Count; i++)
+            {
+                if ((descendants[i] as T) != null)
+                {
+                    count++;
+                }
+            }
+
+            T[] elements = new T[count];
+            int next     = 0;
+
+            for (int i = 0; i < descendants.Count; i++)
+            {
+                T element = descendants[i] as T;
+
+                if (element != null)
+                {
+                    elements[next++] = element;
+                }
+            }
+
+            return elements;
+        }
+
         /// <summary>
         /// Shows the menu's text in the current language: what the code chooses (<see cref="LocaliseUI" />), then every
         /// localised text in its layout, found afresh, as a menu may have added or removed some.

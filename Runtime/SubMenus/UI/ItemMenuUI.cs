@@ -166,26 +166,9 @@ namespace RPGFramework.Menu.SubMenus.UI
         // sheets, beside those the database's names and descriptions are in.
         protected override string[] GetSheetNames()
         {
-            TemplateContainer slot   = m_UIProvider.ItemSlot.Instantiate();
-            string[]          layout = new LocalisedTexts(m_UIInstance, slot).SheetNames;
-            string[]          items  = m_Database.SheetNames;
-            string[]          names  = new string[layout.Length + items.Length];
-            int               count  = layout.Length;
+            TemplateContainer slot = m_UIProvider.ItemSlot.Instantiate();
 
-            Array.Copy(layout, names, count);
-
-            for (int i = 0; i < items.Length; i++)
-            {
-                if (Array.IndexOf(names, items[i], 0, count) < 0)
-                {
-                    names[count++] = items[i];
-                }
-            }
-
-            string[] sheetNames = new string[count];
-            Array.Copy(names, sheetNames, count);
-
-            return sheetNames;
+            return JoinSheetNames(new LocalisedTexts(m_UIInstance, slot).SheetNames, m_Database.SheetNames);
         }
 
         protected override void HookupUI()
@@ -268,7 +251,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 m_Rows[i]         = element;
                 m_RowLayouts[i]   = layout;
-                m_SlotElements[i] = FindSlotElements(layout);
+                m_SlotElements[i] = FindElements<IItemSlotElement>(layout);
                 m_RowSlots[i]     = i;
             }
 
@@ -298,34 +281,5 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         private int RowOf(int slot) => Array.IndexOf(m_RowSlots, slot);
-
-        private static IItemSlotElement[] FindSlotElements(VisualElement layout)
-        {
-            List<VisualElement> descendants = layout.Query<VisualElement>().ToList();
-            int                 count       = 0;
-
-            for (int i = 0; i < descendants.Count; i++)
-            {
-                if ((descendants[i] as IItemSlotElement) != null)
-                {
-                    count++;
-                }
-            }
-
-            IItemSlotElement[] elements = new IItemSlotElement[count];
-            int                next     = 0;
-
-            for (int i = 0; i < descendants.Count; i++)
-            {
-                IItemSlotElement element = descendants[i] as IItemSlotElement;
-
-                if (element != null)
-                {
-                    elements[next++] = element;
-                }
-            }
-
-            return elements;
-        }
     }
 }

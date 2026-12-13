@@ -66,6 +66,14 @@
                     <RPGFramework.Localisation.DynamicLocalisedText property="text" sheet="Locations"/>
                 </Bindings>
             </ui:Label>
+            <ui:VisualElement name="Money">
+                <ui:Label text="Money" name="MoneyName" class="rpg-ui-label rpg-money-name">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Money"/>
+                    </Bindings>
+                </ui:Label>
+                <ui:Label text="0" name="MoneyLabel" class="rpg-ui-label"/>
+            </ui:VisualElement>
             <ui:VisualElement name="PlayTime">
                 <ui:Label text="Time" name="TimeLabel" class="rpg-ui-label">
                     <Bindings>

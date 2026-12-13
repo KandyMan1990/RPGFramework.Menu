@@ -22,9 +22,10 @@ namespace RPGFramework.Menu.SubMenus.UI
         private readonly ScrollView           m_List;
         private readonly Label                m_Page;
         private readonly Label                m_Pages;
-        private readonly VisualElement[]      m_Rows;
         private readonly SelectionScope       m_Selection;
         private readonly ILocalisationService m_LocalisationService;
+
+        private VisualElement[] m_Rows;
 
         private int m_Listed;
         private int m_RowsPerPage;
@@ -55,13 +56,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             list.Clear();
 
-            for (int i = 0; i < rows.Length; i++)
-            {
-                int row = i;
-
-                rows[i].RegisterCallback<FocusInEvent>(_ => ShowPageOf(row));
-                list.Add(rows[i]);
-            }
+            AddToList(0);
 
             list.contentViewport.RegisterCallback<GeometryChangedEvent>(OnListResized);
 
@@ -73,6 +68,25 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         /// <summary>The row the cursor is on; -1 while it is on anything else.</summary>
         internal int FocusedRow => Array.IndexOf(m_Rows, m_List.focusController?.focusedElement as VisualElement);
+
+        /// <summary>
+        /// Adds rows after the others, none listed until <see cref="List" /> says so, for a list grown longer than it was
+        /// made. The panel lays them out on its next update, which shows the page of the row the cursor is on then.
+        /// </summary>
+        internal void Add(VisualElement[] rows)
+        {
+            int             first = m_Rows.Length;
+            VisualElement[] all   = new VisualElement[first + rows.Length];
+
+            m_Rows.CopyTo(all, 0);
+            rows.CopyTo(all, first);
+
+            m_Rows = all;
+
+            AddToList(first);
+
+            m_List.contentContainer.RegisterCallback<GeometryChangedEvent>(OnListResized);
+        }
 
         /// <summary>Lists the first <paramref name="count" /> rows, which alone take the cursor.</summary>
         internal void List(int count)
@@ -116,6 +130,17 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             m_Page.text  = MenuFormat.Number(page,        m_LocalisationService);
             m_Pages.text = MenuFormat.Number(pages.Count, m_LocalisationService);
+        }
+
+        private void AddToList(int first)
+        {
+            for (int i = first; i < m_Rows.Length; i++)
+            {
+                int row = i;
+
+                m_Rows[i].RegisterCallback<FocusInEvent>(_ => ShowPageOf(row));
+                m_List.Add(m_Rows[i]);
+            }
         }
 
         private RowPages Pages => new RowPages(m_Listed, m_RowsPerPage);

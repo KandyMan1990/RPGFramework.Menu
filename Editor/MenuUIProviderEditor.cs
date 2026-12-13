@@ -13,17 +13,19 @@ namespace RPGFramework.Menu.Editor
     [CustomEditor(typeof(MenuUIProvider))]
     internal sealed class MenuUIProviderEditor : UnityEditor.Editor
     {
-        private DeclaredMenu[] m_Declared;
-        private LayoutNames    m_Names;
-        private ObjectField[]  m_Layouts;
-        private HelpBox        m_Problems;
-        private Button         m_RemoveUndeclared;
+        private DeclaredMenu[]        m_Declared;
+        private IReadOnlyList<string> m_Shops;
+        private LayoutNames           m_Names;
+        private ObjectField[]         m_Layouts;
+        private HelpBox               m_Problems;
+        private Button                m_RemoveUndeclared;
 
         public override VisualElement CreateInspectorGUI()
         {
             VisualElement root = new VisualElement();
 
             m_Declared         = DeclaredMenus.FindAll();
+            m_Shops            = MenuLayoutsCheck.FindShops();
             m_Names            = LayoutNames.FindInProject(m_Declared);
             m_Layouts          = new ObjectField[m_Declared.Length];
             m_Problems         = new HelpBox(string.Empty, HelpBoxMessageType.Error);
@@ -45,6 +47,7 @@ namespace RPGFramework.Menu.Editor
             root.Add(new PropertyField(serializedObject.FindProperty("m_MagicSlot")));
             root.Add(new PropertyField(serializedObject.FindProperty("m_EquipSlot")));
             root.Add(new PropertyField(serializedObject.FindProperty("m_EquipmentSlot")));
+            root.Add(new PropertyField(serializedObject.FindProperty("m_ShopSlot")));
             root.Add(m_Problems);
             root.Add(m_RemoveUndeclared);
 
@@ -126,7 +129,7 @@ namespace RPGFramework.Menu.Editor
 
             List<string> problems = new List<string>();
 
-            MenuLayoutsCheck.Check((MenuUIProvider)target, m_Declared, problems);
+            MenuLayoutsCheck.Check((MenuUIProvider)target, m_Declared, m_Shops, problems);
             MenuLayoutContentsCheck.Check((MenuUIProvider)target, m_Names, problems);
 
             m_Problems.text                  = string.Join("\n", problems);

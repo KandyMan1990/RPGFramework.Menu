@@ -4,8 +4,8 @@ using RPGFramework.Localisation;
 namespace RPGFramework.Menu.UI
 {
     /// <summary>
-    /// An element inside a <see cref="ChosenMember" /> that shows something of the member as a change tried would leave
-    /// them, beside how they are: the Equip menu's preview. A <see cref="PartyMember" /> is never shown a change.
+    /// An element showing something of a member as a change tried would leave them, beside how they are: inside the Equip
+    /// menu's <see cref="ChosenMember" />, or a <see cref="PartyMember" /> of the Shop menu's. No other menu tries one.
     /// </summary>
     internal interface IPartyMemberChangeElement
     {

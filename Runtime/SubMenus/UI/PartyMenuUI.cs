@@ -1,4 +1,5 @@
 using RPGFramework.Core.Databases;
+using RPGFramework.Core.Memory;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
 using RPGFramework.Core.UI;
@@ -12,6 +13,7 @@ namespace RPGFramework.Menu.SubMenus.UI
     {
         private const string PLAY_TIME_LABEL = "PlayTimeLabel";
         private const string LOCATION_LABEL  = "LocationLabel";
+        private const string MONEY_LABEL     = "MoneyLabel";
         private const string TEXT            = "text";
 
         [LayoutElement(PLAY_TIME_LABEL)]
@@ -19,6 +21,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         [LayoutElement(LOCATION_LABEL, TEXT)]
         private DynamicLocalisedText m_LocationName;
+
+        // Null where the layout places none, as a game without money does.
+        private Label m_MoneyLabel;
 
         private readonly ICharacterDatabase m_Characters;
         private readonly IPartyStore        m_Party;
@@ -33,12 +38,14 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Characters  = characters;
             m_Party       = party;
             m_SavePreview = null;
+            m_MoneyLabel  = null;
         }
 
         protected override void HookupUI()
         {
             m_PlayTimeLabel = m_UIInstance.Q<Label>(PLAY_TIME_LABEL);
             m_LocationName  = (DynamicLocalisedText)m_UIInstance.Q(LOCATION_LABEL).GetBinding(TEXT);
+            m_MoneyLabel    = m_UIInstance.Q<Label>(MONEY_LABEL);
         }
 
         protected override void LocaliseUI()
@@ -51,6 +58,11 @@ namespace RPGFramework.Menu.SubMenus.UI
             for (int i = 0; i < m_Members.Length; i++)
             {
                 m_Members[i].Show(m_SavePreview, m_Party.RosterSize, m_Characters, m_LocalisationService);
+            }
+
+            if (m_MoneyLabel != null)
+            {
+                m_MoneyLabel.text = MenuFormat.Number(m_SavePreview.ReadNumber(CoreVariables.MONEY), m_LocalisationService);
             }
         }
 

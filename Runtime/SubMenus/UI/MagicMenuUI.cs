@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Spells;
@@ -140,26 +139,9 @@ namespace RPGFramework.Menu.SubMenus.UI
         // sheets, beside those the database's names and descriptions are in.
         protected override string[] GetSheetNames()
         {
-            TemplateContainer row    = m_UIProvider.MagicSlot.Instantiate();
-            string[]          layout = new LocalisedTexts(m_UIInstance, row).SheetNames;
-            string[]          spells = m_Database.SheetNames;
-            string[]          names  = new string[layout.Length + spells.Length];
-            int               count  = layout.Length;
+            TemplateContainer row = m_UIProvider.MagicSlot.Instantiate();
 
-            Array.Copy(layout, names, count);
-
-            for (int i = 0; i < spells.Length; i++)
-            {
-                if (Array.IndexOf(names, spells[i], 0, count) < 0)
-                {
-                    names[count++] = spells[i];
-                }
-            }
-
-            string[] sheetNames = new string[count];
-            Array.Copy(names, sheetNames, count);
-
-            return sheetNames;
+            return JoinSheetNames(new LocalisedTexts(m_UIInstance, row).SheetNames, m_Database.SheetNames);
         }
 
         protected override void HookupUI()
@@ -221,7 +203,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 m_Rows[i]         = element;
                 m_RowLayouts[i]   = layout;
-                m_SlotElements[i] = FindSlotElements(layout);
+                m_SlotElements[i] = FindElements<ISpellSlotElement>(layout);
             }
 
             m_PagedRows = new PagedRows(m_Spells, m_Page, m_Pages, m_Rows, m_Selection, m_LocalisationService);
@@ -248,35 +230,6 @@ namespace RPGFramework.Menu.SubMenus.UI
             {
                 elements[i].Show(definition, number, m_LocalisationService);
             }
-        }
-
-        private static ISpellSlotElement[] FindSlotElements(VisualElement layout)
-        {
-            List<VisualElement> descendants = layout.Query<VisualElement>().ToList();
-            int                 count       = 0;
-
-            for (int i = 0; i < descendants.Count; i++)
-            {
-                if ((descendants[i] as ISpellSlotElement) != null)
-                {
-                    count++;
-                }
-            }
-
-            ISpellSlotElement[] elements = new ISpellSlotElement[count];
-            int                 next     = 0;
-
-            for (int i = 0; i < descendants.Count; i++)
-            {
-                ISpellSlotElement element = descendants[i] as ISpellSlotElement;
-
-                if (element != null)
-                {
-                    elements[next++] = element;
-                }
-            }
-
-            return elements;
         }
     }
 }

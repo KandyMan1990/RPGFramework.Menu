@@ -24,8 +24,8 @@ namespace RPGFramework.Menu.SubMenus
         protected readonly ISystemSoundConfig m_SystemSounds;
         protected readonly IChosenMemberStore m_ChosenMember;
 
-        private readonly IVariableMap   m_VariableMap;
-        private readonly IMemoryService m_MemoryService;
+        private protected readonly IVariableMap   m_VariableMap;
+        private protected readonly IMemoryService m_MemoryService;
 
         // Whether each of the UI's entries is offered, as it was last greyed: what a choice is judged by is what shows.
         private bool[] m_Offered;

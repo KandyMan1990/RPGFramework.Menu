@@ -1,0 +1,218 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="ShopMenu" class="rpg-menu">
+        <ui:VisualElement name="TitleContainer" class="rpg-menu-title-area">
+            <ui:Label text="Shop" name="ShopName" class="rpg-ui-label rpg-menu-title">
+                <Bindings>
+                    <RPGFramework.Localisation.DynamicLocalisedText property="text" sheet="Shops"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="Lines" class="rpg-shop-lines">
+            <RPGFramework.Menu.UI.ShopLine moment="Welcome" class="rpg-ui-label rpg-shop-line" text="&quot;Welcome!&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/Welcome"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="Buying" class="rpg-ui-label rpg-shop-line" text="&quot;What would you like?&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/WhatToBuy"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="Selling" class="rpg-ui-label rpg-shop-line" text="&quot;What are you selling?&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/WhatToSell"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="BuyingHowMany" class="rpg-ui-label rpg-shop-line" text="&quot;How many would you like?&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/BuyHowMany"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="SellingHowMany" class="rpg-ui-label rpg-shop-line" text="&quot;How many are you selling?&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/SellHowMany"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="ChoosingMember" class="rpg-ui-label rpg-shop-line" text="Who is it for?">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/ForWhom"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="NotEnoughMoney" class="rpg-ui-label rpg-shop-line" text="&quot;You can't afford that.&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/NotEnoughMoney"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="NoRoom" class="rpg-ui-label rpg-shop-line" text="&quot;You can't carry any more of those.&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/NoRoom"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="NoUse" class="rpg-ui-label rpg-shop-line" text="You have no use for that.">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/NoUse"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="NotTaken" class="rpg-ui-label rpg-shop-line" text="&quot;I can't take that.&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/WontTake"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="NothingToSell" class="rpg-ui-label rpg-shop-line" text="&quot;You have nothing to sell.&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/NothingToSell"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+            <RPGFramework.Menu.UI.ShopLine moment="Traded" class="rpg-ui-label rpg-shop-line" text="&quot;Thank you!&quot;">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/ThankYou"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.ShopLine>
+        </ui:VisualElement>
+        <ui:VisualElement name="Commands" class="rpg-shop-commands">
+            <RPGFramework.Menu.UI.MenuEntry command="Buy" help="ShopMenu/BuyHelp" text="Buy">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/Buy"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.MenuEntry>
+            <RPGFramework.Menu.UI.MenuEntry command="Sell" help="ShopMenu/SellHelp" text="Sell">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/Sell"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.MenuEntry>
+            <RPGFramework.Menu.UI.MenuEntry command="Leave" help="ShopMenu/LeaveHelp" text="Leave">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/Leave"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.MenuEntry>
+        </ui:VisualElement>
+        <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+        <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
+            <ui:VisualElement name="List" class="rpg-shop-list-area">
+                <ui:Label class="rpg-ui-label rpg-shop-carried" text="Carried">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/Carried"/>
+                    </Bindings>
+                </ui:Label>
+                <ui:ScrollView name="Wares" class="rpg-shop-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden"/>
+                <ui:VisualElement name="PageNumber" class="rpg-shop-page">
+                    <ui:Label text="1" name="Page" class="rpg-ui-label"/>
+                    <ui:Label text="/" class="rpg-ui-label"/>
+                    <ui:Label text="10" name="Pages" class="rpg-ui-label"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="Side" class="rpg-shop-side">
+                <ui:VisualElement name="Money" class="rpg-shop-money">
+                    <ui:Label name="MoneyName" class="rpg-ui-label rpg-money-name" text="Money">
+                        <Bindings>
+                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Money"/>
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Label text="0" name="MoneyLabel" class="rpg-ui-label"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="QuantityArea" class="rpg-shop-quantity-area">
+                    <ui:VisualElement name="QuantityPanel" class="rpg-shop-quantity">
+                        <ui:VisualElement class="rpg-shop-quantity-row">
+                            <ui:Label class="rpg-ui-label rpg-shop-caption" text="Quantity">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/Quantity"/>
+                                </Bindings>
+                            </ui:Label>
+                            <ui:Label text="1" name="Quantity" class="rpg-ui-label"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="rpg-shop-quantity-row">
+                            <ui:Label class="rpg-ui-label rpg-shop-caption" text="Total">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="ShopMenu/Total"/>
+                                </Bindings>
+                            </ui:Label>
+                            <ui:Label text="0" name="Total" class="rpg-ui-label"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:ScrollView name="Party" class="rpg-shop-party" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
+                    <RPGFramework.Menu.UI.PartyMember place="0" joined="true" class="rpg-party-member">
+                        <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                        <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                        <ui:VisualElement class="rpg-shop-changes">
+                            <ui:VisualElement class="rpg-shop-change">
+                                <ui:Label class="rpg-ui-label rpg-shop-caption" text="Attack">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-shop-change-number"/>
+                                <ui:Label text="→" class="rpg-ui-label rpg-shop-change-arrow"/>
+                                <RPGFramework.Menu.UI.PartyMemberNumberChange field="Attack" class="rpg-ui-label rpg-shop-change-number"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="rpg-shop-change">
+                                <ui:Label class="rpg-ui-label rpg-shop-caption" text="Defence">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-shop-change-number"/>
+                                <ui:Label text="→" class="rpg-ui-label rpg-shop-change-arrow"/>
+                                <RPGFramework.Menu.UI.PartyMemberNumberChange field="Defence" class="rpg-ui-label rpg-shop-change-number"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </RPGFramework.Menu.UI.PartyMember>
+                    <RPGFramework.Menu.UI.PartyMember place="1" joined="true" class="rpg-party-member">
+                        <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                        <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                        <ui:VisualElement class="rpg-shop-changes">
+                            <ui:VisualElement class="rpg-shop-change">
+                                <ui:Label class="rpg-ui-label rpg-shop-caption" text="Attack">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-shop-change-number"/>
+                                <ui:Label text="→" class="rpg-ui-label rpg-shop-change-arrow"/>
+                                <RPGFramework.Menu.UI.PartyMemberNumberChange field="Attack" class="rpg-ui-label rpg-shop-change-number"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="rpg-shop-change">
+                                <ui:Label class="rpg-ui-label rpg-shop-caption" text="Defence">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-shop-change-number"/>
+                                <ui:Label text="→" class="rpg-ui-label rpg-shop-change-arrow"/>
+                                <RPGFramework.Menu.UI.PartyMemberNumberChange field="Defence" class="rpg-ui-label rpg-shop-change-number"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </RPGFramework.Menu.UI.PartyMember>
+                    <RPGFramework.Menu.UI.PartyMember place="2" joined="true" class="rpg-party-member">
+                        <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                        <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                        <ui:VisualElement class="rpg-shop-changes">
+                            <ui:VisualElement class="rpg-shop-change">
+                                <ui:Label class="rpg-ui-label rpg-shop-caption" text="Attack">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-shop-change-number"/>
+                                <ui:Label text="→" class="rpg-ui-label rpg-shop-change-arrow"/>
+                                <RPGFramework.Menu.UI.PartyMemberNumberChange field="Attack" class="rpg-ui-label rpg-shop-change-number"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="rpg-shop-change">
+                                <ui:Label class="rpg-ui-label rpg-shop-caption" text="Defence">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-shop-change-number"/>
+                                <ui:Label text="→" class="rpg-ui-label rpg-shop-change-arrow"/>
+                                <RPGFramework.Menu.UI.PartyMemberNumberChange field="Defence" class="rpg-ui-label rpg-shop-change-number"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </RPGFramework.Menu.UI.PartyMember>
+                </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

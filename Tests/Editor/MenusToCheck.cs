@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RPGFramework.Menu.Editor;
 using RPGFramework.Menu.SharedTypes.Constants;
@@ -5,13 +6,14 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
 
 namespace RPGFramework.Menu.Tests
 {
     /// <summary>
     /// A Menu UI Provider as the Menu Sample's is: a layout for each of the framework's menus, under the names they are
-    /// declared by, a save slot, an item slot, a magic slot and the Equip menu's two, authored through the inspector's
-    /// serialized properties.
+    /// declared by, a save slot, an item slot, a magic slot, the Equip menu's two and a shop slot, authored through the
+    /// inspector's serialized properties.
     /// </summary>
     [NoAutoStaticsCleanup]
     internal sealed class MenusToCheck
@@ -33,6 +35,7 @@ namespace RPGFramework.Menu.Tests
             new DeclaredMenu(MenuIds.MAGIC, typeof(IMagicMenu)),
             new DeclaredMenu(MenuIds.PARTY, typeof(IPartyMenu)),
             new DeclaredMenu(MenuIds.SAVE, typeof(ISaveMenu)),
+            new DeclaredMenu(MenuIds.SHOP, typeof(IShopMenu)),
             new DeclaredMenu(MenuIds.STATUS, typeof(IStatusMenu))
         };
 
@@ -53,6 +56,7 @@ namespace RPGFramework.Menu.Tests
             serialized.FindProperty("m_MagicSlot").objectReferenceValue     = m_Layout;
             serialized.FindProperty("m_EquipSlot").objectReferenceValue     = m_Layout;
             serialized.FindProperty("m_EquipmentSlot").objectReferenceValue = m_Layout;
+            serialized.FindProperty("m_ShopSlot").objectReferenceValue      = m_Layout;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             for (int i = 0; i < Framework.Length; i++)
@@ -127,12 +131,29 @@ namespace RPGFramework.Menu.Tests
             RemoveSlot("m_EquipSlot");
         }
 
-        /// <summary>The provider's problems, against the framework's menus and any more declared.</summary>
+        internal void RemoveShopSlot()
+        {
+            RemoveSlot("m_ShopSlot");
+        }
+
+        /// <summary>
+        /// The provider's problems, against the framework's menus and any more declared, in a project with no shop.
+        /// </summary>
         internal List<string> CheckLayouts(params DeclaredMenu[] more)
         {
             List<string> problems = new List<string>();
 
-            MenuLayoutsCheck.Check(m_Provider, With(more), problems);
+            MenuLayoutsCheck.Check(m_Provider, With(more), Array.Empty<string>(), problems);
+
+            return problems;
+        }
+
+        /// <summary>The provider's problems, against the framework's menus, in a project with these shops.</summary>
+        internal List<string> CheckLayoutsWithShops(params string[] shops)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutsCheck.Check(m_Provider, Framework, shops, problems);
 
             return problems;
         }

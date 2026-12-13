@@ -4,7 +4,7 @@ using RPGFramework.Menu.UI;
 
 namespace RPGFramework.Menu.Tests.LayoutContents
 {
-    /// <summary>A number a change would make in the leader's slot, which is never shown a change.</summary>
+    /// <summary>A number a change would make in the leader's slot of a menu other than the Shop menu, which shows none there.</summary>
     internal sealed class WhenANumberChangeIsOutsideAChosenMember
     {
         private NamesToCheck m_Names;
