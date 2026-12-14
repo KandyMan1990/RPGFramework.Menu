@@ -418,7 +418,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private void ShowMember(int index)
         {
-            m_Members[index].Show(m_Playthrough, m_Trials[index], m_Party.RosterSize, m_Characters, m_LocalisationService);
+            m_Members[index].Show(m_Playthrough, m_Trials[index], m_Party, m_Characters, m_LocalisationService);
         }
 
         // A row past the list hides what it holds, keeping its height.

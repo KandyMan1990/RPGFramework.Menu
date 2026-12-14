@@ -57,7 +57,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             for (int i = 0; i < m_Members.Length; i++)
             {
-                m_Members[i].Show(m_SavePreview, m_Party.RosterSize, m_Characters, m_LocalisationService);
+                m_Members[i].Show(m_SavePreview, m_Party, m_Characters, m_LocalisationService);
             }
 
             if (m_MoneyLabel != null)

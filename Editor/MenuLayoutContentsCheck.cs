@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using RPGFramework.Core.Memory;
 using RPGFramework.Menu.SharedTypes.Constants;
+using RPGFramework.Menu.SubMenus.UI;
 using RPGFramework.Menu.UI;
 using UnityEditor;
 using UnityEngine.UIElements;
@@ -45,6 +46,7 @@ namespace RPGFramework.Menu.Editor
                 CheckEntries(where, menu, instance, names, problems);
                 CheckMembers(where, menu, instance, names, problems);
                 CheckJoinedCount(where, instance, names, problems);
+                CheckPartySelect(where, ui, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
@@ -267,7 +269,8 @@ namespace RPGFramework.Menu.Editor
 
         /// <summary>
         /// The problems of the party members the layout of <paramref name="menu" /> shows, null for a save slot: each slot
-        /// one the map's party holds, or each place among those who have joined one its roster holds, each element inside a
+        /// one the map's party holds, each place among those who have joined one its roster holds, or of the reserve one it
+        /// could leave out of the party, counting one or the other, never both, each element inside a
         /// party member or the member a menu shows, neither inside the other, each number a change would make where a menu
         /// shows one, and each field a number shows one of the roster's records.
         /// </summary>
@@ -283,7 +286,11 @@ namespace RPGFramework.Menu.Editor
 
                 if (member != null)
                 {
-                    if (names.HasVariableMap)
+                    if (member.Joined && member.Reserve)
+                    {
+                        problems.Add($"{where}: a {nameof(PartyMember)} is both joined and reserve, counting everyone who has joined and those outside the party at once");
+                    }
+                    else if (names.HasVariableMap)
                     {
                         CheckPlace(where, member, names, problems);
                     }
@@ -352,6 +359,71 @@ namespace RPGFramework.Menu.Editor
             if (joined > 0 && joined < records)
             {
                 problems.Add($"{where}: it shows {joined} joined {nameof(PartyMember)}s, fewer than the {records} records of the map's {CoreVariables.ROSTER}, so a member who joined after the last shown could never be chosen");
+            }
+        }
+
+        /// <summary>
+        /// A layout of the framework's party select UI, <paramref name="ui" />, whose places are the party's slots and the
+        /// reserve's, as a game's own UI may place them otherwise: a member for each of the map's
+        /// slots, each once, none who has joined, and the reserve's places numbered from 0, each once, as many as the roster
+        /// could leave out of the party, its leader always in it; fewer, and a member past the last could never be chosen.
+        /// </summary>
+        internal static void CheckPartySelect(string where, Type ui, VisualElement layout, LayoutNames names, List<string> problems)
+        {
+            if (ui != typeof(PartySelectMenuUI))
+            {
+                return;
+            }
+
+            List<PartyMember> members  = layout.Query<PartyMember>().ToList();
+            int               reserves = 0;
+
+            for (int i = 0; i < members.Count; i++)
+            {
+                if (members[i].Reserve)
+                {
+                    reserves++;
+                }
+            }
+
+            int    slots        = names.HasVariableMap ? PartySlots(names) : 0;
+            bool[] slotShown    = new bool[slots];
+            bool[] reserveShown = new bool[reserves];
+
+            for (int i = 0; i < members.Count; i++)
+            {
+                PartyMember member = members[i];
+
+                if (member.Joined)
+                {
+                    if (!member.Reserve)
+                    {
+                        problems.Add($"{where}: a joined {nameof(PartyMember)} is in party select's layout, whose places are the party's slots and the reserve's");
+                    }
+                }
+                else if (member.Reserve)
+                {
+                    CheckShownOnce(where, "reserve place", member.Place, reserveShown, problems);
+                }
+                else if (member.Place >= 0 && member.Place < slots)
+                {
+                    CheckShownOnce(where, "slot", member.Place, slotShown, problems);
+                }
+            }
+
+            for (int slot = 0; slot < slots; slot++)
+            {
+                if (!slotShown[slot])
+                {
+                    problems.Add($"{where}: no {nameof(PartyMember)} shows slot {slot} of the map's {CoreVariables.PARTY}, so whoever is there could never be moved");
+                }
+            }
+
+            int outOfParty = names.HasVariableMap ? RosterRecords(names) - 1 : 0;
+
+            if (reserves < outOfParty)
+            {
+                problems.Add($"{where}: it has {reserves} reserve places, fewer than the {outOfParty} the map's {CoreVariables.ROSTER} could leave out of the party, so a member past the last could never be chosen");
             }
         }
 
@@ -480,8 +552,36 @@ namespace RPGFramework.Menu.Editor
             return false;
         }
 
+        private static void CheckShownOnce(string where, string what, int place, bool[] shown, List<string> problems)
+        {
+            if (place < 0 || place >= shown.Length)
+            {
+                problems.Add($"{where}: a {nameof(PartyMember)} shows {what} {place}; party select's are numbered from 0, {shown.Length} of them here");
+            }
+            else if (shown[place])
+            {
+                problems.Add($"{where}: two {nameof(PartyMember)}s show {what} {place}");
+            }
+            else
+            {
+                shown[place] = true;
+            }
+        }
+
         private static void CheckPlace(string where, PartyMember member, LayoutNames names, List<string> problems)
         {
+            if (member.Reserve)
+            {
+                int outOfParty = RosterRecords(names) - 1;
+
+                if (member.Place < 0 || member.Place >= outOfParty)
+                {
+                    problems.Add($"{where}: a reserve {nameof(PartyMember)} shows place {member.Place}, past the {outOfParty} the map's {CoreVariables.ROSTER} could leave out of the party, its leader always in it");
+                }
+
+                return;
+            }
+
             if (!member.Joined)
             {
                 if (!HoldsSlot(member.Place, names))
@@ -498,6 +598,19 @@ namespace RPGFramework.Menu.Editor
             {
                 problems.Add($"{where}: a joined {nameof(PartyMember)} shows place {member.Place}, past the {records} records of the map's {CoreVariables.ROSTER}");
             }
+        }
+
+        // How many slots the map's party has.
+        private static int PartySlots(LayoutNames names)
+        {
+            int slots = 0;
+
+            while (HoldsSlot(slots, names))
+            {
+                slots++;
+            }
+
+            return slots;
         }
 
         // A party of one is listed as the map lists any single value, by its name alone.

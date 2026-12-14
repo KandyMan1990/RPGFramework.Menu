@@ -354,6 +354,15 @@ namespace RPGFramework.Menu
     }
 
     /// <summary>
+    /// Party select: who is in the party, from everyone who has joined, two places chosen in turn changing places, a
+    /// locked member staying where they are, and the party written as the player leaves.
+    /// </summary>
+    [MenuName(MenuIds.PARTY_SELECT)]
+    public interface IPartySelectMenu : IMenu
+    {
+    }
+
+    /// <summary>
     /// The Item menu: the party's items, a row a slot in pages, used, rearranged and sorted by the commands its layout
     /// holds.
     /// </summary>
@@ -508,6 +517,26 @@ namespace RPGFramework.Menu
 
         /// <summary>Shows the member in roster record <paramref name="record" /> of the playthrough; -1 for none.</summary>
         void ShowMember(SavePreview playthrough, int record);
+    }
+
+    /// <summary>
+    /// Party select's UI: a <see cref="UI.PartyMember" /> in its layout for each of the party's slots and for each place
+    /// of the reserve, each showing whoever the menu puts there. A place is numbered the party's slots first, then the
+    /// reserve's places.
+    /// </summary>
+    public interface IPartySelectMenuUI : IMenuUI
+    {
+        /// <summary>Raised with a place as the player chooses it.</summary>
+        event Action<int> OnPlaceChosen;
+
+        /// <summary>How many places of the reserve the layout has.</summary>
+        int ReservePlaces { get; }
+
+        /// <summary>
+        /// Shows the playthrough's members at the places <paramref name="records" /> gives them, -1 for an empty place, and
+        /// <paramref name="picked" /> marked, -1 for none.
+        /// </summary>
+        void ShowPlaces(SavePreview playthrough, int[] records, int picked);
     }
 
     /// <summary>

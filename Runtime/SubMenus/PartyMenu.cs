@@ -15,14 +15,16 @@ using RPGFramework.Menu.SharedTypes.Constants;
 namespace RPGFramework.Menu.SubMenus
 {
     /// <summary>
-    /// The party menu, its entries its layout's, Save offered only while saving is allowed, the party as the playthrough
-    /// holds it, and its clock live while it shows: the play time, or the countdown in its place while it is on screen.
+    /// The party menu, its entries its layout's, Save offered only while saving is allowed, party select only while the
+    /// party may be changed and two have joined to choose from, the party as the playthrough holds it, and its clock live while it shows: the play time, or the countdown in its place while it is on screen.
     /// </summary>
     internal sealed class PartyMenu : Menu<IPartyMenuUI>, IPartyMenu, IUpdatable
     {
         protected override bool m_HidePreviousUIOnSuspend => true;
 
         private readonly ISaveEnabledStore  m_SaveEnabledStore;
+        private readonly IPartySelectStore  m_PartySelectStore;
+        private readonly IPartyStore        m_PartyStore;
         private readonly ILocationNameStore m_LocationNameStore;
         private readonly IPlayTimeStore     m_PlayTimeStore;
         private readonly ICountdownStore    m_CountdownStore;
@@ -38,6 +40,8 @@ namespace RPGFramework.Menu.SubMenus
                          IMemoryService     memoryService,
                          IChosenMemberStore chosenMember,
                          ISaveEnabledStore  saveEnabledStore,
+                         IPartySelectStore  partySelectStore,
+                         IPartyStore        partyStore,
                          ILocationNameStore locationNameStore,
                          IPlayTimeStore     playTimeStore,
                          ICountdownStore    countdownStore,
@@ -51,6 +55,8 @@ namespace RPGFramework.Menu.SubMenus
                                                                    chosenMember)
         {
             m_SaveEnabledStore  = saveEnabledStore;
+            m_PartySelectStore  = partySelectStore;
+            m_PartyStore        = partyStore;
             m_LocationNameStore = locationNameStore;
             m_PlayTimeStore     = playTimeStore;
             m_CountdownStore    = countdownStore;
@@ -60,7 +66,12 @@ namespace RPGFramework.Menu.SubMenus
 
         protected override bool CanOpen(ulong menuId)
         {
-            return menuId != MenuIds.Save || m_SaveEnabledStore.IsSaveEnabled;
+            if (menuId == MenuIds.Save)
+            {
+                return m_SaveEnabledStore.IsSaveEnabled;
+            }
+
+            return menuId != MenuIds.PartySelect || PartySelection.IsOffered(m_PartyStore, m_PartySelectStore);
         }
 
         protected override Task OnEnterComplete()

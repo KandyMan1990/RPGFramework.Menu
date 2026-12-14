@@ -335,6 +335,49 @@
     background-color: rgba(209, 209, 209, 0.2);
 }
 
+/*
+ * Party select: the party and the reserve side by side, a column each with its caption over it, and the help line along
+ * the foot; an empty place keeps its room, and a locked member is dimmed.
+ */
+.rpg-menu-content.rpg-party-select {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-evenly;
+}
+
+.rpg-party-select-side {
+    width: 40%;
+}
+
+.rpg-party-select-caption {
+    margin-bottom: 24px;
+    margin-left: 72px;
+    font-size: 36px;
+}
+
+.rpg-party-select-place {
+    margin-bottom: 16px;
+}
+
+.rpg-party-select-place.rpg-empty .rpg-party-portrait {
+    border-color: rgba(209, 209, 209, 0.3);
+    border-width: 2px;
+}
+
+.rpg-party-select-place.rpg-empty .rpg-party-caption {
+    visibility: hidden;
+}
+
+.rpg-party-select-place.rpg-locked {
+    opacity: 0.6;
+}
+
+.rpg-party-select-help {
+    margin: 2% 8% 3% 8%;
+    font-size: 36px;
+    -unity-text-align: middle-center;
+}
+
 /* Every member an item targets at once, each showing the cursor. */
 .rpg-selectable.rpg-targeted {
     background-image: url("project://database/Packages/com.rpgframework.core/Runtime/UI/right.png?fileID=2800000&guid=5e7b180264754214a907ba761d020a48&type=3#right");

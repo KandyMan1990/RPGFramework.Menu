@@ -43,6 +43,11 @@
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Status"/>
                     </Bindings>
                 </RPGFramework.Menu.UI.MenuEntry>
+                <RPGFramework.Menu.UI.MenuEntry opens="PartySelect" help="PartyMenu/PartySelectHelp" text="Party">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/PartySelect"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
                 <RPGFramework.Menu.UI.MenuEntry opens="Config" help="PartyMenu/ConfigHelp" text="Config">
                     <Bindings>
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Settings"/>

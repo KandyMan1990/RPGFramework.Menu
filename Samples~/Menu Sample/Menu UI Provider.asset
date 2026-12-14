@@ -37,6 +37,8 @@ MonoBehaviour:
     m_Layout: {fileID: 9197481963319205126, guid: bbeb9f12f6dc541fd9fb39dbcf67136d, type: 3}
   - m_Menu: Shop
     m_Layout: {fileID: 9197481963319205126, guid: 1907eab97372441fb8bba0cf9a68efa3, type: 3}
+  - m_Menu: PartySelect
+    m_Layout: {fileID: 9197481963319205126, guid: e1cfe137107504dbaad7ccde410e7168, type: 3}
   m_SaveSlot: {fileID: 9197481963319205126, guid: 4475da934cfd4149b2481d1e9624a90c, type: 3}
   m_ItemSlot: {fileID: 9197481963319205126, guid: 45f571fd8fb884f10a5d82ece80f4377, type: 3}
   m_MagicSlot: {fileID: 9197481963319205126, guid: ae6b5a8bad8c46c99a56084d1ccc35a1, type: 3}

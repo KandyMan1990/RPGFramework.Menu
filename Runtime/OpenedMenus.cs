@@ -9,7 +9,7 @@ namespace RPGFramework.Menu
 {
     /// <summary>
     /// Authoring only. The menus something opens, which alone need a layout: those the framework opens itself — the
-    /// title, its Language menu, the party menu and the field's Save menu — those an entry of the layouts added opens, and
+    /// title, its Language menu, the party menu, and the field's Save menu and party select — those an entry of the layouts added opens, and
     /// any added by id. A game without a Magic menu, or a Status or Item menu, gives it no layout and no entry.
     /// </summary>
     internal sealed class OpenedMenus
@@ -18,7 +18,7 @@ namespace RPGFramework.Menu
 
         internal OpenedMenus()
         {
-            m_Opened = new HashSet<ulong> { MenuIds.Begin, MenuIds.Language, MenuIds.Party, MenuIds.Save };
+            m_Opened = new HashSet<ulong> { MenuIds.Begin, MenuIds.Language, MenuIds.Party, MenuIds.Save, MenuIds.PartySelect };
         }
 
         internal void Add(ulong menuId)

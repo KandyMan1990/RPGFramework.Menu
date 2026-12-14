@@ -1,14 +1,15 @@
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.Memory;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.UI
 {
     /// <summary>
-    /// One member of the party, or of everyone who has joined, holding the <see cref="IPartyMemberElement" />s that show
-    /// them: in a save slot, from the save; in a menu, from the playthrough. In the Shop menu, its
+    /// One member of the party, of everyone who has joined, or of those who have joined outside the party, holding the
+    /// <see cref="IPartyMemberElement" />s that show them: in a save slot, from the save; in a menu, from the playthrough. In the Shop menu, its
     /// <see cref="PartyMemberNumberChange" />s show what the piece the cursor is on would change. Hidden while there is no
     /// one at its place, keeping its place in the layout.
     /// </summary>
@@ -16,8 +17,8 @@ namespace RPGFramework.Menu.UI
     public sealed partial class PartyMember : VisualElement
     {
         /// <summary>
-        /// Which member it shows, 0 the first: a party slot, 0 the leader, or with <see cref="Joined" /> the n-th member
-        /// who has joined.
+        /// Which member it shows, 0 the first: a party slot, 0 the leader, with <see cref="Joined" /> the n-th member who
+        /// has joined, or with <see cref="Reserve" /> the n-th who has joined and is in no slot.
         /// </summary>
         // Not "slot", which UXML keeps for a template's slots and never passes to the element.
         [UxmlAttribute]
@@ -29,6 +30,13 @@ namespace RPGFramework.Menu.UI
         /// </summary>
         [UxmlAttribute]
         public bool Joined { get; set; }
+
+        /// <summary>
+        /// Whether <see cref="Place" /> counts those who have joined and are in none of the party's slots, in roster order:
+        /// the reserve.
+        /// </summary>
+        [UxmlAttribute]
+        public bool Reserve { get; set; }
 
         /// <summary>The roster record of the member it last showed; -1 for no one.</summary>
         internal int Record { get; private set; }
@@ -42,18 +50,18 @@ namespace RPGFramework.Menu.UI
         }
 
         /// <summary>
-        /// Shows its member of <paramref name="values" />, a save's or the playthrough's; a joined member is counted
-        /// through the roster's <paramref name="rosterSize" /> records.
+        /// Shows its member of <paramref name="values" />, a save's or the playthrough's, counted through the party's
+        /// slots and the roster's records as <paramref name="party" /> sizes them.
         /// </summary>
-        internal void Show(SavePreview values, int rosterSize, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void Show(SavePreview values, IPartyStore party, ICharacterDatabase characters, ILocalisationService localisation)
         {
-            Show(values, null, rosterSize, characters, localisation);
+            Show(values, null, party, characters, localisation);
         }
 
         /// <summary>Shows its member as they are, and as <paramref name="trial" /> has them: null for no change tried.</summary>
-        internal void Show(SavePreview values, SavePreview trial, int rosterSize, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void Show(SavePreview values, SavePreview trial, IPartyStore party, ICharacterDatabase characters, ILocalisationService localisation)
         {
-            int record = Joined ? JoinedRecord(values, rosterSize) : SlotRecord(values);
+            int record = Joined ? JoinedRecord(values, party, false) : Reserve ? JoinedRecord(values, party, true) : SlotRecord(values, Place);
 
             Record           = record;
             style.visibility = record < 0 ? Visibility.Hidden : Visibility.Visible;
@@ -61,21 +69,34 @@ namespace RPGFramework.Menu.UI
             m_Elements.Show(values, trial, record, characters, localisation);
         }
 
-        private int SlotRecord(SavePreview values)
+        /// <summary>
+        /// Shows roster record <paramref name="record" /> of <paramref name="values" />, whatever its place says, and stays
+        /// shown with no one, -1, as party select shows its places in an order of its own.
+        /// </summary>
+        internal void ShowRecord(SavePreview values, int record, ICharacterDatabase characters, ILocalisationService localisation)
         {
-            byte stored = values.Read<byte>(PartyPaths.Slot(Place));
+            Record           = record;
+            style.visibility = Visibility.Visible;
+
+            m_Elements.Show(values, null, record, characters, localisation);
+        }
+
+        private static int SlotRecord(SavePreview values, int slot)
+        {
+            byte stored = values.Read<byte>(PartyPaths.Slot(slot));
 
             return stored == CoreVariables.EMPTY_PARTY_SLOT ? -1 : stored;
         }
 
-        // The Place-th record whose character has joined; -1 where fewer have.
-        private int JoinedRecord(SavePreview values, int rosterSize)
+        // The Place-th record whose character has joined, outside the party's slots only for the reserve; -1 where fewer
+        // have.
+        private int JoinedRecord(SavePreview values, IPartyStore party, bool outsideParty)
         {
             int joined = 0;
 
-            for (int record = 0; record < rosterSize; record++)
+            for (int record = 0; record < party.RosterSize; record++)
             {
-                if (values.Read<byte>(PartyPaths.Joined(record)) == 0)
+                if (values.Read<byte>(PartyPaths.Joined(record)) == 0 || outsideParty && InParty(values, party, record))
                 {
                     continue;
                 }
@@ -89,6 +110,19 @@ namespace RPGFramework.Menu.UI
             }
 
             return -1;
+        }
+
+        private static bool InParty(SavePreview values, IPartyStore party, int record)
+        {
+            for (int slot = 0; slot < party.PartySize; slot++)
+            {
+                if (SlotRecord(values, slot) == record)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

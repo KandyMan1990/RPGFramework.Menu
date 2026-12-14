@@ -146,7 +146,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 for (int j = 0; j < members.Length; j++)
                 {
-                    members[j].Show(m_Slots[i], m_Party.RosterSize, m_Characters, m_LocalisationService);
+                    members[j].Show(m_Slots[i], m_Party, m_Characters, m_LocalisationService);
                 }
             }
         }

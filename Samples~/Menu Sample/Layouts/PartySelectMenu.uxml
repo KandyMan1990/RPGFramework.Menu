@@ -1,0 +1,58 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="PartySelectMenu" class="rpg-menu">
+        <ui:VisualElement name="TitleContainer" class="rpg-menu-title-area">
+            <ui:Label text="Party" name="TitleLabel" class="rpg-ui-label rpg-menu-title">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartySelectMenu/Title"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="ContentContainer" class="rpg-menu-content rpg-party-select">
+            <ui:VisualElement name="Party" class="rpg-party-select-side">
+                <ui:Label text="Party" class="rpg-ui-label rpg-party-select-caption">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartySelectMenu/Party"/>
+                    </Bindings>
+                </ui:Label>
+                <RPGFramework.Menu.UI.PartyMember place="0" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+                <RPGFramework.Menu.UI.PartyMember place="1" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+                <RPGFramework.Menu.UI.PartyMember place="2" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+                <RPGFramework.Menu.UI.PartyMember place="3" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+            </ui:VisualElement>
+            <ui:VisualElement name="Reserve" class="rpg-party-select-side">
+                <ui:Label text="Reserve" class="rpg-ui-label rpg-party-select-caption">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartySelectMenu/Reserve"/>
+                    </Bindings>
+                </ui:Label>
+                <RPGFramework.Menu.UI.PartyMember place="0" reserve="true" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+                <RPGFramework.Menu.UI.PartyMember place="1" reserve="true" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label text="Choose two to change places" name="Help" class="rpg-ui-label rpg-party-select-help">
+            <Bindings>
+                <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartySelectMenu/Help"/>
+            </Bindings>
+        </ui:Label>
+    </ui:VisualElement>
+</ui:UXML>

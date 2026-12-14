@@ -4,6 +4,7 @@ using RPGFramework.Core.Memory;
 using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.Editor;
 using RPGFramework.Menu.SharedTypes.Constants;
+using RPGFramework.Menu.SubMenus.UI;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -107,6 +108,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             List<string> problems = new List<string>();
 
             MenuLayoutContentsCheck.CheckJoinedCount("Layout", LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
+        /// <summary>The problems of a layout of the framework's party select UI holding <paramref name="elements" />.</summary>
+        internal List<string> CheckPartySelect(params VisualElement[] elements)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutContentsCheck.CheckPartySelect("Layout", typeof(PartySelectMenuUI), LayoutOf(elements), m_Names, problems);
 
             return problems;
         }

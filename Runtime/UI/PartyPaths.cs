@@ -20,6 +20,9 @@ namespace RPGFramework.Menu.UI
         /// <summary>Whether a roster record's character has joined: <c>Roster[3].Joined</c>.</summary>
         internal static string Joined(int record) => RosterField(record, CoreVariables.ROSTER_JOINED);
 
+        /// <summary>Whether party select keeps a roster record's character where they are: <c>Roster[3].Locked</c>.</summary>
+        internal static string Locked(int record) => RosterField(record, CoreVariables.ROSTER_LOCKED);
+
         /// <summary>What a roster record wears in a slot, as the hash of the piece's name: <c>Roster[3].Equipment[1]</c>.</summary>
         internal static string Equipment(int record, int slot)
         {

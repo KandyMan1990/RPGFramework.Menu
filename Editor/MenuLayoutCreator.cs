@@ -37,6 +37,7 @@ namespace RPGFramework.Menu.Editor
         private const string PIECE_SLOT = "EquipmentSlot";
         private const string SHOP       = "ShopMenu";
         private const string SHOP_SLOT  = "ShopSlot";
+        private const string SELECT     = "PartySelectMenu";
 
         [MenuItem(MENU_PATH + "Title Menu")]
         private static void CreateBeginMenu() => CreateOne(BEGIN);
@@ -89,6 +90,9 @@ namespace RPGFramework.Menu.Editor
         [MenuItem(MENU_PATH + "Shop Slot")]
         private static void CreateShopSlot() => CreateOne(SHOP_SLOT);
 
+        [MenuItem(MENU_PATH + "Party Select")]
+        private static void CreatePartySelectMenu() => CreateOne(SELECT);
+
         /// <summary>Every layout, and a Menu UI Provider holding them.</summary>
         [MenuItem(MENU_PATH + "All Menus")]
         private static void CreateAll()
@@ -104,7 +108,7 @@ namespace RPGFramework.Menu.Editor
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             VisualTreeAsset    saveSlots  = Create(SAVE, folder, stylesheet);
 
-            layouts.arraySize = 12;
+            layouts.arraySize = 13;
 
             SetLayout(layouts, 0, MenuIds.BEGIN, Create(BEGIN, folder, stylesheet));
             SetLayout(layouts, 1, MenuIds.CONFIG, Create(CONFIG, folder, stylesheet));
@@ -118,6 +122,7 @@ namespace RPGFramework.Menu.Editor
             SetLayout(layouts, 9, MenuIds.MAGIC, Create(MAGIC, folder, stylesheet));
             SetLayout(layouts, 10, MenuIds.EQUIP, Create(EQUIP, folder, stylesheet));
             SetLayout(layouts, 11, MenuIds.SHOP, Create(SHOP, folder, stylesheet));
+            SetLayout(layouts, 12, MenuIds.PARTY_SELECT, Create(SELECT, folder, stylesheet));
 
             serialized.FindProperty("m_SaveSlot").objectReferenceValue      = Create(SLOT, folder, stylesheet);
             serialized.FindProperty("m_ItemSlot").objectReferenceValue      = Create(ITEM_SLOT, folder, stylesheet);

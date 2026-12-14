@@ -220,8 +220,11 @@ missing save slot, and a missing item, magic, equip, equipment or shop slot wher
 declares, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a save slot showing a value that is not a persistent variable, or a `SaveSlotText` showing one that is not a
-`ULong`; a `PartyMember` showing a slot your `Party` does not hold, or a `joined` one a place past your `Roster`'s
-records, a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
+`ULong`; a `PartyMember` showing a slot your `Party` does not hold, a `joined` one a place past your `Roster`'s
+records, a `reserve` one a place past what your `Roster` could leave out of the party, or one both `joined` and
+`reserve`; party select's layout, where its UI is the framework's, without a member for each of your `Party`'s slots,
+showing a slot or a reserve place twice, holding a `joined` member, or with fewer reserve places than your `Roster`'s
+records less one; a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
 showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; a `PartyMemberNumberChange`
 outside a `ChosenMember` or the Shop menu's `PartyMember`s, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
 Database; an item slot's, a spell's, an equip slot's, a piece's or a shop slot's element outside its own slot; a `ShopLine`
@@ -294,10 +297,11 @@ asset, so is a menu it has no layout for.
 - **Config**: music and sound effect volumes and the message speeds, each volume heard live as its slider moves, and
   written when the menu closes.
 - **Language**: every language the game ships, written when the menu closes.
-- **Party**: the menu opened from the field, showing the party, Item, Magic, Equip, Status, Config, Save and Load, with the location name and a live clock:
+- **Party**: the menu opened from the field, showing the party, Item, Magic, Equip, Status, Party, Config, Save and Load, with the location name and a live clock:
   the play time as hours and minutes, or the countdown as minutes and seconds in its place while it is on screen, the
   colon blinking once a second. Its choices are entries in its layout, with a help line: Save is offered only when the
-  field allows saving, and is greyed out otherwise. Loading from here leaves the field under the menu behind and enters
+  field allows saving, and is greyed out otherwise; Party, opening party select, only while your `PartySelectEnabled`
+  allows it and two have joined. Loading from here leaves the field under the menu behind and enters
   the save's. The sample's party is a row a slot down its left, each member's portrait and name; show more of a member
   as the party point below says. **The party's money** shows in a label named `MoneyLabel`, where the layout has one.
 - **Status**: one party member's values, on the one screen its layout makes, from the party menu's Status entry. It
@@ -461,6 +465,18 @@ asset, so is a menu it has no layout for.
     carries, empty as goods are bought for a member. The help line shows the goods' description.
   - **Anything else is an element of your own** implementing `IShopWareElement`, which is handed the row: the goods, the
     provider they come from, their price and how many are carried.
+- **Party select** (`PartySelect`): who is in the party, from the party menu's entry. Its layout holds a `PartyMember`
+  for each of your `Party`'s slots and a `PartyMember reserve="true"` for each place of the reserve, as many as your
+  `Roster`'s records less one; the sample's are two columns, the party and the reserve. It opens on the party as it is,
+  then everyone who has joined outside it in roster order, then empty places, the cursor on the leader. Up and down move
+  within a side; left and right cross to where the cursor last was on the other.
+  - **Confirm picks a place**, classed `rpg-marked`; Confirm on another has the two change places, a member or an empty
+    place alike: two in the party reorder it, a slot and the reserve exchange a member, an empty slot takes one in.
+    Cancel puts a pick back. A member whose `Roster` record is `Locked` never moves, classed `rpg-locked`; an empty
+    place stays shown, classed `rpg-empty`, so the cursor can rest on it.
+  - **Cancel leaves, writing the party**, but plays the error sound and stays while the leader's slot is empty,
+    everyone in the party is knocked out (0 HP), or a slot is empty that someone in the reserve could fill — unless
+    your `PartyMayBeShort` lets a party be short.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
@@ -477,7 +493,8 @@ asset, so is a menu it has no layout for.
 - **The party, in any layout** — the party menu's, a save slot's, a menu of your own: a **`PartyMember`** shows one slot
   of the party, its `place` 0 the leader, hidden while the slot is empty, from the playthrough in a menu and from the
   save in a slot. Marked **`joined`**, its `place` counts instead everyone who has joined, in or out of the party, in
-  roster order, read from each record's `Joined`, so one for each record shows the whole roster. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
+  roster order, read from each record's `Joined`, so one for each record shows the whole roster; marked **`reserve`**, it
+  counts those who have joined and are in no slot of the party, in roster order, as party select's reserve does. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
   names are in, as `Characters`) show the member as your Character Database defines them, and **`PartyMemberNumber`**
   any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. **`PartyMemberEquipment`** shows
   the name of what they wear in its `equip-slot`, naming the sheet your pieces' names are in, as `Equipment`, in the
