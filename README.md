@@ -31,7 +31,8 @@ make it your own:
 2. **Make the layouts your own.** Each label and button names its localisation key with a `StaticLocalisedText`
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
-   `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `PartySelectMenu`, `Locations` and
+   `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
@@ -40,7 +41,8 @@ make it your own:
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
 5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
-   the Status, Item, Magic, Equip and Shop menus and the save slots show each member's name and portrait from it.
+   the Status, Item, Magic, Equip and Shop menus, party select and the save slots show each member's name and
+   portrait from it.
 6. **Export your Item Database** (RPGFramework.Core) from its inspector: the Item menu reads it, and its kinds' icons,
    from `StreamingAssets/Items.bin` as it opens, and lets it go as it closes.
 7. **For magic, export your Spell Database and bind your `ISpellProvider`** (RPGFramework.Core, its README's
@@ -253,10 +255,11 @@ asset, so is a menu it has no layout for.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load`, `Status`, `Item`, `Magic`, `Equip` and `Shop` for the framework's, Save and Load sharing the sample's save slots layout,
+  `Load`, `Status`, `Item`, `Magic`, `Equip`, `Shop` and `PartySelect` for the framework's, Save and Load sharing the
+  sample's save slots layout,
   and any of your own. The package ships no layouts of its own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
   another menu's layout, or the framework itself, which opens `Begin` and `Language` from the title, `Party` and
-  `Save` from the field, and `Shop` where your Shop Database holds a shop. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
+  `Save` from the field, `PartySelect`, which a field may open alone, and `Shop` where your Shop Database holds a shop. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
 - **The cursor moves the same way by key, pad or pointer**, between each menu's buttons, with the cursor sound, and
@@ -509,8 +512,11 @@ asset, so is a menu it has no layout for.
   {
       void IPartyMemberElement.Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation)
       {
-          highValue = record < 0 ? 1f : (float)values.ReadNumber($"Roster[{record}].MaxHp");
-          value     = record < 0 ? 0f : (float)values.ReadNumber($"Roster[{record}].Hp");
+          string maxHp = VariablePath.Field("Roster", record, "MaxHp");
+          string hp    = VariablePath.Field("Roster", record, "Hp");
+
+          highValue = record < 0 ? 1f : (float)values.ReadNumber(maxHp);
+          value     = record < 0 ? 0f : (float)values.ReadNumber(hp);
       }
   }
   ```

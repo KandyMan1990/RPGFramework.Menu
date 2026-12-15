@@ -1,16 +1,16 @@
 {
   "name": "com.rpgframework.menu",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "displayName": "RPG Framework Menu",
   "description": "Menu system for the RPG Framework",
   "dependencies": {
-    "com.rpgframework.audio": "8.0.1",
-    "com.rpgframework.core": "0.10.0",
+    "com.rpgframework.audio": "8.1.0",
+    "com.rpgframework.core": "0.11.0",
     "com.rpgframework.core.sharedtypes": "0.4.0",
-    "com.rpgframework.di": "7.0.0",
+    "com.rpgframework.di": "7.0.1",
     "com.rpgframework.hashing": "3.0.0",
-    "com.rpgframework.localisation": "4.1.1",
-    "com.rpgframework.menu.sharedtypes": "0.5.0",
+    "com.rpgframework.localisation": "4.2.0",
+    "com.rpgframework.menu.sharedtypes": "0.6.0",
     "com.unity.mathematics": "1.4.0"
   },
   "unity": "6000.7",
