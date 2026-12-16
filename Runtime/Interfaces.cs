@@ -435,8 +435,8 @@ namespace RPGFramework.Menu
 
     /// <summary>
     /// Name entry: the player names the character its menu's argument names (<see cref="SharedTypes.MenuArgs.Argument" />),
-    /// letter by letter, starting from their own name. Cancel takes the last letter off, and only <see cref="Confirm" />
-    /// leaves, so what opened it can rely on the name being settled.
+    /// letter by letter or in a text field, starting from their own name. Cancel takes the last letter off, and only
+    /// <see cref="Confirm" /> leaves, so what opened it can rely on the name being settled.
     /// </summary>
     [MenuName(MenuIds.NAME_ENTRY)]
     public interface INameEntryMenu : IMenu
@@ -446,7 +446,14 @@ namespace RPGFramework.Menu
         [MenuCommand]
         void ShowPage(int entry);
 
-        /// <summary>Types a space.</summary>
+        /// <summary>
+        /// Opens a text field holding the name so far, for a keyboard, an IME or an on-screen keyboard; an entry naming it is
+        /// greyed where there is neither keyboard.
+        /// </summary>
+        [MenuCommand]
+        void Type();
+
+        /// <summary>Adds a space.</summary>
         [MenuCommand]
         void Space();
 
@@ -572,12 +579,22 @@ namespace RPGFramework.Menu
 
     /// <summary>
     /// Name entry's UI: the character, their name so far in its <see cref="UI.NamePlaces" />, and the letters of one
-    /// <see cref="UI.LetterPage" /> at a time beside the entries. Its first page shows as it enters.
+    /// <see cref="UI.LetterPage" /> at a time beside the entries, or the text field a name is typed in. Its first page
+    /// shows as it enters.
     /// </summary>
     public interface INameEntryMenuUI : IMenuUI
     {
         /// <summary>Raised with a letter as the player chooses it.</summary>
         event Action<string> OnLetterChosen;
+
+        /// <summary>Raised with what the player typed in the text field, as it closes.</summary>
+        event Action<string> OnNameTyped;
+
+        /// <summary>Raised as the text field closes with what the player typed left, the name to stay as it was.</summary>
+        event Action OnTypingPutBack;
+
+        /// <summary>Whether there is a keyboard to type with, of the player's or on the screen.</summary>
+        bool CanType { get; }
 
         /// <summary>The character's own name in the player's language, once the UI has entered.</summary>
         string DefaultName { get; }
@@ -599,6 +616,12 @@ namespace RPGFramework.Menu
 
         /// <summary>Shows the name so far, a letter each.</summary>
         void ShowName(string[] letters);
+
+        /// <summary>
+        /// Opens the text field on the name so far, which takes every press until it closes itself, the cursor back where it
+        /// was.
+        /// </summary>
+        void OpenField(string name);
 
         /// <summary>
         /// Shows the letters of one of <see cref="Pages" />, a cursor among them keeping its place, or the nearest letter

@@ -9,6 +9,7 @@ using RPGFramework.Core.Input;
 using RPGFramework.Core.Memory;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
+using RPGFramework.Hashing;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Stores;
 
@@ -16,8 +17,8 @@ namespace RPGFramework.Menu.SubMenus
 {
     /// <summary>
     /// Name entry: the name of the character its argument names, made as <see cref="TypedName" /> allows, from the pages of
-    /// letters its layout has in the player's language. It always starts from the character's own name, and nothing is kept
-    /// until the player confirms, which alone leaves.
+    /// letters its layout has in the player's language or typed in a text field. It always starts from the character's own
+    /// name, and nothing is kept until the player confirms, which alone leaves.
     /// </summary>
     internal sealed partial class NameEntryMenu : Menu<INameEntryMenuUI>, INameEntryMenu
     {
@@ -36,6 +37,9 @@ namespace RPGFramework.Menu.SubMenus
 
         // Which of the UI's pages shows.
         private int m_Page;
+
+        // Whether the text field is open.
+        private bool m_Typing;
 
         public NameEntryMenu(INameEntryMenuUI   nameEntryMenuUI,
                              IInputRouter       inputRouter,
@@ -66,8 +70,11 @@ namespace RPGFramework.Menu.SubMenus
             m_Character       = 0;
             m_Name            = null;
             m_Page            = 0;
+            m_Typing          = false;
 
-            m_MenuUI.OnLetterChosen += AddLetter;
+            m_MenuUI.OnLetterChosen  += AddLetter;
+            m_MenuUI.OnNameTyped     += OnNameTyped;
+            m_MenuUI.OnTypingPutBack += OnTypingPutBack;
         }
 
         // Before the UI enters, which loads the sheet the character's own name is in with its layout's.
@@ -98,8 +105,19 @@ namespace RPGFramework.Menu.SubMenus
             return base.OnEnterComplete();
         }
 
+        protected override bool CanCarryOut(ulong command)
+        {
+            return command != Fnv1a64.Hash(nameof(INameEntryMenu.Type)) || m_MenuUI.CanType;
+        }
+
         protected override bool HandleAction(ulong action)
         {
+            // The keys actions are bound to are letters too, and the field ends itself.
+            if (m_Typing)
+            {
+                return true;
+            }
+
             if (action == CoreActions.Cancel)
             {
                 DeleteLast();
@@ -135,6 +153,14 @@ namespace RPGFramework.Menu.SubMenus
 
             PlaySound(m_SystemSounds.Confirm);
             m_MenuUI.ShowPage(entry);
+        }
+
+        void INameEntryMenu.Type()
+        {
+            PlaySound(m_SystemSounds.Confirm);
+
+            m_Typing = true;
+            m_MenuUI.OpenField(m_Name.Text);
         }
 
         void INameEntryMenu.Space()
@@ -176,6 +202,22 @@ namespace RPGFramework.Menu.SubMenus
 
             PlaySound(m_SystemSounds.Confirm);
             ShowName();
+        }
+
+        private void OnNameTyped(string typed)
+        {
+            m_Typing = false;
+
+            PlaySound(m_SystemSounds.Confirm);
+            m_Name.Replace(typed);
+            ShowName();
+        }
+
+        private void OnTypingPutBack()
+        {
+            m_Typing = false;
+
+            PlaySound(m_SystemSounds.Cancel);
         }
 
         private void DeleteLast()

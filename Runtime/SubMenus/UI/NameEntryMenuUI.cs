@@ -22,6 +22,20 @@ namespace RPGFramework.Menu.SubMenus.UI
             remove => m_OnLetterChosen -= value;
         }
 
+        event Action<string> INameEntryMenuUI.OnNameTyped
+        {
+            add => m_OnNameTyped += value;
+            remove => m_OnNameTyped -= value;
+        }
+
+        event Action INameEntryMenuUI.OnTypingPutBack
+        {
+            add => m_OnTypingPutBack += value;
+            remove => m_OnTypingPutBack -= value;
+        }
+
+        bool INameEntryMenuUI.CanType => NameField.CanType;
+
         string INameEntryMenuUI.DefaultName => string.IsNullOrEmpty(m_Character.NameKey) ? string.Empty : m_LocalisationService.Get(m_Character.NameKey);
 
         int INameEntryMenuUI.LongestName => m_Name.Longest;
@@ -30,15 +44,28 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private const string NAME         = "Name";
         private const string LETTERS      = "Letters";
+        private const string TYPING_PANEL = "TypingPanel";
+        private const string NAME_FIELD   = "NameField";
         private const string MARKED_CLASS = "rpg-marked";
 
         private event Action<string> m_OnLetterChosen;
+        private event Action<string> m_OnNameTyped;
+        private event Action         m_OnTypingPutBack;
 
         [LayoutElement(NAME)]
         private NamePlaces m_Name;
 
         [LayoutElement(LETTERS)]
         private VisualElement m_Letters;
+
+        [LayoutElement(TYPING_PANEL, forCommand: nameof(INameEntryMenu.Type))]
+        private VisualElement m_TypingPanel;
+
+        [LayoutElement(NAME_FIELD, forCommand: nameof(INameEntryMenu.Type))]
+        private TextField m_NameField;
+
+        // Null where the layout has no Type.
+        private NameField m_Field;
 
         // Null where the layout shows no one.
         private ChosenMember m_Member;
@@ -63,6 +90,9 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
             m_Name          = null;
             m_Letters       = null;
+            m_TypingPanel   = null;
+            m_NameField     = null;
+            m_Field         = null;
             m_Member        = null;
             m_Playthrough   = null;
             m_Record        = -1;
@@ -87,6 +117,11 @@ namespace RPGFramework.Menu.SubMenus.UI
         void INameEntryMenuUI.ShowName(string[] letters)
         {
             m_Name.Show(letters);
+        }
+
+        void INameEntryMenuUI.OpenField(string name)
+        {
+            m_Field.Open(name);
         }
 
         void INameEntryMenuUI.ShowPage(int entry)
@@ -139,9 +174,12 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
             m_Name          = m_UIInstance.Q<NamePlaces>(NAME);
             m_Letters       = m_UIInstance.Q<VisualElement>(LETTERS);
+            m_TypingPanel   = m_UIInstance.Q<VisualElement>(TYPING_PANEL);
+            m_NameField     = m_UIInstance.Q<TextField>(NAME_FIELD);
             m_Member        = m_UIInstance.Q<ChosenMember>();
             m_LayoutEntries = m_UIInstance.Query<MenuEntry>().ToList().ToArray();
 
+            MakeField();
             MakePages();
 
             m_Selection.LinkColumn(m_ShownEntries, true);
@@ -162,6 +200,21 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         protected override VisualElement GetDefaultFocusedElement() => m_Pages.Length > 0 ? LastLetter() : m_LastEntry;
+
+        private void MakeField()
+        {
+            m_Field = null;
+
+            if (m_TypingPanel == null)
+            {
+                return;
+            }
+
+            m_Field = new NameField(m_TypingPanel, m_NameField);
+
+            m_Field.Typed   += typed => m_OnNameTyped?.Invoke(typed);
+            m_Field.PutBack += () => m_OnTypingPutBack?.Invoke();
+        }
 
         // A page empty in the player's language is taken out of the cursor's way, its entry hidden.
         private void MakePages()

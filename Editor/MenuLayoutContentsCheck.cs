@@ -432,9 +432,9 @@ namespace RPGFramework.Menu.Editor
         }
 
         /// <summary>
-        /// A layout of the framework's name entry UI, <paramref name="ui" />: at least one page of letters, each shown by its
-        /// entry and naming its letters, an entry confirming the name, without which nobody could leave, and a longest name
-        /// the map's names have the bytes for.
+        /// A layout of the framework's name entry UI, <paramref name="ui" />: letters to pick or a field to type in, each page
+        /// of letters shown by its entry and naming its letters, an entry confirming the name, without which nobody could
+        /// leave, and a longest name the map's names have the bytes for.
         /// </summary>
         internal static void CheckNameEntry(string where, Type ui, VisualElement layout, LayoutNames names, List<string> problems)
         {
@@ -479,9 +479,9 @@ namespace RPGFramework.Menu.Editor
                 }
             }
 
-            if (pages == 0)
+            if (pages == 0 && !NamesCommand(entries, nameof(INameEntryMenu.Type)))
             {
-                problems.Add($"{where}: it has no {nameof(LetterPage)}, so there are no letters to make a name of");
+                problems.Add($"{where}: it has no {nameof(LetterPage)} and no entry names the command {nameof(INameEntryMenu.Type)}, so there is no way to make a name");
             }
 
             if (!NamesCommand(entries, nameof(INameEntryMenu.Confirm)))

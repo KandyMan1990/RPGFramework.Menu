@@ -5,9 +5,9 @@ using RPGFramework.Core.Store;
 namespace RPGFramework.Menu
 {
     /// <summary>
-    /// A character's name as the player makes it, letter by letter, starting from their default. A letter is what a reader
-    /// calls one, an accent with the letter it is on, and one past the longest name, in letters or in the bytes a name is
-    /// kept in, is refused.
+    /// A character's name as the player makes it, letter by letter or typed in a text field, starting from their default. A
+    /// letter is what a reader calls one, an accent with the letter it is on. One past the longest name, in letters or in
+    /// the bytes a name is kept in, is refused, and a name typed longer is cut.
     /// </summary>
     internal sealed class TypedName
     {
@@ -28,6 +28,9 @@ namespace RPGFramework.Menu
             m_Text         = m_Default;
         }
 
+        /// <summary>The name so far, as a text field starts from it.</summary>
+        internal string Text => m_Text;
+
         /// <summary>The name so far, a letter each.</summary>
         internal string[] Letters => LettersOf(m_Text);
 
@@ -44,6 +47,25 @@ namespace RPGFramework.Menu
             m_Text = longer;
 
             return true;
+        }
+
+        /// <summary>
+        /// Puts what was typed in a text field in the name's place: any character but control ones and line breaks, as many
+        /// whole letters as fit.
+        /// </summary>
+        internal void Replace(string typed)
+        {
+            StringBuilder kept = new StringBuilder(typed.Length);
+
+            for (int i = 0; i < typed.Length; i++)
+            {
+                if (!IsControlOrLineBreak(typed[i]))
+                {
+                    kept.Append(typed[i]);
+                }
+            }
+
+            m_Text = Fit(kept.ToString());
         }
 
         /// <summary>Takes the last letter off, if there is one.</summary>
@@ -100,6 +122,15 @@ namespace RPGFramework.Menu
             }
 
             return letters;
+        }
+
+        private static bool IsControlOrLineBreak(char character)
+        {
+            UnicodeCategory category = char.GetUnicodeCategory(character);
+
+            return category == UnicodeCategory.Control ||
+                   category == UnicodeCategory.LineSeparator ||
+                   category == UnicodeCategory.ParagraphSeparator;
         }
 
         private string Fit(string name)

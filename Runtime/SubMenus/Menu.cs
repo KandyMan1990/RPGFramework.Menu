@@ -160,6 +160,7 @@ namespace RPGFramework.Menu.SubMenus
             {
                 MenuChoice entry   = entries[i];
                 bool       offered = (entry.Opens == 0 || CanOpen(entry.Opens)) &&
+                                     (entry.Command == 0 || CanCarryOut(entry.Command)) &&
                                      MenuEntryConditions.Holds(entry.When, m_VariableMap, m_MemoryService);
 
                 m_Offered[i] = offered;
@@ -271,6 +272,16 @@ namespace RPGFramework.Menu.SubMenus
         /// and as it resumes.
         /// </summary>
         protected virtual bool CanOpen(ulong menuId)
+        {
+            return true;
+        }
+
+        /// <summary>
+        /// Whether an entry naming <paramref name="command" />, the hash of the command's name, is offered now, besides any
+        /// variable it names: the menu's own conditions, such as name entry's Type needing a keyboard. Asked as the menu
+        /// opens and as it resumes.
+        /// </summary>
+        protected virtual bool CanCarryOut(ulong command)
         {
             return true;
         }

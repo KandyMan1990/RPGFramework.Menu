@@ -10,7 +10,10 @@
         "RPGFramework.Localisation.Editor",
         "RPGFramework.Menu",
         "RPGFramework.Menu.Editor",
-        "RPGFramework.Menu.SharedTypes"
+        "RPGFramework.Menu.SharedTypes",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "UnityEngine.TestRunner"
     ],
     "includePlatforms": [
         "Editor"

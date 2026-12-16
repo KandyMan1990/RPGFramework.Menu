@@ -4,7 +4,8 @@ The menus of an RPG Framework game, as a module with a scene of its own: the tit
 menus opened from the field. Menus are UI Toolkit documents, stacked one over another.
 
 Requires Unity 6000.7 or newer, RPGFramework.Core and its shared types, RPGFramework.Menu.SharedTypes,
-RPGFramework.DI, RPGFramework.Audio, RPGFramework.Hashing, RPGFramework.Localisation and Unity.Mathematics.
+RPGFramework.DI, RPGFramework.Audio, RPGFramework.Hashing, RPGFramework.Localisation, Unity's Input System and
+Unity.Mathematics.
 
 ---
 
@@ -88,7 +89,7 @@ one, a Bestiary, say:
    shown on a member); it sounds the cursor
    itself, and `PlaySound(m_SystemSounds.Cancel)` plays any other. **Its entries need no code** (below): the base
    offers, greys and opens them. Override `CanOpen` for a condition of the menu's own, as the party menu greys Save
-   without the save flag.
+   without the save flag, or `CanCarryOut` for one on a command, as name entry greys Type with no keyboard.
 
    ```csharp
    [MenuName(GameMenus.BESTIARY)]
@@ -227,8 +228,8 @@ holds; a save slot showing a value that is not a persistent variable, or a `Save
 records, a `reserve` one a place past what your `Roster` could leave out of the party, or one both `joined` and
 `reserve`; party select's layout, where its UI is the framework's, without a member for each of your `Party`'s slots,
 showing a slot or a reserve place twice, holding a `joined` member, or with fewer reserve places than your `Roster`'s
-records less one; name entry's layout, where its UI is the framework's, without a `LetterPage`, with one that names no
-letters or that does not name `ShowPage`, without an entry naming `Confirm`, or with a longest name that at three bytes
+records less one; name entry's layout, where its UI is the framework's, with neither a `LetterPage` nor an entry naming
+`Type`, with a page that names no letters or that does not name `ShowPage`, without an entry naming `Confirm`, or with a longest name that at three bytes
 a letter does not fit your `ChosenNames`; a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
 showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; a `PartyMemberNumberChange`
 outside a `ChosenMember` or the Shop menu's `PartyMember`s, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
@@ -497,9 +498,17 @@ asset, so is a menu it has no layout for.
     past the bytes your `ChosenNames` holds, is refused with the error sound. The letters go in the element named
     `Letters`. `rpg-letter`, `rpg-name-place`, `rpg-empty` and `rpg-next`, the place the next letter goes in, are in
     `Menus.uss`.
-  - **Its other entries** name `Space`, `Delete`, `Default`, which puts the character's own name back, and `Confirm`, the
-    only one it cannot do without. Past either end of a row of letters the cursor goes to the entries, and left or right
+  - **Its other entries** name `Type`, `Space`, `Delete`, `Default`, which puts the character's own name back, and
+    `Confirm`, the only one it cannot do without. Past either end of a row of letters the cursor goes to the entries, and left or right
     from them back to the letter it was on.
+  - **`Type` opens a text field** on the name so far, for a keyboard, an IME or a phone's on-screen keyboard, so a language
+    with too many letters for pages, such as Chinese, needs only this entry. Enter, a pad's Submit, closing an on-screen
+    keyboard or moving the cursor elsewhere takes what was typed; Escape or a pad's Cancel leaves the name as it was.
+    Either way the player is back on the entries, and Confirm still decides. Any character may be typed but control ones
+    and line breaks, and a name too long is cut to the letters that fit. While the field is open your actions do nothing
+    in the menu, as the keys they are on are letters too. The entry is greyed where there is no keyboard of either kind.
+    The layout needs a `TextField` named `NameField` in an element named `TypingPanel`, which the sample's styles lay
+    over the whole menu, so the pointer reaches nothing beneath.
   - **A `ChosenMember`**, if you place one, shows who is being named: their portrait.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or

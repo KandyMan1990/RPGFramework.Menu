@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace RPGFramework.Menu.Tests.LayoutContents
 {
-    /// <summary>Name entry's layout with no letters.</summary>
+    /// <summary>Name entry's layout with no letters to pick and no Type.</summary>
     internal sealed class WhenANameEntryLayoutHasNoPage
     {
         private NamesToCheck m_Names;

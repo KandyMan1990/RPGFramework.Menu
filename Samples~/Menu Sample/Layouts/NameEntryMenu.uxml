@@ -27,6 +27,11 @@
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/SymbolsPage"/>
                     </Bindings>
                 </RPGFramework.Menu.UI.LetterPage>
+                <RPGFramework.Menu.UI.MenuEntry name="TypeBtn" command="Type" text="Type">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Type"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
                 <RPGFramework.Menu.UI.MenuEntry name="SpaceBtn" command="Space" text="Space">
                     <Bindings>
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Space"/>
@@ -55,5 +60,8 @@
                 <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Help"/>
             </Bindings>
         </ui:Label>
+        <ui:VisualElement name="TypingPanel" class="rpg-name-entry-typing">
+            <ui:TextField name="NameField" class="rpg-name-entry-field"/>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

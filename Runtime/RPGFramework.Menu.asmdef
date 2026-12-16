@@ -9,6 +9,7 @@
         "RPGFramework.Localisation",
         "RPGFramework.Core.SharedTypes",
         "RPGFramework.Menu.SharedTypes",
+        "Unity.InputSystem",
         "Unity.Mathematics"
     ],
     "includePlatforms": [],
