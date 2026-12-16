@@ -25,14 +25,15 @@ It runs as the title screen of the **Starter** sample's game (RPG Framework Star
 make it your own:
 
 1. **Give the Input Adapter your own actions**, the project-wide ones, and their `UI` map. The menus read its `Submit`
-   (UI Toolkit's confirm), `Cancel`, `Delete`, which deletes the save the cursor is on, and `PreviousMember` and
-   `NextMember`, which move the Status, Magic and Equip menus between members, so give your `UI` map those three button actions — the
-   Starter's are Q or the pad's west button, and 1 and 3 or the shoulder buttons.
+   (UI Toolkit's confirm), `Cancel`, `Delete`, which deletes the save the cursor is on, `PreviousMember` and
+   `NextMember`, which move the Status, Magic and Equip menus between members and name entry between its pages of
+   letters, and `Finish`, which moves name entry's cursor to its Confirm, so give your `UI` map those four button actions
+   — the Starter's are Q or the pad's west button, 1 and 3 or the shoulder buttons, and P or the pad's start button.
 2. **Make the layouts your own.** Each label and button names its localisation key with a `StaticLocalisedText`
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
-   `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `PartySelectMenu`, `Locations` and
-   `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `PartySelectMenu`, `NameEntryMenu`,
+   `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
@@ -41,7 +42,7 @@ make it your own:
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
 5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
-   the Status, Item, Magic, Equip and Shop menus, party select and the save slots show each member's name and
+   the Status, Item, Magic, Equip and Shop menus, party select, name entry and the save slots show each member's name and
    portrait from it.
 6. **Export your Item Database** (RPGFramework.Core) from its inspector: the Item menu reads it, and its kinds' icons,
    from `StreamingAssets/Items.bin` as it opens, and lets it go as it closes.
@@ -226,7 +227,9 @@ holds; a save slot showing a value that is not a persistent variable, or a `Save
 records, a `reserve` one a place past what your `Roster` could leave out of the party, or one both `joined` and
 `reserve`; party select's layout, where its UI is the framework's, without a member for each of your `Party`'s slots,
 showing a slot or a reserve place twice, holding a `joined` member, or with fewer reserve places than your `Roster`'s
-records less one; a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
+records less one; name entry's layout, where its UI is the framework's, without a `LetterPage`, with one that names no
+letters or that does not name `ShowPage`, without an entry naming `Confirm`, or with a longest name that at three bytes
+a letter does not fit your `ChosenNames`; a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
 showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; a `PartyMemberNumberChange`
 outside a `ChosenMember` or the Shop menu's `PartyMember`s, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
 Database; an item slot's, a spell's, an equip slot's, a piece's or a shop slot's element outside its own slot; a `ShopLine`
@@ -255,11 +258,11 @@ asset, so is a menu it has no layout for.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load`, `Status`, `Item`, `Magic`, `Equip`, `Shop` and `PartySelect` for the framework's, Save and Load sharing the
-  sample's save slots layout,
+  `Load`, `Status`, `Item`, `Magic`, `Equip`, `Shop`, `PartySelect` and `NameEntry` for the framework's, Save and Load
+  sharing the sample's save slots layout,
   and any of your own. The package ships no layouts of its own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
   another menu's layout, or the framework itself, which opens `Begin` and `Language` from the title, `Party` and
-  `Save` from the field, `PartySelect`, which a field may open alone, and `Shop` where your Shop Database holds a shop. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
+  `Save` from the field, `PartySelect` and `NameEntry`, which may be opened alone, and `Shop` where your Shop Database holds a shop. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
 - **The cursor moves the same way by key, pad or pointer**, between each menu's buttons, with the cursor sound, and
@@ -480,6 +483,24 @@ asset, so is a menu it has no layout for.
   - **Cancel leaves, writing the party**, but plays the error sound and stays while the leader's slot is empty,
     everyone in the party is knocked out (0 HP), or a slot is empty that someone in the reserve could fill — unless
     your `PartyMayBeShort` lets a party be short.
+- **Name entry** (`NameEntry`): the player names one character, opened with `MenuArgs.Argument` the hash of their name in
+  your Character Database, so a pet or a summon is named as a member is, its entry there being enough. It always starts
+  from the character's own name in the player's language. Cancel takes the last letter off, `Finish` moves the cursor to
+  Confirm, and **only Confirm leaves**, refusing an empty or blank name with the error sound. The name is kept by
+  character in Core's `ChosenNames`; the character's own name, confirmed, is kept as none, so it follows the player's
+  language.
+  - **The letters are text in your spreadsheet**, a page to a key: each line a row, each letter a place, a space a gap.
+    A **`LetterPage`** is the layout's entry for a page, `command="ShowPage"`, its `letters` naming the key. Have as many
+    as you like: **one whose text is empty in a language is left out in that language**, so Japanese fills kana pages
+    that English leaves empty. A cell starting with `=`, `+`, `-` or `'` is read by a spreadsheet as its own.
+  - **`NamePlaces`**, named `Name`, shows the name, its `longest` the most letters one may have; a letter past it, or
+    past the bytes your `ChosenNames` holds, is refused with the error sound. The letters go in the element named
+    `Letters`. `rpg-letter`, `rpg-name-place`, `rpg-empty` and `rpg-next`, the place the next letter goes in, are in
+    `Menus.uss`.
+  - **Its other entries** name `Space`, `Delete`, `Default`, which puts the character's own name back, and `Confirm`, the
+    only one it cannot do without. Past either end of a row of letters the cursor goes to the entries, and left or right
+    from them back to the letter it was on.
+  - **A `ChosenMember`**, if you place one, shows who is being named: their portrait.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
@@ -498,7 +519,8 @@ asset, so is a menu it has no layout for.
   save in a slot. Marked **`joined`**, its `place` counts instead everyone who has joined, in or out of the party, in
   roster order, read from each record's `Joined`, so one for each record shows the whole roster; marked **`reserve`**, it
   counts those who have joined and are in no slot of the party, in roster order, as party select's reserve does. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
-  names are in, as `Characters`) show the member as your Character Database defines them, and **`PartyMemberNumber`**
+  names are in, as `Characters`) show the member as your Character Database defines them, or by the name the player chose
+  for them, and **`PartyMemberNumber`**
   any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. **`PartyMemberEquipment`** shows
   the name of what they wear in its `equip-slot`, naming the sheet your pieces' names are in, as `Equipment`, in the
   Status and Equip menus, which load your Equipment Database. Inside a `ChosenMember`, or the Shop menu's

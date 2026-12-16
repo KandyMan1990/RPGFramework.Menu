@@ -83,7 +83,8 @@ namespace RPGFramework.Menu
         /// <summary>
         /// Shows the member in roster record <paramref name="record" /> of <paramref name="values" />, defined by
         /// <paramref name="character" />, their text in <paramref name="localisation" />'s language: -1 and null for an
-        /// empty slot, and null for a character the game's database does not hold.
+        /// empty slot, null for a character the game's database does not hold, and -1 with a character in name entry for
+        /// one no record holds, such as a pet.
         /// </summary>
         void Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation);
     }
@@ -432,6 +433,36 @@ namespace RPGFramework.Menu
         void Leave();
     }
 
+    /// <summary>
+    /// Name entry: the player names the character its menu's argument names (<see cref="SharedTypes.MenuArgs.Argument" />),
+    /// letter by letter, starting from their own name. Cancel takes the last letter off, and only <see cref="Confirm" />
+    /// leaves, so what opened it can rely on the name being settled.
+    /// </summary>
+    [MenuName(MenuIds.NAME_ENTRY)]
+    public interface INameEntryMenu : IMenu
+    {
+        /// <summary>Shows the letters of the entry chosen, a <see cref="UI.LetterPage" />.</summary>
+        /// <param name="entry">The entry's place among the menu UI's entries.</param>
+        [MenuCommand]
+        void ShowPage(int entry);
+
+        /// <summary>Types a space.</summary>
+        [MenuCommand]
+        void Space();
+
+        /// <summary>Takes the last letter off.</summary>
+        [MenuCommand]
+        void Delete();
+
+        /// <summary>Puts the character's own name back.</summary>
+        [MenuCommand]
+        void Default();
+
+        /// <summary>Keeps the name and leaves, unless it is empty or blank.</summary>
+        [MenuCommand]
+        void Confirm();
+    }
+
     /// <summary>The Language menu's UI.</summary>
     public interface ILanguageMenuUI : IMenuUI
     {
@@ -537,6 +568,46 @@ namespace RPGFramework.Menu
         /// <paramref name="picked" /> marked, -1 for none.
         /// </summary>
         void ShowPlaces(SavePreview playthrough, int[] records, int picked);
+    }
+
+    /// <summary>
+    /// Name entry's UI: the character, their name so far in its <see cref="UI.NamePlaces" />, and the letters of one
+    /// <see cref="UI.LetterPage" /> at a time beside the entries. Its first page shows as it enters.
+    /// </summary>
+    public interface INameEntryMenuUI : IMenuUI
+    {
+        /// <summary>Raised with a letter as the player chooses it.</summary>
+        event Action<string> OnLetterChosen;
+
+        /// <summary>The character's own name in the player's language, once the UI has entered.</summary>
+        string DefaultName { get; }
+
+        /// <summary>The most letters a name has, as the layout's <see cref="UI.NamePlaces" /> says.</summary>
+        int LongestName { get; }
+
+        /// <summary>
+        /// The pages the player's language has letters for, in the layout's order, each its entry's place among
+        /// <see cref="IMenuUI.Entries" />.
+        /// </summary>
+        IReadOnlyList<int> Pages { get; }
+
+        /// <summary>
+        /// Who is being named, in roster record <paramref name="record" /> of the playthrough, -1 for one no record holds;
+        /// set before the UI enters.
+        /// </summary>
+        void SetCharacter(SavePreview playthrough, int record, CharacterDefinition character);
+
+        /// <summary>Shows the name so far, a letter each.</summary>
+        void ShowName(string[] letters);
+
+        /// <summary>
+        /// Shows the letters of one of <see cref="Pages" />, a cursor among them keeping its place, or the nearest letter
+        /// to it.
+        /// </summary>
+        void ShowPage(int entry);
+
+        /// <summary>Moves the cursor to the entry that confirms the name.</summary>
+        void FocusConfirm();
     }
 
     /// <summary>

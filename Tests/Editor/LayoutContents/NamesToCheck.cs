@@ -122,6 +122,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             return problems;
         }
 
+        /// <summary>The problems of a layout of the framework's name entry UI holding <paramref name="elements" />.</summary>
+        internal List<string> CheckNameEntry(params VisualElement[] elements)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutContentsCheck.CheckNameEntry("Layout", typeof(NameEntryMenuUI), LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
         internal void Destroy()
         {
             Object.DestroyImmediate(m_Map);

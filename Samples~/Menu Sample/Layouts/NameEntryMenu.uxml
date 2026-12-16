@@ -1,0 +1,59 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="NameEntryMenu" class="rpg-menu">
+        <ui:VisualElement name="TitleContainer" class="rpg-menu-title-area">
+            <ui:Label text="Enter Name" name="TitleLabel" class="rpg-ui-label rpg-menu-title">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Title"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="Named" class="rpg-name-entry-named">
+            <RPGFramework.Menu.UI.ChosenMember name="Character">
+                <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+            </RPGFramework.Menu.UI.ChosenMember>
+            <RPGFramework.Menu.UI.NamePlaces name="Name" longest="6"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="ContentContainer" class="rpg-menu-content rpg-name-entry">
+            <ui:VisualElement name="Entries" class="rpg-name-entry-entries">
+                <RPGFramework.Menu.UI.LetterPage name="LettersPage" command="ShowPage" letters="NameEntryMenu/Letters" text="Letters">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/LettersPage"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.LetterPage>
+                <RPGFramework.Menu.UI.LetterPage name="SymbolsPage" command="ShowPage" letters="NameEntryMenu/Symbols" text="Symbols">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/SymbolsPage"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.LetterPage>
+                <RPGFramework.Menu.UI.MenuEntry name="SpaceBtn" command="Space" text="Space">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Space"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
+                <RPGFramework.Menu.UI.MenuEntry name="DeleteBtn" command="Delete" text="Delete">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Delete"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
+                <RPGFramework.Menu.UI.MenuEntry name="DefaultBtn" command="Default" text="Default">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Default"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
+                <RPGFramework.Menu.UI.MenuEntry name="ConfirmBtn" command="Confirm" text="Confirm">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Confirm"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
+            </ui:VisualElement>
+            <ui:VisualElement name="Letters" class="rpg-name-entry-letters"/>
+        </ui:VisualElement>
+        <ui:Label text="Choose letters to make a name" name="Help" class="rpg-ui-label rpg-name-entry-help">
+            <Bindings>
+                <RPGFramework.Localisation.StaticLocalisedText property="text" key="NameEntryMenu/Help"/>
+            </Bindings>
+        </ui:Label>
+    </ui:VisualElement>
+</ui:UXML>

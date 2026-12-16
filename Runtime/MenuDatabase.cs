@@ -34,7 +34,8 @@ namespace RPGFramework.Menu
                           { MenuIds.Magic, typeof(IMagicMenu) },
                           { MenuIds.Equip, typeof(IEquipMenu) },
                           { MenuIds.Shop, typeof(IShopMenu) },
-                          { MenuIds.PartySelect, typeof(IPartySelectMenu) }
+                          { MenuIds.PartySelect, typeof(IPartySelectMenu) },
+                          { MenuIds.NameEntry, typeof(INameEntryMenu) }
                       };
         }
 

@@ -23,6 +23,9 @@ namespace RPGFramework.Menu.Editor
     {
         private const BindingFlags FIELDS = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
+        // Every kana's UTF-8 size, and nearly every Chinese character's: the most a letter of a name needs.
+        private const int LETTER_BYTES = 3;
+
         internal static void Check(MenuUIProvider provider, LayoutNames names, List<string> problems)
         {
             SerializedObject   serialized = new SerializedObject(provider);
@@ -47,6 +50,7 @@ namespace RPGFramework.Menu.Editor
                 CheckMembers(where, menu, instance, names, problems);
                 CheckJoinedCount(where, instance, names, problems);
                 CheckPartySelect(where, ui, instance, names, problems);
+                CheckNameEntry(where, ui, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
@@ -190,7 +194,7 @@ namespace RPGFramework.Menu.Editor
 
                 if (!string.IsNullOrEmpty(entry.Help))
                 {
-                    CheckHelp(which, entry.Help, names, problems);
+                    CheckKey(which, "help", entry.Help, names, problems);
                 }
 
                 ItemMenuEntry itemEntry = entry as ItemMenuEntry;
@@ -428,6 +432,72 @@ namespace RPGFramework.Menu.Editor
         }
 
         /// <summary>
+        /// A layout of the framework's name entry UI, <paramref name="ui" />: at least one page of letters, each shown by its
+        /// entry and naming its letters, an entry confirming the name, without which nobody could leave, and a longest name
+        /// the map's names have the bytes for.
+        /// </summary>
+        internal static void CheckNameEntry(string where, Type ui, VisualElement layout, LayoutNames names, List<string> problems)
+        {
+            if (ui != typeof(NameEntryMenuUI))
+            {
+                return;
+            }
+
+            List<MenuEntry> entries = layout.Query<MenuEntry>().ToList();
+            int             pages   = 0;
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                LetterPage page  = entries[i] as LetterPage;
+                bool       shows = entries[i].Command == nameof(INameEntryMenu.ShowPage);
+                string     which = $"{where}: the entry {Describe(entries[i], i)}";
+
+                if (page == null)
+                {
+                    if (shows)
+                    {
+                        problems.Add($"{which} names the command {nameof(INameEntryMenu.ShowPage)} but is no {nameof(LetterPage)}, so it has no letters to show");
+                    }
+
+                    continue;
+                }
+
+                pages++;
+
+                if (!shows)
+                {
+                    problems.Add($"{which} is a {nameof(LetterPage)} that does not name the command {nameof(INameEntryMenu.ShowPage)}, so choosing it never shows its letters");
+                }
+
+                if (string.IsNullOrEmpty(page.Letters))
+                {
+                    problems.Add($"{which} is a {nameof(LetterPage)} that names no letters");
+                }
+                else
+                {
+                    CheckKey(which, "letters", page.Letters, names, problems);
+                }
+            }
+
+            if (pages == 0)
+            {
+                problems.Add($"{where}: it has no {nameof(LetterPage)}, so there are no letters to make a name of");
+            }
+
+            if (!NamesCommand(entries, nameof(INameEntryMenu.Confirm)))
+            {
+                problems.Add($"{where}: no entry names the command {nameof(INameEntryMenu.Confirm)}, the only way to leave name entry");
+            }
+
+            NamePlaces places = layout.Q<NamePlaces>();
+
+            if (places != null && names.HasVariableMap)
+            {
+                CheckLongestName(where, places.Longest, names, problems);
+            }
+        }
+
+        /// <summary>
         /// The problems of the item slot elements in <paramref name="layout" />, which is not the item slot's: only that
         /// layout's are handed the item they show. An item's name naming no sheet is Localisation's check to report, as
         /// any dynamic text's is.
@@ -600,6 +670,43 @@ namespace RPGFramework.Menu.Editor
             }
         }
 
+        private static void CheckLongestName(string where, int longest, LayoutNames names, List<string> problems)
+        {
+            int bytes = ChosenNameBytes(names);
+
+            if (longest < 1)
+            {
+                problems.Add($"{where}: its {nameof(NamePlaces)} has a longest name of {longest}, so no letter could be typed");
+            }
+            else if (longest * LETTER_BYTES > bytes)
+            {
+                problems.Add($"{where}: its {nameof(NamePlaces)} has a longest name of {longest}, which at {LETTER_BYTES} bytes a letter, a kana's size, does not fit the {bytes} bytes of the map's {CoreVariables.CHOSEN_NAMES}: give their {CoreVariables.CHOSEN_NAME} more, or the layout fewer letters");
+            }
+        }
+
+        // How many bytes the map keeps a chosen name in. One record is listed as ChosenNames.Name[0], any other as
+        // ChosenNames[0].Name[0].
+        private static int ChosenNameBytes(LayoutNames names)
+        {
+            int bytes = 0;
+
+            while (HoldsNameByte(bytes, names))
+            {
+                bytes++;
+            }
+
+            return bytes;
+        }
+
+        private static bool HoldsNameByte(int index, LayoutNames names)
+        {
+            string field         = VariablePath.Element(CoreVariables.CHOSEN_NAME, index);
+            string ofFirstRecord = VariablePath.Field(CoreVariables.CHOSEN_NAMES, 0, field);
+            string ofOnlyRecord  = VariablePath.Field(CoreVariables.CHOSEN_NAMES, field);
+
+            return names.TryGetPersistentWidth(ofFirstRecord, out VariableWidth _) || names.TryGetPersistentWidth(ofOnlyRecord, out VariableWidth _);
+        }
+
         // How many slots the map's party has.
         private static int PartySlots(LayoutNames names)
         {
@@ -703,15 +810,15 @@ namespace RPGFramework.Menu.Editor
         }
 
         // As a localised text's key is checked: the sheet a missing one names is not shipped, and loading it would throw.
-        private static void CheckHelp(string which, string help, LayoutNames names, List<string> problems)
+        private static void CheckKey(string which, string attribute, string key, LayoutNames names, List<string> problems)
         {
-            if (help.IndexOf('/') <= 0)
+            if (key.IndexOf('/') <= 0)
             {
-                problems.Add($"{which} has the help key {help}, which does not name its sheet, as Sheet/Key");
+                problems.Add($"{which} has the {attribute} key {key}, which does not name its sheet, as Sheet/Key");
             }
-            else if (!names.HasKey(help))
+            else if (!names.HasKey(key))
             {
-                problems.Add($"{which} has the help key {help}, which no sheet holds");
+                problems.Add($"{which} has the {attribute} key {key}, which no sheet holds");
             }
         }
 

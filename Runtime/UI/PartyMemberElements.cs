@@ -40,6 +40,15 @@ namespace RPGFramework.Menu.UI
                 characters.TryGetDefinition(characterName, out character);
             }
 
+            Show(values, trial, record, character, localisation);
+        }
+
+        /// <summary>
+        /// Shows <paramref name="character" /> in roster record <paramref name="record" />, -1 for a character no record
+        /// holds.
+        /// </summary>
+        internal void Show(SavePreview values, SavePreview trial, int record, CharacterDefinition character, ILocalisationService localisation)
+        {
             if (m_Elements == null)
             {
                 FindElements();

@@ -33,6 +33,7 @@ namespace RPGFramework.Menu.Tests
             new DeclaredMenu(MenuIds.LANGUAGE, typeof(ILanguageMenu)),
             new DeclaredMenu(MenuIds.LOAD, typeof(ILoadMenu)),
             new DeclaredMenu(MenuIds.MAGIC, typeof(IMagicMenu)),
+            new DeclaredMenu(MenuIds.NAME_ENTRY, typeof(INameEntryMenu)),
             new DeclaredMenu(MenuIds.PARTY, typeof(IPartyMenu)),
             new DeclaredMenu(MenuIds.PARTY_SELECT, typeof(IPartySelectMenu)),
             new DeclaredMenu(MenuIds.SAVE, typeof(ISaveMenu)),

@@ -8,7 +8,8 @@ namespace RPGFramework.Menu.UI
     /// <summary>
     /// The party member a menu shows, such as the Status menu's, holding the <see cref="IPartyMemberElement" />s that
     /// show them: the member the menu opens on, then each one the player moves to. In the Equip menu, its
-    /// <see cref="PartyMemberNumberChange" />s show a change tried as well.
+    /// <see cref="PartyMemberNumberChange" />s show a change tried as well; in name entry, it shows the character being
+    /// named, who may be no one the roster holds.
     /// </summary>
     [UxmlElement]
     public sealed partial class ChosenMember : VisualElement
@@ -30,6 +31,12 @@ namespace RPGFramework.Menu.UI
         internal void Show(SavePreview values, int record, ICharacterDatabase characters, ILocalisationService localisation)
         {
             m_Elements.Show(values, null, record, characters, localisation);
+        }
+
+        /// <summary>Shows a character, in roster record <paramref name="record" />: -1 for one no record holds.</summary>
+        internal void Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation)
+        {
+            m_Elements.Show(values, null, record, character, localisation);
         }
 
         /// <summary>Shows the member as they are, and as <paramref name="trial" /> has them: null for no change tried.</summary>
