@@ -485,7 +485,7 @@ asset, so is a menu it has no layout for.
     everyone in the party is knocked out (0 HP), or a slot is empty that someone in the reserve could fill — unless
     your `PartyMayBeShort` lets a party be short.
 - **Name entry** (`NameEntry`): the player names one character, opened with `MenuArgs.Argument` the hash of their name in
-  your Character Database, so a pet or a summon is named as a member is, its entry there being enough. It always starts
+  your Character Database, as Field's `OPEN_NAME_ENTRY` opens it from a script, so a pet or a summon is named as a member is, its entry there being enough. It always starts
   from the character's own name in the player's language. Cancel takes the last letter off, `Finish` moves the cursor to
   Confirm, and **only Confirm leaves**, refusing an empty or blank name with the error sound. The name is kept by
   character in Core's `ChosenNames`; the character's own name, confirmed, is kept as none, so it follows the player's
