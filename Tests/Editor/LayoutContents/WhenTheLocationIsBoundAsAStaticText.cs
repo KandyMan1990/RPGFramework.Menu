@@ -18,7 +18,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             VisualElement layout   = new VisualElement();
             Label         location = new Label { name = "LocationLabel" };
 
-            location.SetBinding("text", new StaticLocalisedText { Key = "Locations/Balamb" });
+            location.SetBinding("text", new StaticLocalisedText { Key = "Locations/Harbour" });
 
             layout.Add(new Label { name = "PlayTimeLabel" });
             layout.Add(location);

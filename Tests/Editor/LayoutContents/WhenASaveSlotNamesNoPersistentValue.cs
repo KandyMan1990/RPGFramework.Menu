@@ -18,7 +18,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         public void SetUp()
         {
             m_Names    = new NamesToCheck();
-            m_Problems = m_Names.CheckSaveSlot(new SaveSlotNumber { Variable = "Gil" },
+            m_Problems = m_Names.CheckSaveSlot(new SaveSlotNumber { Variable = "Gold" },
                                                new SaveSlotNumber { Variable = CoreVariables.SAVE_ENABLED });
         }
 
@@ -32,7 +32,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         public void ThenTheUndeclaredOneIsReported()
         {
             Assert.AreEqual(2, m_Problems.Count);
-            StringAssert.Contains("a SaveSlotNumber shows Gil, which is no persistent value", m_Problems[0]);
+            StringAssert.Contains("a SaveSlotNumber shows Gold, which is no persistent value", m_Problems[0]);
         }
 
         [Test]

@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <RPGFramework.Menu.UI.MenuEntry name="Shop" when="Gold"/>
+    <RPGFramework.Menu.UI.MenuEntry name="Bank" when="SaveEnabled, GoldMaximum"/>
+</ui:UXML>

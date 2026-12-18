@@ -547,7 +547,7 @@ asset, so is a menu it has no layout for.
     `Roster[0].Level`, or `Hero.Level` for a single record. **`SaveSlotNumber`** shows a number, **`SaveSlotPlayTime`** hours and minutes,
     **`SaveSlotText`** a text by its localisation key's hash, such as `LocationName`, naming the sheet it is in, and
     **`SaveSlotDate`** when it was saved, in the game's language. Fixed text is a label with a `StaticLocalisedText` —
-    what your money is called, say, `Generic/Money` reading "Gil" or "Dollars". What is inside a
+    what your money is called, say, `Generic/Money` reading "Gold" or "Dollars". What is inside a
     **`SaveSlotShownWhen`** shows only for a damaged save, or only for a newer one, as its `problem` says — the
     sample's holds the text saying so — and what is inside a **`SaveSlotDetails`** is hidden for a damaged save.
   - **Anything else is an element of your own** implementing `ISaveSlotElement`, which is handed each save to show.
