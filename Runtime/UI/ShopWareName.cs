@@ -12,7 +12,9 @@ namespace RPGFramework.Menu.UI
     {
         void IShopWareElement.Show(ShopRow row, ILocalisationService localisation)
         {
-            text = localisation.TryGet(row.Goods.NameKey, out string name) ? name : string.Empty;
+            ulong key = row.Goods.NameKey;
+
+            text = key == 0 ? string.Empty : localisation.Get(key);
         }
     }
 }

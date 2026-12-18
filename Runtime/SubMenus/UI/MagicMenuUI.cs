@@ -180,7 +180,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             int             row   = Array.IndexOf(m_Rows, focused);
             SpellDefinition spell = row >= 0 ? m_Shown[row] : null;
 
-            return spell != null && m_LocalisationService.TryGet(spell.DescriptionKey, out string help) ? help : string.Empty;
+            return spell == null || spell.DescriptionKey == 0 ? string.Empty : m_LocalisationService.Get(spell.DescriptionKey);
         }
 
         // A row a place of the longest list, none listed until the menu shows a member.

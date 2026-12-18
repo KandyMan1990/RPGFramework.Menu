@@ -17,12 +17,7 @@ namespace RPGFramework.Menu.Tests.Shops
 
         IReadOnlyList<IGoodsProvider> IShopService.Providers => m_Providers;
 
-        bool IShopService.TryGetProvider(ulong source, out IGoodsProvider provider)
-        {
-            provider = ProviderOf(source);
-
-            return provider != null;
-        }
+        IGoodsProvider IShopService.GetProvider(ulong source) => ProviderOf(source);
 
         uint IShopService.GetPrice(ulong shop, IGoodsDefinition goods) => goods.Price;
 

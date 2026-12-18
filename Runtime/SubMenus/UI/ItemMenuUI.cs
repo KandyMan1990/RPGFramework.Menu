@@ -205,7 +205,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             int            row  = Array.IndexOf(m_Rows, focused);
             ItemDefinition item = row >= 0 ? m_Shown[row] : null;
 
-            return item != null && m_LocalisationService.TryGet(item.DescriptionKey, out string help) ? help : string.Empty;
+            return item == null || item.DescriptionKey == 0 ? string.Empty : m_LocalisationService.Get(item.DescriptionKey);
         }
 
         // The commands are a row: left and right move between them, wrapping, and up and down go nowhere. Each lists the

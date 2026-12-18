@@ -16,7 +16,6 @@ namespace RPGFramework.Menu.Tests.Shops
             m_Shop.Spells.Carry(ShopToList.MEND);
             m_Shop.Equipment.Carry(ShopToList.SWORD);
             m_Shop.Items.Carry(ShopToList.KEY);
-            m_Shop.Items.Carry(ShopToList.NOTHING);
             m_Shop.Items.Carry(ShopToList.POTION);
 
             m_Shop.List.AddCarried();
@@ -50,12 +49,6 @@ namespace RPGFramework.Menu.Tests.Shops
         public void ThenWhatNoShopTakesIsNotOffered()
         {
             Assert.That(m_Shop.Rows[Array.IndexOf(m_Shop.Listed, ShopToList.KEY)].Offered, Is.False);
-        }
-
-        [Test]
-        public void ThenAnItemNoDatabaseHoldsIsLeftOut()
-        {
-            Assert.That(m_Shop.Listed, Has.None.EqualTo(ShopToList.NOTHING));
         }
 
         [Test]

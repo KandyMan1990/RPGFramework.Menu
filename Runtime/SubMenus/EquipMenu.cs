@@ -243,7 +243,7 @@ namespace RPGFramework.Menu.SubMenus
             m_MenuUI.FocusPiece(first);
         }
 
-        // The slot's own sound plays as the piece goes on, and the cursor goes back to the slot.
+        // The slot's own sound plays as the piece goes on, and the cursor goes back to the slot; an empty row is refused.
         private void OnPieceChosen(int piece)
         {
             if (m_Asking)
@@ -251,7 +251,9 @@ namespace RPGFramework.Menu.SubMenus
                 return;
             }
 
-            if (!m_EquipService.Equip(m_Equipment, Wearer, m_Slot, m_Carried.GetSlotItem(piece)))
+            ulong chosen = m_Carried.GetSlotItem(piece);
+
+            if (chosen == 0 || !m_EquipService.Equip(m_Equipment, Wearer, m_Slot, chosen))
             {
                 PlaySound(m_SystemSounds.Error);
                 return;

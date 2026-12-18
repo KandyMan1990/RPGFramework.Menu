@@ -343,7 +343,9 @@ namespace RPGFramework.Menu.SubMenus.UI
                 return string.Empty;
             }
 
-            return m_LocalisationService.TryGet(m_Listed[row].Goods.DescriptionKey, out string help) ? help : string.Empty;
+            ulong key = m_Listed[row].Goods.DescriptionKey;
+
+            return key == 0 ? string.Empty : m_LocalisationService.Get(key);
         }
 
         // The row the cursor is on, or how many of which or whom for is asked; -1 for none.

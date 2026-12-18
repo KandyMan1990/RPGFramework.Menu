@@ -297,7 +297,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             int                 row   = Array.IndexOf(m_PieceRows, focused);
             EquipmentDefinition piece = slot >= 0 ? m_ShownWorn[slot] : row >= 0 ? m_ShownPieces[row] : null;
 
-            return piece != null && m_LocalisationService.TryGet(piece.DescriptionKey, out string help) ? help : string.Empty;
+            return piece == null || piece.DescriptionKey == 0 ? string.Empty : m_LocalisationService.Get(piece.DescriptionKey);
         }
 
         // A row a slot of the database, in its order, in the layout's slot list; whatever the layout holds there is for

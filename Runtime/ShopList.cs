@@ -46,12 +46,14 @@ namespace RPGFramework.Menu
         /// <summary>Lists one of the shop's wares, while every variable it is on sale for holds.</summary>
         internal void AddWare(ulong source, ulong goods, string[] shownWhen)
         {
-            if (!MenuEntryConditions.Holds(shownWhen, m_VariableMap, m_MemoryService) ||
-                !m_Shops.TryGetProvider(source, out IGoodsProvider provider)          ||
-                !provider.TryGetDefinition(goods, out IGoodsDefinition definition))
+            if (!MenuEntryConditions.Holds(shownWhen, m_VariableMap, m_MemoryService))
             {
                 return;
             }
+
+            IGoodsProvider provider = m_Shops.GetProvider(source);
+
+            provider.TryGetDefinition(goods, out IGoodsDefinition definition);
 
             bool forMember = provider.Purchase != GoodsPurchase.HowMany;
             uint price     = m_Shops.GetPrice(m_Shop, definition);
@@ -73,10 +75,7 @@ namespace RPGFramework.Menu
 
                 for (int j = 0; j < carried.Length; j++)
                 {
-                    if (!provider.TryGetDefinition(carried[j], out IGoodsDefinition definition))
-                    {
-                        continue;
-                    }
+                    provider.TryGetDefinition(carried[j], out IGoodsDefinition definition);
 
                     uint price   = m_Shops.GetSellPrice(m_Shop, definition);
                     int  count   = provider.GetCount(carried[j]);

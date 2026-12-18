@@ -18,9 +18,6 @@ namespace RPGFramework.Menu.Tests.Shops
         internal const ulong SWORD  = 3;
         internal const ulong MEND   = 4;
 
-        /// <summary>A name no goods here have.</summary>
-        internal const ulong NOTHING = 99;
-
         private const ulong SHOP = 100;
 
         private static int[] Party => new[] { 0, 1 };
