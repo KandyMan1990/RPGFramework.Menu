@@ -160,9 +160,10 @@ namespace RPGFramework.Menu
     }
 
     /// <summary>
-    /// An element of the codex slot's layout showing something of the entry its row holds, filled as the row is shown and
-    /// again as the language changes. The framework's show its title, its picture, its state's name and its number; a
-    /// game's own implements this, as a bestiary's turning model would.
+    /// An element showing something of a codex entry, filled as it is shown and again as the language changes: in the
+    /// codex slot's layout, of the entry its row holds; in the Codex menu's, outside its list, of the entry the cursor is
+    /// on or that is read, its page. The framework's show its title, its picture, its state's name, its number and its
+    /// text; a game's own implements this, as a bestiary's turning model would.
     /// </summary>
     public interface ICodexSlotElement
     {
@@ -767,6 +768,9 @@ namespace RPGFramework.Menu
         /// <summary>Raised with a row's place in the list as the player chooses it.</summary>
         event Action<int> OnRowChosen;
 
+        /// <summary>Raised as the player turns the page being read, -1 to the entry before and 1 to the one after.</summary>
+        event Action<int> OnPageTurned;
+
         /// <summary>The row the cursor is on; -1 while it is on anything else.</summary>
         int FocusedRow { get; }
 
@@ -800,6 +804,18 @@ namespace RPGFramework.Menu
 
         /// <summary>Moves the cursor to an entry, by its place among <see cref="IMenuUI.Entries" />.</summary>
         void FocusEntry(int entry);
+
+        /// <summary>Whether its layout has a <see cref="UI.CodexText" /> outside its list, which takes the cursor to read.</summary>
+        bool CanRead { get; }
+
+        /// <summary>Whether the cursor is on the page, reading.</summary>
+        bool Reading { get; }
+
+        /// <summary>
+        /// Shows a listed row's entry on the page and moves the cursor to its <see cref="UI.CodexText" />, the root classed
+        /// <c>rpg-codex-reading</c> until the cursor leaves it.
+        /// </summary>
+        void Read(int row);
     }
 
     /// <summary>

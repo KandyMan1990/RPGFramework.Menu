@@ -527,9 +527,17 @@ asset, so is a menu it has no layout for.
     **`CodexPicture`**, **`CodexState`**, what the entry's category calls its state now, such as a quest's `Done`, and
     **`CodexNumber`**, its place in its category, counting from 1, shown on a locked row too. The others are empty on
     a locked row.
+  - **An entry's page** is the same elements placed in the Codex layout outside its list, which show the entry of the
+    row the cursor is on, so a layout can put them beside the list, as the sample does. **`CodexText`** shows its text:
+    a label per paragraph its state shows, in order, classed `rpg-codex-paragraph`, in a scroll view of its own.
+  - **Choosing a known row reads it**: the cursor moves to the page's `CodexText`, the menu classed
+    `rpg-codex-reading`, so a layout can show the page over the list in place of beside it, and the help line shows the
+    key its `help` names (the sample's `CodexMenu/ReadHelp`). Up and Down scroll a line; Left and Right turn to the
+    known entry before or after, wrapping, passing over locked ones, with the cursor's sound; Cancel goes back to the row
+    of the entry last read. A layout with no `CodexText` reads nothing, and choosing a row plays the error sound.
   - **Anything else is an element of your own** implementing `ICodexSlotElement`, whose `Show` is handed the entry,
     its state, its number and the codex, so a bestiary can show a turning model in place of a picture, and whose
-    `ShowLocked` is handed only the number, for a place not yet known.
+    `ShowLocked` is handed only the number, for a place not yet known. In a row or on the page.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.

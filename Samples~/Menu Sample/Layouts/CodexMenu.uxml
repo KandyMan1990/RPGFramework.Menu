@@ -41,6 +41,16 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="Entry" class="rpg-codex-entry">
+                <ui:VisualElement name="EntryHeading" class="rpg-codex-entry-heading">
+                    <RPGFramework.Menu.UI.CodexPicture class="rpg-codex-entry-picture"/>
+                    <ui:VisualElement class="rpg-codex-entry-titles">
+                        <RPGFramework.Menu.UI.CodexTitle class="rpg-ui-label rpg-codex-entry-title"/>
+                        <RPGFramework.Menu.UI.CodexState class="rpg-ui-label rpg-codex-entry-state"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <RPGFramework.Menu.UI.CodexText help="CodexMenu/ReadHelp" class="rpg-codex-text"/>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

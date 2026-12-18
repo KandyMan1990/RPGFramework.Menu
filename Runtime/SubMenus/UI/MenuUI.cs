@@ -392,6 +392,9 @@ namespace RPGFramework.Menu.SubMenus.UI
             return names;
         }
 
+        /// <summary>The sheet a key, <c>Sheet/Key</c>, is in.</summary>
+        private protected static string SheetOf(string key) => key.Substring(0, key.IndexOf('/'));
+
         /// <summary>The elements of a row's layout that are each a <typeparamref name="T" />, in its order.</summary>
         private protected static T[] FindElements<T>(VisualElement layout) where T : class
         {
@@ -532,7 +535,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                     continue;
                 }
 
-                string sheet = help.Substring(0, help.IndexOf('/'));
+                string sheet = SheetOf(help);
 
                 if (Array.IndexOf(names, sheet, 0, count) < 0)
                 {

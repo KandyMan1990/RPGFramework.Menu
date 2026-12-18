@@ -32,6 +32,9 @@ namespace RPGFramework.Menu.SubMenus
         // The entry whose category is listed, by its place among the UI's entries; -1 for none.
         private int m_Listing;
 
+        // The row whose entry is read, or was last.
+        private int m_Read;
+
         public CodexMenu(ICodexMenuUI         codexMenuUI,
                          IInputRouter         inputRouter,
                          IMenuModule          menuModule,
@@ -59,9 +62,11 @@ namespace RPGFramework.Menu.SubMenus
             m_Known       = Array.Empty<bool>();
             m_Rows        = Array.Empty<CodexRow>();
             m_Listing     = -1;
+            m_Read        = 0;
 
             m_MenuUI.OnEntriesFound += OnEntriesFound;
             m_MenuUI.OnRowChosen    += OnRowChosen;
+            m_MenuUI.OnPageTurned   += OnPageTurned;
         }
 
         // Before the UI enters, which loads the sheets the codex names with its layout's and makes a row for each entry of
@@ -92,7 +97,8 @@ namespace RPGFramework.Menu.SubMenus
             return base.OnExitAsync();
         }
 
-        // On the list, the cursor goes back to its category's entry; on the entries, the menu closes.
+        // Reading, the cursor goes back to the row read; on the list, to its category's entry; on the entries, the menu
+        // closes.
         protected override bool HandleAction(ulong action)
         {
             if (action != CoreActions.Cancel)
@@ -102,7 +108,11 @@ namespace RPGFramework.Menu.SubMenus
 
             PlaySound(m_SystemSounds.Cancel);
 
-            if (m_MenuUI.FocusedRow >= 0)
+            if (m_MenuUI.Reading)
+            {
+                m_MenuUI.FocusRow(m_Read);
+            }
+            else if (m_MenuUI.FocusedRow >= 0)
             {
                 m_MenuUI.FocusEntry(m_Listing);
             }
@@ -136,12 +146,35 @@ namespace RPGFramework.Menu.SubMenus
             ShowList(0);
         }
 
+        // A locked row is refused, as is any where the layout has no page to read.
         private void OnRowChosen(int row)
         {
-            if (m_List.IsLocked(row))
+            if (m_List.IsLocked(row) || !m_MenuUI.CanRead)
             {
                 PlaySound(m_SystemSounds.Error);
+                return;
             }
+
+            PlaySound(m_SystemSounds.Confirm);
+
+            m_Read = row;
+            m_MenuUI.Read(row);
+        }
+
+        // To the next known entry either way, wrapping; with only the one known, the page stays.
+        private void OnPageTurned(int by)
+        {
+            int row = m_List.Turn(m_Read, by);
+
+            if (row == m_Read)
+            {
+                return;
+            }
+
+            PlaySound(m_SystemSounds.Cursor);
+
+            m_Read = row;
+            m_MenuUI.Read(row);
         }
 
         private void ShowList(int entry)

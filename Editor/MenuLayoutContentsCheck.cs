@@ -12,7 +12,7 @@ namespace RPGFramework.Menu.Editor
 {
     /// <summary>
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
-    /// key and, on the Item menu's, kinds, on the Codex menu's, a category, the persistent values its save slot shows, and the party's slots and fields its members show — the
+    /// key and, on the Item menu's, kinds, on the Codex menu's, a category and its page's help, the persistent values its save slot shows, and the party's slots and fields its members show — the
     /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot, as a
     /// spell slot's outside the magic slot, an equip slot's outside the equip slot, a piece's outside both of the Equip
     /// menu's slots and a codex slot's outside the codex slot and the Codex menu. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
@@ -52,6 +52,7 @@ namespace RPGFramework.Menu.Editor
                 CheckPartySelect(where, ui, instance, names, problems);
                 CheckNameEntry(where, ui, instance, names, problems);
                 CheckCodexCategories(where, ui, instance, problems);
+                CheckCodexTextHelp(where, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
@@ -894,6 +895,20 @@ namespace RPGFramework.Menu.Editor
                 if ((entries[i] as CodexMenuEntry) == null)
                 {
                     problems.Add($"{where}: the entry {Describe(entries[i], i)} is no {nameof(CodexMenuEntry)}, where every entry of the Codex menu lists a category");
+                }
+            }
+        }
+
+        /// <summary>The problems of the help keys of each <see cref="CodexText" /> in <paramref name="layout" />.</summary>
+        internal static void CheckCodexTextHelp(string where, VisualElement layout, LayoutNames names, List<string> problems)
+        {
+            List<CodexText> texts = layout.Query<CodexText>().ToList();
+
+            for (int i = 0; i < texts.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(texts[i].Help))
+                {
+                    CheckKey($"{where}: its {nameof(CodexText)}", "help", texts[i].Help, names, problems);
                 }
             }
         }

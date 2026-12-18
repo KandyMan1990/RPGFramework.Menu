@@ -134,6 +134,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             return problems;
         }
 
+        /// <summary>The problems of the help keys of the codex texts among <paramref name="elements" />.</summary>
+        internal List<string> CheckCodexText(params VisualElement[] elements)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutContentsCheck.CheckCodexTextHelp("Codex", LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
         internal void Destroy()
         {
             Object.DestroyImmediate(m_Map);

@@ -68,5 +68,27 @@ namespace RPGFramework.Menu
 
         /// <summary>Whether a listed row's entry is not yet known.</summary>
         internal bool IsLocked(int row) => m_Locked[row];
+
+        /// <summary>
+        /// The listed row <paramref name="by" /> known entries on from <paramref name="row" />, a known one's, passing
+        /// over those locked and wrapping at either end; the row itself where it is the only one known.
+        /// </summary>
+        internal int Turn(int row, int by)
+        {
+            int step = by < 0 ? -1 : 1;
+            int left = by < 0 ? -by : by;
+
+            while (left > 0)
+            {
+                row = (row + step + m_Count) % m_Count;
+
+                if (!m_Locked[row])
+                {
+                    left--;
+                }
+            }
+
+            return row;
+        }
     }
 }

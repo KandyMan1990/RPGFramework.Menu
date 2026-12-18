@@ -877,3 +877,55 @@
     margin-right: 24px;
     -unity-text-align: middle-right;
 }
+
+/*
+ * An entry's page, beside the list: its picture, title and state, then its text, framed, which takes the cursor to be
+ * read, the frame lit while it does. Up and down scroll it a line, left and right turn to the entry before or after.
+ */
+.rpg-codex-entry {
+    width: 44%;
+    height: 680px;
+    margin-left: 48px;
+}
+
+.rpg-codex-entry-heading {
+    flex-direction: row;
+    align-items: center;
+    height: 128px;
+    margin-bottom: 16px;
+}
+
+.rpg-codex-entry-picture {
+    width: 128px;
+    height: 128px;
+    margin-right: 24px;
+}
+
+.rpg-codex-entry-titles {
+    flex-grow: 1;
+}
+
+.rpg-codex-entry-title {
+    font-size: 48px;
+}
+
+.rpg-codex-entry-state {
+    color: rgb(128, 128, 128);
+}
+
+.rpg-codex-text {
+    flex-grow: 1;
+    padding: 16px 24px;
+    border-color: rgba(209, 209, 209, 0.3);
+    border-width: 2px;
+    border-radius: 20px;
+}
+
+.rpg-codex-reading .rpg-codex-text {
+    border-color: rgb(255, 221, 0);
+}
+
+.rpg-ui-label.rpg-codex-paragraph {
+    margin-bottom: 24px;
+    white-space: normal;
+}

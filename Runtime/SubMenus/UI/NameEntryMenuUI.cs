@@ -375,7 +375,5 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             return cells.At(cells.Grid.Nearest(m_Row, m_Column));
         }
-
-        private static string SheetOf(string key) => key.Substring(0, key.IndexOf('/'));
     }
 }
