@@ -41,9 +41,12 @@ MonoBehaviour:
     m_Layout: {fileID: 9197481963319205126, guid: e1cfe137107504dbaad7ccde410e7168, type: 3}
   - m_Menu: NameEntry
     m_Layout: {fileID: 9197481963319205126, guid: eff1b1a279ea94179b61e0bc7c2b6c05, type: 3}
+  - m_Menu: Codex
+    m_Layout: {fileID: 9197481963319205126, guid: 0817bcd6c00604c478f28ece128078e2, type: 3}
   m_SaveSlot: {fileID: 9197481963319205126, guid: 4475da934cfd4149b2481d1e9624a90c, type: 3}
   m_ItemSlot: {fileID: 9197481963319205126, guid: 45f571fd8fb884f10a5d82ece80f4377, type: 3}
   m_MagicSlot: {fileID: 9197481963319205126, guid: ae6b5a8bad8c46c99a56084d1ccc35a1, type: 3}
   m_EquipSlot: {fileID: 9197481963319205126, guid: 32bd5bddf82b741188f9376d3f242cdb, type: 3}
   m_EquipmentSlot: {fileID: 9197481963319205126, guid: 7f8311dc6333e49a6833d7423db6b498, type: 3}
   m_ShopSlot: {fileID: 9197481963319205126, guid: 75c8c5a84f044c7195f88eced8f9197a, type: 3}
+  m_CodexSlot: {fileID: 9197481963319205126, guid: d91dfdab46c6f4750b79c1e6056e69e0, type: 3}

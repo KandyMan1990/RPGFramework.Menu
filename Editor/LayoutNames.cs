@@ -10,8 +10,8 @@ namespace RPGFramework.Menu.Editor
 {
     /// <summary>
     /// What a menu's layouts may name, as the project declares it: the menus, the UI each is shown by and the commands
-    /// each carries out, the variable map's variables, the keys the sheets recorded at their last pull, and the item
-    /// database's kinds.
+    /// each carries out, the variable map's variables, the keys the sheets recorded at their last pull, the item
+    /// database's kinds and the codex's categories.
     /// </summary>
     internal sealed class LayoutNames
     {
@@ -22,6 +22,7 @@ namespace RPGFramework.Menu.Editor
         private readonly IPersistentValues[]   m_PersistentValues;
         private readonly string[]              m_Keys;
         private readonly IReadOnlyList<string> m_ItemKinds;
+        private readonly IReadOnlyList<string> m_CodexCategories;
 
         /// <param name="menus">The declared menus.</param>
         /// <param name="uis">The class of each menu's UI, in the same order; null for one that cannot be told.</param>
@@ -29,12 +30,14 @@ namespace RPGFramework.Menu.Editor
         /// <param name="maps">The project's variable maps.</param>
         /// <param name="sheets">The project's localisation sheets.</param>
         /// <param name="itemKinds">The kinds the project's item database declares.</param>
+        /// <param name="codexCategories">The categories the project's Codex Database declares.</param>
         internal LayoutNames(DeclaredMenu[]           menus,
                              Type[]                   uis,
                              DeclaredMenuCommand[]    commands,
                              VariableMapAsset[]       maps,
                              LocalisationSheetAsset[] sheets,
-                             IReadOnlyList<string>    itemKinds)
+                             IReadOnlyList<string>    itemKinds,
+                             IReadOnlyList<string>    codexCategories)
         {
             m_Menus            = menus;
             m_UIs              = uis;
@@ -43,6 +46,7 @@ namespace RPGFramework.Menu.Editor
             m_PersistentValues = new IPersistentValues[maps.Length];
             m_Keys             = KeysOf(sheets);
             m_ItemKinds        = itemKinds;
+            m_CodexCategories  = codexCategories;
 
             for (int i = 0; i < maps.Length; i++)
             {
@@ -64,8 +68,9 @@ namespace RPGFramework.Menu.Editor
             VariableMapAsset[]       maps     = Load<VariableMapAsset>();
             LocalisationSheetAsset[] sheets   = Load<LocalisationSheetAsset>();
             IReadOnlyList<string>    kinds    = ((IItemNames)new ItemNames()).Kinds;
+            IReadOnlyList<string>    codex    = ((ICodexNames)new CodexNames()).Categories;
 
-            return new LayoutNames(menus, uis, commands, maps, sheets, kinds);
+            return new LayoutNames(menus, uis, commands, maps, sheets, kinds, codex);
         }
 
         /// <summary>Whether the project has a variable map, without which none can be checked.</summary>
@@ -158,11 +163,15 @@ namespace RPGFramework.Menu.Editor
 
         internal bool HasKey(string key) => Array.IndexOf(m_Keys, key) >= 0;
 
-        internal bool IsItemKind(string kind)
+        internal bool IsItemKind(string kind) => Contains(m_ItemKinds, kind);
+
+        internal bool IsCodexCategory(string category) => Contains(m_CodexCategories, category);
+
+        private static bool Contains(IReadOnlyList<string> names, string name)
         {
-            for (int i = 0; i < m_ItemKinds.Count; i++)
+            for (int i = 0; i < names.Count; i++)
             {
-                if (m_ItemKinds[i] == kind)
+                if (names[i] == name)
                 {
                     return true;
                 }

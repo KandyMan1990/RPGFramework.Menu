@@ -12,10 +12,10 @@ namespace RPGFramework.Menu.Editor
 {
     /// <summary>
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
-    /// key and, on the Item menu's, kinds, the persistent values its save slot shows, and the party's slots and fields its members show — the
+    /// key and, on the Item menu's, kinds, on the Codex menu's, a category, the persistent values its save slot shows, and the party's slots and fields its members show — the
     /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot, as a
-    /// spell slot's outside the magic slot, an equip slot's outside the equip slot and a piece's outside both of the Equip
-    /// menu's slots. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
+    /// spell slot's outside the magic slot, an equip slot's outside the equip slot, a piece's outside both of the Equip
+    /// menu's slots and a codex slot's outside the codex slot and the Codex menu. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
     /// variable or key removed, a layout given to another menu, an element renamed, the file edited by hand — and in play
     /// each is a menu that throws as it opens, or a choice that does nothing.
     /// </summary>
@@ -51,6 +51,7 @@ namespace RPGFramework.Menu.Editor
                 CheckJoinedCount(where, instance, names, problems);
                 CheckPartySelect(where, ui, instance, names, problems);
                 CheckNameEntry(where, ui, instance, names, problems);
+                CheckCodexCategories(where, ui, instance, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
@@ -58,6 +59,11 @@ namespace RPGFramework.Menu.Editor
                 CheckShopSlotElements(where, instance, problems);
                 CheckWornEquipment(where, menu, instance, problems);
                 CheckShopLines(where, menu, instance, problems);
+
+                if (menu != MenuIds.CODEX)
+                {
+                    CheckCodexSlotElements(where, instance, problems);
+                }
 
                 if (ui != null)
                 {
@@ -71,6 +77,7 @@ namespace RPGFramework.Menu.Editor
             VisualTreeAsset equipSlot = serialized.FindProperty("m_EquipSlot").objectReferenceValue as VisualTreeAsset;
             VisualTreeAsset pieceSlot = serialized.FindProperty("m_EquipmentSlot").objectReferenceValue as VisualTreeAsset;
             VisualTreeAsset shopSlot  = serialized.FindProperty("m_ShopSlot").objectReferenceValue as VisualTreeAsset;
+            VisualTreeAsset codexSlot = serialized.FindProperty("m_CodexSlot").objectReferenceValue as VisualTreeAsset;
 
             if (slot != null)
             {
@@ -84,6 +91,7 @@ namespace RPGFramework.Menu.Editor
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
                 CheckShopSlotElements(where, instance, problems);
+                CheckCodexSlotElements(where, instance, problems);
                 CheckWornEquipment(where, null, instance, problems);
                 CheckShopLines(where, null, instance, problems);
             }
@@ -97,6 +105,7 @@ namespace RPGFramework.Menu.Editor
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
                 CheckShopSlotElements(where, instance, problems);
+                CheckCodexSlotElements(where, instance, problems);
             }
 
             if (magicSlot != null)
@@ -108,6 +117,7 @@ namespace RPGFramework.Menu.Editor
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
                 CheckShopSlotElements(where, instance, problems);
+                CheckCodexSlotElements(where, instance, problems);
             }
 
             if (equipSlot != null)
@@ -118,6 +128,7 @@ namespace RPGFramework.Menu.Editor
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckShopSlotElements(where, instance, problems);
+                CheckCodexSlotElements(where, instance, problems);
             }
 
             if (pieceSlot != null)
@@ -129,6 +140,7 @@ namespace RPGFramework.Menu.Editor
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckShopSlotElements(where, instance, problems);
+                CheckCodexSlotElements(where, instance, problems);
             }
 
             if (shopSlot != null)
@@ -140,6 +152,19 @@ namespace RPGFramework.Menu.Editor
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
+                CheckCodexSlotElements(where, instance, problems);
+            }
+
+            if (codexSlot != null)
+            {
+                string        where    = $"{codexSlot.name} (the codex slot)";
+                VisualElement instance = codexSlot.Instantiate();
+
+                CheckItemSlotElements(where, instance, problems);
+                CheckSpellSlotElements(where, instance, problems);
+                CheckEquipSlotElements(where, instance, problems);
+                CheckEquipmentElements(where, instance, problems);
+                CheckShopSlotElements(where, instance, problems);
             }
         }
 
@@ -202,6 +227,13 @@ namespace RPGFramework.Menu.Editor
                 if (itemEntry != null)
                 {
                     CheckKinds(which, itemEntry, names, problems);
+                }
+
+                CodexMenuEntry codexEntry = entry as CodexMenuEntry;
+
+                if (codexEntry != null)
+                {
+                    CheckCategory(which, codexEntry, names, problems);
                 }
             }
         }
@@ -567,6 +599,23 @@ namespace RPGFramework.Menu.Editor
         }
 
         /// <summary>
+        /// The problems of the codex slot elements in <paramref name="layout" />, which is neither the codex slot's nor the
+        /// Codex menu's: only theirs are handed the entry they show.
+        /// </summary>
+        internal static void CheckCodexSlotElements(string where, VisualElement layout, List<string> problems)
+        {
+            List<VisualElement> elements = layout.Query<VisualElement>().ToList();
+
+            for (int i = 0; i < elements.Count; i++)
+            {
+                if ((elements[i] as ICodexSlotElement) != null)
+                {
+                    problems.Add($"{where}: a codex slot element, {elements[i].GetType().Name}, is outside the codex slot's layout, which gives it the entry it shows");
+                }
+            }
+        }
+
+        /// <summary>
         /// The problems of the shop slot elements in <paramref name="layout" />, which is not the shop slot's: only that
         /// layout's are handed the goods they show.
         /// </summary>
@@ -819,6 +868,45 @@ namespace RPGFramework.Menu.Editor
             else if (!names.HasKey(key))
             {
                 problems.Add($"{which} has the {attribute} key {key}, which no sheet holds");
+            }
+        }
+
+        /// <summary>
+        /// The problems of the Codex menu's entries in <paramref name="layout" />, shown by <paramref name="ui" />: each is
+        /// a category, the menu opening on the first's.
+        /// </summary>
+        internal static void CheckCodexCategories(string where, Type ui, VisualElement layout, List<string> problems)
+        {
+            if (ui != typeof(CodexMenuUI))
+            {
+                return;
+            }
+
+            List<MenuEntry> entries = layout.Query<MenuEntry>().ToList();
+
+            if (entries.Count == 0)
+            {
+                problems.Add($"{where}: it has no {nameof(CodexMenuEntry)}, so there is no category to list");
+            }
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if ((entries[i] as CodexMenuEntry) == null)
+                {
+                    problems.Add($"{where}: the entry {Describe(entries[i], i)} is no {nameof(CodexMenuEntry)}, where every entry of the Codex menu lists a category");
+                }
+            }
+        }
+
+        private static void CheckCategory(string which, CodexMenuEntry entry, LayoutNames names, List<string> problems)
+        {
+            if (string.IsNullOrEmpty(entry.Category))
+            {
+                problems.Add($"{which} names no category, so lists nothing");
+            }
+            else if (!names.IsCodexCategory(entry.Category))
+            {
+                problems.Add($"{which} names the category '{entry.Category}', which the Codex Database does not declare");
             }
         }
 

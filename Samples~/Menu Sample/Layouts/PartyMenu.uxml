@@ -53,6 +53,11 @@
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Settings"/>
                     </Bindings>
                 </RPGFramework.Menu.UI.MenuEntry>
+                <RPGFramework.Menu.UI.MenuEntry opens="Codex" help="PartyMenu/CodexHelp" text="Codex">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Codex"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.MenuEntry>
                 <RPGFramework.Menu.UI.MenuEntry opens="Save" help="PartyMenu/SaveHelp" text="Save">
                     <Bindings>
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartyMenu/Save"/>

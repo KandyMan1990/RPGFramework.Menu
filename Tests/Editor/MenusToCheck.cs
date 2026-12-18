@@ -26,6 +26,7 @@ namespace RPGFramework.Menu.Tests
         internal static readonly DeclaredMenu[] Framework =
         {
             new DeclaredMenu(MenuIds.BEGIN, typeof(IBeginMenu)),
+            new DeclaredMenu(MenuIds.CODEX, typeof(ICodexMenu)),
             new DeclaredMenu(MenuIds.CONFIG, typeof(IConfigMenu)),
             new DeclaredMenu(MenuIds.CONTROLS, typeof(IControlsMenu)),
             new DeclaredMenu(MenuIds.EQUIP, typeof(IEquipMenu)),
@@ -59,6 +60,7 @@ namespace RPGFramework.Menu.Tests
             serialized.FindProperty("m_EquipSlot").objectReferenceValue     = m_Layout;
             serialized.FindProperty("m_EquipmentSlot").objectReferenceValue = m_Layout;
             serialized.FindProperty("m_ShopSlot").objectReferenceValue      = m_Layout;
+            serialized.FindProperty("m_CodexSlot").objectReferenceValue     = m_Layout;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             for (int i = 0; i < Framework.Length; i++)
@@ -136,6 +138,11 @@ namespace RPGFramework.Menu.Tests
         internal void RemoveShopSlot()
         {
             RemoveSlot("m_ShopSlot");
+        }
+
+        internal void RemoveCodexSlot()
+        {
+            RemoveSlot("m_CodexSlot");
         }
 
         /// <summary>

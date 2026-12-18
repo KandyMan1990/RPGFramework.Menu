@@ -128,6 +128,11 @@ namespace RPGFramework.Menu.Editor
             {
                 problems.Add($"{where} has no Shop Slot layout, which each row of the Shop menu's list is made from");
             }
+
+            if (IndexOf(layouts, MenuIds.CODEX) >= 0 && serialized.FindProperty("m_CodexSlot").objectReferenceValue == null)
+            {
+                problems.Add($"{where} has no Codex Slot layout, which each row of the Codex menu's list is made from");
+            }
         }
 
         internal static bool IsDeclared(string name, DeclaredMenu[] declared)

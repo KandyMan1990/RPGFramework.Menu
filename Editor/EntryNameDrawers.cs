@@ -112,4 +112,22 @@ namespace RPGFramework.Menu.Editor
             return NameDropdown.Create(property, names, name => name);
         }
     }
+
+    /// <summary>A Codex menu entry's <c>category</c>, picked from the categories the project's Codex Database declares.</summary>
+    [CustomPropertyDrawer(typeof(DeclaredCodexCategoryAttribute))]
+    internal sealed class DeclaredCodexCategoryDrawer : PropertyDrawer
+    {
+        public override VisualElement CreatePropertyGUI(SerializedProperty property)
+        {
+            IReadOnlyList<string> categories = ((ICodexNames)new CodexNames()).Categories;
+            string[]              names      = new string[categories.Count];
+
+            for (int i = 0; i < categories.Count; i++)
+            {
+                names[i] = categories[i];
+            }
+
+            return NameDropdown.Create(property, names, name => name);
+        }
+    }
 }

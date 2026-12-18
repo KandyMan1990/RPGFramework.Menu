@@ -510,6 +510,26 @@ asset, so is a menu it has no layout for.
     The layout needs a `TextField` named `NameField` in an element named `TypingPanel`, which the sample's styles lay
     over the whole menu, so the pointer reaches nothing beneath.
   - **A `ChosenMember`**, if you place one, shows who is being named: their portrait.
+- **Codex**: a journal, a quest log, a bestiary — each a category of your Codex Database (RPGFramework.Core's README,
+  *The codex*), its entries listed as scripts and battles make them known. The sample's party menu opens it.
+  - **Each category is an entry**, a **`CodexMenuEntry`** with `command="List"`, its `category` picked from your Codex
+    Database, a row across the top in the sample. It opens on the first's list, the cursor on the entries; choosing one
+    moves the cursor to its list, and plays the error sound where it lists nothing. Cancel goes back to the entries,
+    then leaves.
+  - **An entry is listed once its state reaches its Listed From**, in your database's order. Marked **`shows-locked`**,
+    a category lists every entry in its place instead, those not yet known locked, classed `rpg-codex-locked`, as a
+    numbered bestiary shows its gaps; choosing one plays the error sound. The sample's styles show `CodexMenu/Unknown`,
+    `???`, in place of a locked row's title.
+  - **The list is a `ScrollView` named `Codex`**, with `Page` and `Pages`, paged as the Item menu's is, and labels named
+    `Found` and `Total`: how many of the category's entries are known, of how many. The help line shows the category's
+    entry's help.
+  - **Each row has a layout of its own**, the **Codex Slot** on your Menu UI Provider: **`CodexTitle`**,
+    **`CodexPicture`**, **`CodexState`**, what the entry's category calls its state now, such as a quest's `Done`, and
+    **`CodexNumber`**, its place in its category, counting from 1, shown on a locked row too. The others are empty on
+    a locked row.
+  - **Anything else is an element of your own** implementing `ICodexSlotElement`, whose `Show` is handed the entry,
+    its state, its number and the codex, so a bestiary can show a turning model in place of a picture, and whose
+    `ShowLocked` is handed only the number, for a place not yet known.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.

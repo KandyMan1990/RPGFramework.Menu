@@ -775,3 +775,105 @@
 #ControlsMenu #Prompt {
     -unity-text-align: middle-center;
 }
+
+/*
+ * The codex: its categories along the top, as the Item menu's commands, then a list of one category's entries, a row
+ * each, with how many are found of how many over the page shown. A locked row, an entry not yet known, shows ??? in
+ * place of its title.
+ */
+.rpg-codex-categories {
+    flex-direction: row;
+    justify-content: space-evenly;
+    margin-left: 20%;
+    margin-right: 20%;
+    font-size: 48px;
+}
+
+#CodexMenu .rpg-menu-title-area {
+    height: 12%;
+}
+
+#CodexMenu .rpg-menu-title {
+    font-size: 72px;
+}
+
+#CodexMenu .rpg-help-line {
+    margin: 1% 8% 1% 8%;
+}
+
+#CodexMenu .rpg-menu-content {
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 0 8% 2% 8%;
+    font-size: 36px;
+}
+
+.rpg-codex-list-area {
+    flex-grow: 1;
+}
+
+/* Ten rows a page, each as high as Core's cursor. */
+.rpg-codex-list {
+    height: 640px;
+}
+
+.rpg-codex-list TemplateContainer {
+    flex-grow: 1;
+}
+
+.rpg-codex-counts {
+    flex-direction: row;
+    margin-left: 24px;
+    margin-right: 24px;
+}
+
+.rpg-ui-label.rpg-codex-found {
+    margin-right: 16px;
+}
+
+.rpg-codex-page {
+    flex-grow: 1;
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.rpg-codex-slot {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+}
+
+.rpg-codex-number {
+    width: 96px;
+    margin-right: 24px;
+    -unity-text-align: middle-right;
+}
+
+.rpg-codex-picture {
+    width: 40px;
+    height: 40px;
+    margin-right: 24px;
+}
+
+.rpg-codex-title,
+.rpg-codex-unknown {
+    flex-grow: 1;
+}
+
+.rpg-codex-unknown {
+    display: none;
+}
+
+.rpg-codex-locked .rpg-codex-unknown {
+    display: flex;
+}
+
+.rpg-codex-locked .rpg-codex-title {
+    display: none;
+}
+
+.rpg-codex-state {
+    width: 240px;
+    margin-right: 24px;
+    -unity-text-align: middle-right;
+}

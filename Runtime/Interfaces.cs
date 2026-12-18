@@ -58,6 +58,12 @@ namespace RPGFramework.Menu
         /// the goods.
         /// </summary>
         VisualTreeAsset ShopSlot { get; }
+
+        /// <summary>
+        /// The layout of one row of the Codex menu's list, each of its <see cref="ICodexSlotElement" />s showing something
+        /// of the entry.
+        /// </summary>
+        VisualTreeAsset CodexSlot { get; }
     }
 
     /// <summary>
@@ -151,6 +157,27 @@ namespace RPGFramework.Menu
     {
         /// <summary>Shows the goods of <paramref name="row" />, its text in <paramref name="localisation" />'s language.</summary>
         void Show(ShopRow row, ILocalisationService localisation);
+    }
+
+    /// <summary>
+    /// An element of the codex slot's layout showing something of the entry its row holds, filled as the row is shown and
+    /// again as the language changes. The framework's show its title, its picture, its state's name and its number; a
+    /// game's own implements this, as a bestiary's turning model would.
+    /// </summary>
+    public interface ICodexSlotElement
+    {
+        /// <summary>
+        /// Shows <paramref name="entry" />, as <paramref name="codex" /> defines it, in <paramref name="state" />, and
+        /// <paramref name="number" />, its place in its category counting from 1, its text in
+        /// <paramref name="localisation" />'s language.
+        /// </summary>
+        void Show(CodexEntryDefinition entry, byte state, int number, ICodexDatabase codex, ILocalisationService localisation);
+
+        /// <summary>
+        /// Shows a place whose entry is not yet known, <paramref name="number" /> in its category counting from 1, its
+        /// text in <paramref name="localisation" />'s language: nothing of the entry.
+        /// </summary>
+        void ShowLocked(int number, ILocalisationService localisation);
     }
 
     /// <summary>
@@ -398,6 +425,19 @@ namespace RPGFramework.Menu
     /// The Equip menu: what a party member wears, a row a slot, each changed from a list of what they could wear there,
     /// moving to the previous or next member. <see cref="IEquipService" /> holds its rules.
     /// </summary>
+    /// <summary>
+    /// The Codex menu: the codex's entries by category — a journal, a quest log, a bestiary — each of its layout's
+    /// <see cref="UI.CodexMenuEntry" />s listing one, in pages.
+    /// </summary>
+    [MenuName(MenuIds.CODEX)]
+    public interface ICodexMenu : IMenu
+    {
+        /// <summary>Lists the category the entry names, the cursor moving to its first row.</summary>
+        /// <param name="entry">The entry's place among the menu UI's entries.</param>
+        [MenuCommand]
+        void List(int entry);
+    }
+
     [MenuName(MenuIds.EQUIP)]
     public interface IEquipMenu : IMenu
     {
@@ -716,6 +756,50 @@ namespace RPGFramework.Menu
 
         /// <summary>Moves the cursor to a listed place's row.</summary>
         void FocusPlace(int place);
+    }
+
+    /// <summary>
+    /// The Codex menu's UI: its entries, each listing a category, linked as a row, and a row for each entry of the longest
+    /// category, laid out as <see cref="IMenuUIProvider.CodexSlot" />, in pages of as many rows as its list shows.
+    /// </summary>
+    public interface ICodexMenuUI : IMenuUI
+    {
+        /// <summary>Raised with a row's place in the list as the player chooses it.</summary>
+        event Action<int> OnRowChosen;
+
+        /// <summary>The row the cursor is on; -1 while it is on anything else.</summary>
+        int FocusedRow { get; }
+
+        /// <summary>
+        /// The hash of the name of the category an entry lists, by its place among <see cref="IMenuUI.Entries" />; 0 for
+        /// one that is no <see cref="UI.CodexMenuEntry" />, or names none. Found with the entries.
+        /// </summary>
+        ulong GetCategory(int entry);
+
+        /// <summary>
+        /// Whether an entry lists every entry of its category in its place, those not yet known locked, rather than only
+        /// those known.
+        /// </summary>
+        bool ShowsLocked(int entry);
+
+        /// <summary>
+        /// The codex the rows show, and how many rows there are, the most entries any category has; set before the UI
+        /// enters.
+        /// </summary>
+        void SetCodex(ICodexDatabase codex, int rows);
+
+        /// <summary>
+        /// Lists the first <paramref name="count" /> of <paramref name="rows" />, the category of the entry at
+        /// <paramref name="entry" />, whose help the rows show, with <paramref name="found" />, how many of its entries are
+        /// known, of <paramref name="total" />. It shows the first page; a cursor on a row no longer listed leaves it.
+        /// </summary>
+        void ShowRows(int entry, CodexRow[] rows, int count, int found, int total);
+
+        /// <summary>Moves the cursor to a listed row.</summary>
+        void FocusRow(int row);
+
+        /// <summary>Moves the cursor to an entry, by its place among <see cref="IMenuUI.Entries" />.</summary>
+        void FocusEntry(int entry);
     }
 
     /// <summary>

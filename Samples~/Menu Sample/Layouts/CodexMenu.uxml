@@ -1,0 +1,46 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="CodexMenu" class="rpg-menu">
+        <ui:VisualElement name="TitleContainer" class="rpg-menu-title-area">
+            <ui:Label text="Codex" name="TitleLabel" class="rpg-ui-label rpg-menu-title">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Title"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="Categories" class="rpg-codex-categories">
+            <RPGFramework.Menu.UI.CodexMenuEntry category="Journal" command="List" help="CodexMenu/JournalHelp" text="Journal">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Journal"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.CodexMenuEntry>
+            <RPGFramework.Menu.UI.CodexMenuEntry category="Bestiary" shows-locked="true" command="List" help="CodexMenu/BestiaryHelp" text="Bestiary">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Bestiary"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.CodexMenuEntry>
+        </ui:VisualElement>
+        <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+        <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
+            <ui:VisualElement name="List" class="rpg-codex-list-area">
+                <ui:ScrollView name="Codex" class="rpg-codex-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden"/>
+                <ui:VisualElement name="Counts" class="rpg-codex-counts">
+                    <ui:Label text="Found" class="rpg-ui-label rpg-codex-found">
+                        <Bindings>
+                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Found"/>
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Label text="0" name="Found" class="rpg-ui-label"/>
+                    <ui:Label text="/" class="rpg-ui-label"/>
+                    <ui:Label text="0" name="Total" class="rpg-ui-label"/>
+                    <ui:VisualElement name="PageNumber" class="rpg-codex-page">
+                        <ui:Label text="1" name="Page" class="rpg-ui-label"/>
+                        <ui:Label text="/" class="rpg-ui-label"/>
+                        <ui:Label text="1" name="Pages" class="rpg-ui-label"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

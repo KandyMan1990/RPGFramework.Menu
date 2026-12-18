@@ -1,0 +1,15 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="CodexSlot" class="rpg-codex-slot">
+        <RPGFramework.Menu.UI.CodexNumber class="rpg-ui-label rpg-codex-number"/>
+        <RPGFramework.Menu.UI.CodexPicture class="rpg-codex-picture"/>
+        <RPGFramework.Menu.UI.CodexTitle class="rpg-ui-label rpg-codex-title"/>
+        <ui:Label text="???" class="rpg-ui-label rpg-codex-unknown">
+            <Bindings>
+                <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Unknown"/>
+            </Bindings>
+        </ui:Label>
+        <RPGFramework.Menu.UI.CodexState class="rpg-ui-label rpg-codex-state"/>
+    </ui:VisualElement>
+</ui:UXML>

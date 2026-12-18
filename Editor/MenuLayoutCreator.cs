@@ -39,6 +39,8 @@ namespace RPGFramework.Menu.Editor
         private const string SHOP_SLOT  = "ShopSlot";
         private const string SELECT     = "PartySelectMenu";
         private const string NAME_ENTRY = "NameEntryMenu";
+        private const string CODEX      = "CodexMenu";
+        private const string CODEX_SLOT = "CodexSlot";
 
         [MenuItem(MENU_PATH + "Title Menu")]
         private static void CreateBeginMenu() => CreateOne(BEGIN);
@@ -97,6 +99,12 @@ namespace RPGFramework.Menu.Editor
         [MenuItem(MENU_PATH + "Name Entry")]
         private static void CreateNameEntryMenu() => CreateOne(NAME_ENTRY);
 
+        [MenuItem(MENU_PATH + "Codex Menu")]
+        private static void CreateCodexMenu() => CreateOne(CODEX);
+
+        [MenuItem(MENU_PATH + "Codex Slot")]
+        private static void CreateCodexSlot() => CreateOne(CODEX_SLOT);
+
         /// <summary>Every layout, and a Menu UI Provider holding them.</summary>
         [MenuItem(MENU_PATH + "All Menus")]
         private static void CreateAll()
@@ -112,7 +120,7 @@ namespace RPGFramework.Menu.Editor
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             VisualTreeAsset    saveSlots  = Create(SAVE, folder, stylesheet);
 
-            layouts.arraySize = 14;
+            layouts.arraySize = 15;
 
             SetLayout(layouts, 0, MenuIds.BEGIN, Create(BEGIN, folder, stylesheet));
             SetLayout(layouts, 1, MenuIds.CONFIG, Create(CONFIG, folder, stylesheet));
@@ -128,6 +136,7 @@ namespace RPGFramework.Menu.Editor
             SetLayout(layouts, 11, MenuIds.SHOP, Create(SHOP, folder, stylesheet));
             SetLayout(layouts, 12, MenuIds.PARTY_SELECT, Create(SELECT, folder, stylesheet));
             SetLayout(layouts, 13, MenuIds.NAME_ENTRY, Create(NAME_ENTRY, folder, stylesheet));
+            SetLayout(layouts, 14, MenuIds.CODEX, Create(CODEX, folder, stylesheet));
 
             serialized.FindProperty("m_SaveSlot").objectReferenceValue      = Create(SLOT, folder, stylesheet);
             serialized.FindProperty("m_ItemSlot").objectReferenceValue      = Create(ITEM_SLOT, folder, stylesheet);
@@ -135,6 +144,7 @@ namespace RPGFramework.Menu.Editor
             serialized.FindProperty("m_EquipSlot").objectReferenceValue     = Create(EQUIP_SLOT, folder, stylesheet);
             serialized.FindProperty("m_EquipmentSlot").objectReferenceValue = Create(PIECE_SLOT, folder, stylesheet);
             serialized.FindProperty("m_ShopSlot").objectReferenceValue      = Create(SHOP_SLOT, folder, stylesheet);
+            serialized.FindProperty("m_CodexSlot").objectReferenceValue     = Create(CODEX_SLOT, folder, stylesheet);
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             AssetDatabase.SaveAssets();
