@@ -17,14 +17,14 @@ registry, never from their repositories, so they must be listed too. If another 
 it is the same line. The Input System, Unity.Mathematics and Burst come with Unity and need no line.
 
 ```json
-"com.rpgframework.audio": "https://github.com/KandyMan1990/RPGFramework.Audio.git#v8.1.0",
-"com.rpgframework.core": "https://github.com/KandyMan1990/RPGFramework.Core.git#v0.11.0",
+"com.rpgframework.audio": "https://github.com/KandyMan1990/RPGFramework.Audio.git#v8.2.0",
+"com.rpgframework.core": "https://github.com/KandyMan1990/RPGFramework.Core.git#v0.12.0",
 "com.rpgframework.core.sharedtypes": "https://github.com/KandyMan1990/RPGFramework.Core.SharedTypes.git#v0.4.0",
-"com.rpgframework.di": "https://github.com/KandyMan1990/RPGFramework.DI.git#v7.0.1",
+"com.rpgframework.di": "https://github.com/KandyMan1990/RPGFramework.DI.git#v7.1.0",
 "com.rpgframework.hashing": "https://github.com/KandyMan1990/RPGFramework.Hashing.git#v3.0.0",
-"com.rpgframework.localisation": "https://github.com/KandyMan1990/RPGFramework.Localisation.git#v4.2.0",
-"com.rpgframework.menu": "https://github.com/KandyMan1990/RPGFramework.Menu.git#v0.8.0",
-"com.rpgframework.menu.sharedtypes": "https://github.com/KandyMan1990/RPGFramework.Menu.SharedTypes.git#v0.6.0"
+"com.rpgframework.localisation": "https://github.com/KandyMan1990/RPGFramework.Localisation.git#v4.2.1",
+"com.rpgframework.menu": "https://github.com/KandyMan1990/RPGFramework.Menu.git#v0.9.0",
+"com.rpgframework.menu.sharedtypes": "https://github.com/KandyMan1990/RPGFramework.Menu.SharedTypes.git#v0.7.0"
 ```
 
 ---
@@ -54,7 +54,7 @@ make it your own:
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
    `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `PartySelectMenu`, `NameEntryMenu`,
-   `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   `CodexMenu`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
@@ -279,8 +279,8 @@ asset, so is a menu it has no layout for.
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load`, `Status`, `Item`, `Magic`, `Equip`, `Shop`, `PartySelect` and `NameEntry` for the framework's, Save and Load
-  sharing the sample's save slots layout,
+  `Load`, `Status`, `Item`, `Magic`, `Equip`, `Shop`, `PartySelect`, `NameEntry` and `Codex` for the framework's, Save
+  and Load sharing the sample's save slots layout,
   and any of your own. The package ships no layouts of its own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
   another menu's layout, or the framework itself, which opens `Begin` and `Language` from the title, `Party` and
   `Save` from the field, `PartySelect` and `NameEntry`, which may be opened alone, and `Shop` where your Shop Database holds a shop. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
