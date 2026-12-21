@@ -87,7 +87,7 @@ namespace RPGFramework.Menu.SubMenus
 #if UNITY_EDITOR
             if (character == null)
             {
-                throw new InvalidOperationException($"Name entry was opened on {m_Character:X16}, which no character of the game's Character Database has for its name's hash: whatever opens it gives the character as the menu's argument");
+                throw new InvalidOperationException($"Name entry was opened on {m_Character:X16}, which no character of the game's Character Database has for its name's hash: whatever opens it sets the character in IMenuArgsStore first, a field's OPEN_MENU or a menu before it pushes name entry");
             }
 #endif
 

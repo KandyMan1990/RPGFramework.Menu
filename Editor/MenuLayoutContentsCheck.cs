@@ -191,7 +191,7 @@ namespace RPGFramework.Menu.Editor
 
                 if (argument != MenuArgumentType.None)
                 {
-                    problems.Add($"{which} opens '{entry.Opens}', which is opened on {OpenedOn(argument)}, but an entry cannot give one: the menu would open on none");
+                    problems.Add($"{which} opens '{entry.Opens}', which is opened on {OpenedOn(argument)}, but an entry cannot give one: open it from a field's script with OPEN_MENU, or from a menu of your own, which sets IMenuArgsStore before it pushes it");
                 }
 
                 if (commands && !names.Declares(menu, entry.Command))

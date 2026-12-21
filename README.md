@@ -147,6 +147,22 @@ one, a Bestiary, say:
    }
    ```
 
+   **A menu opens another on something as a field does**: it sets `IMenuArgsStore`, taken in its constructor, to that
+   menu and its argument, then pushes it. The menu opened reads the store as it enters, so a menu reads its own as it
+   enters too, before it opens any other. A list of shops, say, each entry naming one command:
+
+   ```csharp
+   void ICallShopMenu.Open(int entry)
+   {
+       PlaySound(m_SystemSounds.Confirm);
+       m_ArgsStore.Set(new MenuArgs(MenuIds.Shop, m_Shops[entry]));
+       m_MenuModule.PushMenu(MenuIds.Shop).FireAndForget();
+   }
+   ```
+
+   A menu opening name entry needs a record in the Variable Map's `ChosenNames` for each character it names: Field's
+   export counts the characters the fields' scripts name, but nothing reads a menu's code.
+
    **Mark each element the UI finds by name** with `[LayoutElement]` (RPGFramework.Menu.UI) on the field it fills,
    the name a constant the lookup uses too, so the check (below) can tell a layout that lacks it. The field's type is
    the element's; given a property, the field holds that property's binding instead. The attribute is left out of a
@@ -194,7 +210,8 @@ one, a Bestiary, say:
 5. **Open it**: an entry naming it in another menu's layout (below), `PushMenu(GameMenus.Bestiary)` from another menu's
    code, or `new MenuArgs(GameMenus.Bestiary)` in `IMenuArgsStore` from another module, as the field opens the party menu,
    with its argument second for a menu opened on something, or a field's script, `OPEN_MENU Bestiary`, the argument
-   after the name, which Field's block editor offers as the menu declares it. An entry gives no argument, so it cannot open one of those.
+   after the name, which Field's block editor offers as the menu declares it. An entry gives no argument: a menu opened
+   on something is opened from a script, or from a menu of your own, which sets `IMenuArgsStore` first (step 2).
 
 ### An entry of your own
 

@@ -144,7 +144,7 @@ namespace RPGFramework.Menu.SubMenus
 #if UNITY_EDITOR
             if (m_Shop == null)
             {
-                throw new InvalidOperationException($"The Shop menu was opened on {shop:X16}, which no shop of the game's shop database has for its name's hash: whatever opens it gives the shop as the menu's argument");
+                throw new InvalidOperationException($"The Shop menu was opened on {shop:X16}, which no shop of the game's shop database has for its name's hash: whatever opens it sets the shop in IMenuArgsStore first, a field's OPEN_MENU or a menu before it pushes the Shop menu");
             }
 #endif
 
