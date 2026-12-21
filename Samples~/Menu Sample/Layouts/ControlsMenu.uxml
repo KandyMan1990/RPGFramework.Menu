@@ -51,6 +51,15 @@
                     <ui:Label name="Keyboard&amp;Mouse" class="rpg-ui-label rpg-menu-control"/>
                     <ui:Label name="Gamepad" class="rpg-ui-label rpg-menu-control"/>
                 </RPGFramework.Menu.UI.ControlRow>
+                <RPGFramework.Menu.UI.ControlRow actions="Player/Run" class="rpg-menu-setting">
+                    <ui:Label text="Walk / Run" class="rpg-ui-label rpg-menu-control-name">
+                        <Bindings>
+                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="ConfigMenu/Control_Run"/>
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Label name="Keyboard&amp;Mouse" class="rpg-ui-label rpg-menu-control"/>
+                    <ui:Label name="Gamepad" class="rpg-ui-label rpg-menu-control"/>
+                </RPGFramework.Menu.UI.ControlRow>
                 <RPGFramework.Menu.UI.ControlRow actions="UI/Delete" class="rpg-menu-setting">
                     <ui:Label text="Delete" class="rpg-ui-label rpg-menu-control-name">
                         <Bindings>
