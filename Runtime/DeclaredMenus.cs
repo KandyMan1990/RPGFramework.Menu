@@ -1,20 +1,26 @@
 #if UNITY_EDITOR
 using System;
 using System.Reflection;
+using RPGFramework.Menu.SharedTypes;
 using UnityEditor;
 
 namespace RPGFramework.Menu
 {
-    /// <summary>Authoring only. A menu the editor knows of, by the <see cref="MenuNameAttribute" /> on its type.</summary>
+    /// <summary>
+    /// Authoring only. A menu the editor knows of, by the <see cref="MenuNameAttribute" /> on its type, and what it is
+    /// opened on.
+    /// </summary>
     internal readonly struct DeclaredMenu
     {
-        internal readonly string Name;
-        internal readonly Type   Menu;
+        internal readonly string           Name;
+        internal readonly Type             Menu;
+        internal readonly MenuArgumentType Argument;
 
-        internal DeclaredMenu(string name, Type menu)
+        internal DeclaredMenu(string name, Type menu, MenuArgumentType argument = MenuArgumentType.None)
         {
-            Name = name;
-            Menu = menu;
+            Name     = name;
+            Menu     = menu;
+            Argument = argument;
         }
     }
 
@@ -28,7 +34,9 @@ namespace RPGFramework.Menu
 
             for (int i = 0; i < types.Count; i++)
             {
-                menus[i] = new DeclaredMenu(types[i].GetCustomAttribute<MenuNameAttribute>(false).Name ?? string.Empty, types[i]);
+                MenuNameAttribute declared = types[i].GetCustomAttribute<MenuNameAttribute>(false);
+
+                menus[i] = new DeclaredMenu(declared.Name ?? string.Empty, types[i], declared.Argument);
             }
 
             Array.Sort(menus, (a, b) => string.CompareOrdinal(a.Name, b.Name));

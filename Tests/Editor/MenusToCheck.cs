@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RPGFramework.Menu.Editor;
+using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
@@ -12,7 +13,7 @@ namespace RPGFramework.Menu.Tests
 {
     /// <summary>
     /// A Menu UI Provider as the Menu Sample's is: a layout for each of the framework's menus, under the names they are
-    /// declared by, a save slot, an item slot, a magic slot, the Equip menu's two and a shop slot, authored through the
+    /// declared by and opened on what they declare, a save slot, an item slot, a magic slot, the Equip menu's two and a shop slot, authored through the
     /// inspector's serialized properties.
     /// </summary>
     [NoAutoStaticsCleanup]
@@ -34,11 +35,11 @@ namespace RPGFramework.Menu.Tests
             new DeclaredMenu(MenuIds.LANGUAGE, typeof(ILanguageMenu)),
             new DeclaredMenu(MenuIds.LOAD, typeof(ILoadMenu)),
             new DeclaredMenu(MenuIds.MAGIC, typeof(IMagicMenu)),
-            new DeclaredMenu(MenuIds.NAME_ENTRY, typeof(INameEntryMenu)),
+            new DeclaredMenu(MenuIds.NAME_ENTRY, typeof(INameEntryMenu), MenuArgumentType.Character),
             new DeclaredMenu(MenuIds.PARTY, typeof(IPartyMenu)),
             new DeclaredMenu(MenuIds.PARTY_SELECT, typeof(IPartySelectMenu)),
             new DeclaredMenu(MenuIds.SAVE, typeof(ISaveMenu)),
-            new DeclaredMenu(MenuIds.SHOP, typeof(IShopMenu)),
+            new DeclaredMenu(MenuIds.SHOP, typeof(IShopMenu), MenuArgumentType.Shop),
             new DeclaredMenu(MenuIds.STATUS, typeof(IStatusMenu))
         };
 
@@ -146,13 +147,14 @@ namespace RPGFramework.Menu.Tests
         }
 
         /// <summary>
-        /// The provider's problems, against the framework's menus and any more declared, in a project with no shop.
+        /// The provider's problems, against the framework's menus and any more declared, in a project with no shop and
+        /// nothing else opening a menu.
         /// </summary>
         internal List<string> CheckLayouts(params DeclaredMenu[] more)
         {
             List<string> problems = new List<string>();
 
-            MenuLayoutsCheck.Check(m_Provider, With(more), Array.Empty<string>(), problems);
+            MenuLayoutsCheck.Check(m_Provider, With(more), Array.Empty<string>(), Array.Empty<string>(), problems);
 
             return problems;
         }
@@ -162,7 +164,20 @@ namespace RPGFramework.Menu.Tests
         {
             List<string> problems = new List<string>();
 
-            MenuLayoutsCheck.Check(m_Provider, Framework, shops, problems);
+            MenuLayoutsCheck.Check(m_Provider, Framework, shops, Array.Empty<string>(), problems);
+
+            return problems;
+        }
+
+        /// <summary>
+        /// The provider's problems, against the framework's menus and any more declared, in a project where another
+        /// module opens <paramref name="opened" />, as its editor's <c>IOpenedMenuNames</c> would list it.
+        /// </summary>
+        internal List<string> CheckLayoutsOpenedElsewhere(string opened, params DeclaredMenu[] more)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutsCheck.Check(m_Provider, With(more), Array.Empty<string>(), new[] { opened }, problems);
 
             return problems;
         }

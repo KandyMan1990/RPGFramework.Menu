@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using RPGFramework.Core.Memory;
+using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SubMenus.UI;
 using RPGFramework.Menu.UI;
@@ -12,7 +13,7 @@ namespace RPGFramework.Menu.Editor
 {
     /// <summary>
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
-    /// key and, on the Item menu's, kinds, on the Codex menu's, a category and its page's help, the persistent values its save slot shows, and the party's slots and fields its members show — the
+    /// key and, on the Item menu's, kinds, a menu opened on something an entry cannot give it, on the Codex menu's, a category and its page's help, the persistent values its save slot shows, and the party's slots and fields its members show — the
     /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot, as a
     /// spell slot's outside the magic slot, an equip slot's outside the equip slot, a piece's outside both of the Equip
     /// menu's slots and a codex slot's outside the codex slot and the Codex menu. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
@@ -184,6 +185,13 @@ namespace RPGFramework.Menu.Editor
                 if (opens && !names.IsMenu(entry.Opens))
                 {
                     problems.Add($"{which} opens '{entry.Opens}', which no menu declares");
+                }
+
+                MenuArgumentType argument = opens ? names.ArgumentOf(entry.Opens) : MenuArgumentType.None;
+
+                if (argument != MenuArgumentType.None)
+                {
+                    problems.Add($"{which} opens '{entry.Opens}', which is opened on {OpenedOn(argument)}, but an entry cannot give one: the menu would open on none");
                 }
 
                 if (commands && !names.Declares(menu, entry.Command))
@@ -982,6 +990,19 @@ namespace RPGFramework.Menu.Editor
         internal static string Describe(MenuEntry entry, int index)
         {
             return string.IsNullOrEmpty(entry.name) ? $"{index + 1}" : $"'{entry.name}'";
+        }
+
+        private static string OpenedOn(MenuArgumentType argument)
+        {
+            switch (argument)
+            {
+                case MenuArgumentType.Number:
+                    return "a number";
+                case MenuArgumentType.Character:
+                    return "a character";
+                default:
+                    return "a shop";
+            }
         }
     }
 }

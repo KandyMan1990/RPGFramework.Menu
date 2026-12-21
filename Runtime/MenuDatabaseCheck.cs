@@ -79,6 +79,8 @@ namespace RPGFramework.Menu
         {
             OpenedMenus opened = new OpenedMenus();
 
+            opened.AddAll(OpenedMenus.FindOpenedElsewhere());
+
             foreach (KeyValuePair<ulong, Type> menu in menus.Menus)
             {
                 VisualTreeAsset layout = LayoutOf(provider, menu.Key);

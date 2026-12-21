@@ -4,7 +4,7 @@ using RPGFramework.Menu.SharedTypes.Constants;
 
 namespace RPGFramework.Menu.Tests.Layouts
 {
-    /// <summary>The Save menu's layout not given, though no layout's entry opens it: the field opens it itself.</summary>
+    /// <summary>The Save menu's layout not given, though no layout's entry opens it: a field's script opens it.</summary>
     internal sealed class WhenTheSaveMenuHasNoLayout
     {
         private MenusToCheck m_Menus;
@@ -16,7 +16,7 @@ namespace RPGFramework.Menu.Tests.Layouts
             m_Menus = new MenusToCheck();
             m_Menus.RemoveLayout(MenuIds.SAVE);
 
-            m_Problems = m_Menus.CheckLayouts();
+            m_Problems = m_Menus.CheckLayoutsOpenedElsewhere(MenuIds.SAVE);
         }
 
         [TearDown]

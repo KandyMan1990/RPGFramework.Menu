@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RPGFramework.Core.Editor;
 using RPGFramework.Core.Memory;
 using RPGFramework.Localisation.Editor;
+using RPGFramework.Menu.SharedTypes;
 using UnityEditor;
 using Object = UnityEngine.Object;
 
@@ -87,6 +88,20 @@ namespace RPGFramework.Menu.Editor
             }
 
             return false;
+        }
+
+        /// <summary>What <paramref name="menu" /> is opened on; nothing for a name no menu declares.</summary>
+        internal MenuArgumentType ArgumentOf(string menu)
+        {
+            for (int i = 0; i < m_Menus.Length; i++)
+            {
+                if (m_Menus[i].Name == menu)
+                {
+                    return m_Menus[i].Argument;
+                }
+            }
+
+            return MenuArgumentType.None;
         }
 
         /// <summary>The class of the UI <paramref name="menu" /> is shown by, or null when it cannot be told.</summary>

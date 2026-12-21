@@ -9,6 +9,7 @@ using RPGFramework.Core.Shops;
 using RPGFramework.Core.Spells;
 using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
+using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using UnityEngine.UIElements;
 
@@ -456,7 +457,7 @@ namespace RPGFramework.Menu
     /// what the party carries a row each in pages, each traded for the party's money. <see cref="IShopService" /> holds its
     /// rules.
     /// </summary>
-    [MenuName(MenuIds.SHOP)]
+    [MenuName(MenuIds.SHOP, MenuArgumentType.Shop)]
     public interface IShopMenu : IMenu
     {
         /// <summary>Lists what the shop sells now, for the party to buy.</summary>
@@ -479,7 +480,7 @@ namespace RPGFramework.Menu
     /// letter by letter or in a text field, starting from their own name. Cancel takes the last letter off, and only
     /// <see cref="Confirm" /> leaves, so what opened it can rely on the name being settled.
     /// </summary>
-    [MenuName(MenuIds.NAME_ENTRY)]
+    [MenuName(MenuIds.NAME_ENTRY, MenuArgumentType.Character)]
     public interface INameEntryMenu : IMenu
     {
         /// <summary>Shows the letters of the entry chosen, a <see cref="UI.LetterPage" />.</summary>

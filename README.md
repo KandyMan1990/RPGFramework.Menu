@@ -116,6 +116,12 @@ one, a Bestiary, say:
    public interface IBestiaryMenu : IMenu { }
    ```
 
+   **A menu opened on something says what**, after its name: a number, a character or a shop (`MenuArgumentType`, in
+   Menu.SharedTypes), as the Shop menu is declared `[MenuName(MenuIds.SHOP, MenuArgumentType.Shop)]` and name entry
+   `MenuArgumentType.Character`. Left out, it is opened on nothing. The menu reads the value as it enters, from
+   `IMenuArgsStore`'s `Args.Argument`: the number itself, or the hash of the character's or the shop's name. Another
+   module's editor learns each menu's from Menu.SharedTypes' `IMenuNames`, so it can offer the right value.
+
    **Each command is a method on the interface**, marked `[MenuCommand]` and named by the method, which an entry's
    `command` names (below). It takes nothing, or an `int`: the chosen entry's place among the layout's entries, which
    tells apart two entries naming one command. Declare the class `partial`: Menu's source generator writes its
@@ -186,7 +192,9 @@ one, a Bestiary, say:
 4. **Give the Menu UI Provider its layout**: once the menu is declared, the provider's inspector lists it beside the
    framework's, each with a field for its layout.
 5. **Open it**: an entry naming it in another menu's layout (below), `PushMenu(GameMenus.Bestiary)` from another menu's
-   code, or `new MenuArgs(GameMenus.Bestiary)` in `IMenuArgsStore` from another module, as the field opens the party menu.
+   code, or `new MenuArgs(GameMenus.Bestiary)` in `IMenuArgsStore` from another module, as the field opens the party menu,
+   with its argument second for a menu opened on something, or a field's script, `OPEN_MENU Bestiary`, the argument
+   after the name, which Field's block editor offers as the menu declares it. An entry gives no argument, so it cannot open one of those.
 
 ### An entry of your own
 
@@ -240,8 +248,9 @@ sample's across the top of the party menu, Config and the Item menu, where a row
 
 **The names are checked before a menu opens.** `[MenuName]` is read only in the editor and left out of a player. The
 provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them), a
-missing save slot, and a missing item, magic, equip, equipment or shop slot where the menu using it has a layout. It shows, too, what a layout names that your project does not hold: an entry opening a menu nothing
-declares, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
+missing save slot, and a missing item, magic, equip, equipment or shop slot where the menu using it has a layout. A menu counts as opened where the framework opens it, where an entry opens it, and where another module's editor
+says it opens it (Menu.SharedTypes' `IOpenedMenuNames`). It shows, too, what a layout names that your project does not
+hold: an entry opening a menu nothing declares, or one opened on something, which an entry cannot give, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a save slot showing a value that is not a persistent variable, or a `SaveSlotText` showing one that is not a
 `ULong`; a `PartyMember` showing a slot your `Party` does not hold, a `joined` one a place past your `Roster`'s
@@ -505,7 +514,7 @@ asset, so is a menu it has no layout for.
     everyone in the party is knocked out (0 HP), or a slot is empty that someone in the reserve could fill — unless
     your `PartyMayBeShort` lets a party be short.
 - **Name entry** (`NameEntry`): the player names one character, opened with `MenuArgs.Argument` the hash of their name in
-  your Character Database, as Field's `OPEN_NAME_ENTRY` opens it from a script, so a pet or a summon is named as a member is, its entry there being enough. It always starts
+  your Character Database, as Field's `OPEN_MENU NameEntry` opens it from a script, so a pet or a summon is named as a member is, its entry there being enough. It always starts
   from the character's own name in the player's language. Cancel takes the last letter off, `Finish` moves the cursor to
   Confirm, and **only Confirm leaves**, refusing an empty or blank name with the error sound. The name is kept by
   character in Core's `ChosenNames`; the character's own name, confirmed, is kept as none, so it follows the player's

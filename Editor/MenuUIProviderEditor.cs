@@ -15,6 +15,7 @@ namespace RPGFramework.Menu.Editor
     {
         private DeclaredMenu[]        m_Declared;
         private IReadOnlyList<string> m_Shops;
+        private IReadOnlyList<string> m_OpenedElsewhere;
         private LayoutNames           m_Names;
         private ObjectField[]         m_Layouts;
         private HelpBox               m_Problems;
@@ -26,6 +27,7 @@ namespace RPGFramework.Menu.Editor
 
             m_Declared         = DeclaredMenus.FindAll();
             m_Shops            = MenuLayoutsCheck.FindShops();
+            m_OpenedElsewhere  = OpenedMenus.FindOpenedElsewhere();
             m_Names            = LayoutNames.FindInProject(m_Declared);
             m_Layouts          = new ObjectField[m_Declared.Length];
             m_Problems         = new HelpBox(string.Empty, HelpBoxMessageType.Error);
@@ -130,7 +132,7 @@ namespace RPGFramework.Menu.Editor
 
             List<string> problems = new List<string>();
 
-            MenuLayoutsCheck.Check((MenuUIProvider)target, m_Declared, m_Shops, problems);
+            MenuLayoutsCheck.Check((MenuUIProvider)target, m_Declared, m_Shops, m_OpenedElsewhere, problems);
             MenuLayoutContentsCheck.Check((MenuUIProvider)target, m_Names, problems);
 
             m_Problems.text                  = string.Join("\n", problems);

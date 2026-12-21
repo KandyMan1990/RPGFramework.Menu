@@ -11,7 +11,7 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// Whether a Menu UI Provider holds a layout for every declared menu something opens, under the name it is declared
     /// by, and nothing else: a menu the framework opens itself, one an entry of its layouts opens
-    /// (<see cref="OpenedMenus" />), or the Shop menu where the project has a shop. The names are strings in code and in the asset, so nothing else would notice one
+    /// (<see cref="OpenedMenus" />), one another module opens, or the Shop menu where the project has a shop. The names are strings in code and in the asset, so nothing else would notice one
     /// wrong: the menu would throw only as it opened. What the layouts name is <see cref="MenuLayoutContentsCheck" />'s, checked beside it.
     /// </summary>
     internal static class MenuLayoutsCheck
@@ -26,13 +26,14 @@ namespace RPGFramework.Menu.Editor
                 return;
             }
 
-            DeclaredMenu[]        declared = DeclaredMenus.FindAll();
-            IReadOnlyList<string> shops    = FindShops();
-            LayoutNames           names    = LayoutNames.FindInProject(declared);
+            DeclaredMenu[]        declared  = DeclaredMenus.FindAll();
+            IReadOnlyList<string> shops     = FindShops();
+            IReadOnlyList<string> elsewhere = OpenedMenus.FindOpenedElsewhere();
+            LayoutNames           names     = LayoutNames.FindInProject(declared);
 
             for (int i = 0; i < providers.Count; i++)
             {
-                Check(providers[i], declared, shops, problems);
+                Check(providers[i], declared, shops, elsewhere, problems);
                 MenuLayoutContentsCheck.Check(providers[i], names, problems);
             }
         }
@@ -55,12 +56,23 @@ namespace RPGFramework.Menu.Editor
         /// <summary>The shops of the project's shop database, any of which opens the Shop menu.</summary>
         internal static IReadOnlyList<string> FindShops() => ((IShopNames)new ShopNames()).Names;
 
-        internal static void Check(MenuUIProvider provider, DeclaredMenu[] declared, IReadOnlyList<string> shops, List<string> problems)
+        /// <param name="provider">The provider checked.</param>
+        /// <param name="declared">The declared menus.</param>
+        /// <param name="shops">The shops of the project's shop database.</param>
+        /// <param name="elsewhere">The menus another module opens by name.</param>
+        /// <param name="problems">Where each problem is added.</param>
+        internal static void Check(MenuUIProvider        provider,
+                                   DeclaredMenu[]        declared,
+                                   IReadOnlyList<string> shops,
+                                   IReadOnlyList<string> elsewhere,
+                                   List<string>          problems)
         {
             SerializedObject   serialized = new SerializedObject(provider);
             SerializedProperty layouts    = serialized.FindProperty("m_Layouts");
             string             where      = $"'{provider.name}'";
             OpenedMenus        opened     = OpenedBy(layouts);
+
+            opened.AddAll(elsewhere);
 
             if (shops.Count > 0)
             {
