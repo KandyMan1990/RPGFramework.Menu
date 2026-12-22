@@ -342,7 +342,8 @@ asset, so is a menu it has no layout for.
     memory as New Game does and opens the Debug Room package's room through `DebugMenuOutcomes.DEBUG_ROOM`. The
     entry is added in code, before Quit's or after the last, so your layout needs nothing for it.
   - **Quit** (`command="Quit"`) plays the cancel sound out and quits.
-- **Controls**, opened from Config's Controls button: each control's key and pad button, chosen to rebind by pressing
+- **Controls**, opened from Config's Controls button: each control's key and pad button, by its icon where the screen's
+  Panel Settings have one for it and otherwise by name (Core's README, *Button icons*), chosen to rebind by pressing
   the new one, waiting a few seconds cancelling, a clash swapped, and Reset to defaults. **Its layout lists the
   controls**: a `ControlRow` per control, naming the actions it rebinds as one (`actions="Player/Confirm, UI/Submit"`)
   and, for a direction, its `part` (`up`), with a button per control scheme named for the scheme — add a row for an

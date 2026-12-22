@@ -1028,7 +1028,12 @@ namespace RPGFramework.Menu
 
         string GetScheme(int button);
 
-        void SetControlName(int button, string name);
+        /// <summary>The panel the buttons are drawn on, whose text settings hold the icons they can show.</summary>
+        IPanel Panel { get; }
+
+        /// <param name="button">The button, by its place among them.</param>
+        /// <param name="text">The control it is on, as rich text: its icon or its name.</param>
+        void SetControlText(int button, string text);
 
         /// <summary>Shows or hides the prompt to press the control to bind.</summary>
         void ShowPrompt(bool shown);

@@ -52,7 +52,7 @@ namespace RPGFramework.Menu.SubMenus
 
         protected override Task OnEnterComplete()
         {
-            ShowControlNames();
+            ShowControls();
 
             return base.OnEnterComplete();
         }
@@ -97,7 +97,7 @@ namespace RPGFramework.Menu.SubMenus
             RebindOutcome outcome = await m_RebindingService.RebindAsync(m_MenuUI.GetControl(button), m_MenuUI.GetScheme(button), m_MenuUI.Controls);
 
             m_MenuUI.ShowPrompt(false);
-            ShowControlNames();
+            ShowControls();
             PlaySound(outcome == RebindOutcome.Bound ? m_SystemSounds.Confirm : outcome == RebindOutcome.Refused ? m_SystemSounds.Error : m_SystemSounds.Cancel);
 
             // The press that bound it, still held, is not also a press on the page.
@@ -115,17 +115,17 @@ namespace RPGFramework.Menu.SubMenus
             }
 
             m_RebindingService.ResetAll();
-            ShowControlNames();
+            ShowControls();
             PlaySound(m_SystemSounds.Confirm);
         }
 
-        private void ShowControlNames()
+        private void ShowControls()
         {
             for (int i = 0; i < m_MenuUI.ButtonCount; i++)
             {
-                string name = m_RebindingService.ControlName(m_MenuUI.GetControl(i), m_MenuUI.GetScheme(i));
+                string text = m_RebindingService.ControlText(m_MenuUI.GetControl(i), m_MenuUI.GetScheme(i), m_MenuUI.Panel);
 
-                m_MenuUI.SetControlName(i, name.Length > 0 ? name : NO_CONTROL);
+                m_MenuUI.SetControlText(i, text.Length > 0 ? text : NO_CONTROL);
             }
         }
     }

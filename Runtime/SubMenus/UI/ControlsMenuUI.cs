@@ -29,6 +29,8 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         IReadOnlyList<RebindableControl> IControlsMenuUI.Controls => m_Controls;
 
+        IPanel IControlsMenuUI.Panel => m_UIInstance.panel;
+
         private event Action<int> m_OnControlChosen;
         private event Action      m_OnResetPressed;
 
@@ -56,9 +58,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         string IControlsMenuUI.GetScheme(int button) => m_Buttons[button].name;
 
-        void IControlsMenuUI.SetControlName(int button, string name)
+        void IControlsMenuUI.SetControlText(int button, string text)
         {
-            m_Buttons[button].text = name;
+            m_Buttons[button].text = text;
         }
 
         void IControlsMenuUI.ShowPrompt(bool shown)

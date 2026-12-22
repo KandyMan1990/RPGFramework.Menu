@@ -758,9 +758,35 @@
     margin-right: 40px;
 }
 
-/* The Controls page: a control's name, then its button in each control scheme. */
+/*
+ * The Controls page: a control's name, then its button in each control scheme. The rows share the page's height, so its
+ * title and foot are small to leave them room.
+ */
+#ControlsMenu .rpg-menu-title-area {
+    height: 12%;
+}
+
+#ControlsMenu .rpg-menu-title {
+    font-size: 72px;
+}
+
+#ControlsMenu .rpg-menu-content {
+    font-size: 36px;
+}
+
+#ControlsMenu .rpg-menu-footer {
+    height: 4%;
+}
+
 #ControlsMenu .rpg-menu-buttons {
     width: 80%;
+    margin-top: 1%;
+    margin-bottom: 1%;
+}
+
+/* A button is as high as Core's cursor, higher than its row, so both are set about the row's middle. */
+#ControlsMenu .rpg-menu-setting {
+    align-items: center;
 }
 
 .rpg-menu-control-name {
