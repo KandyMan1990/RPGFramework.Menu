@@ -24,11 +24,11 @@ namespace RPGFramework.Menu
         private readonly IModuleScene          m_ModuleScene;
         private readonly IMenuModule           m_MenuModule;
         private readonly Stack<IMenu>          m_Menus;
-        private readonly VisualElement         m_UIContainer;
 
-        private byte         m_RequestedOutcome;
-        private InputAdapter m_InputAdapter;
-        private bool         m_Entering;
+        private byte          m_RequestedOutcome;
+        private InputAdapter  m_InputAdapter;
+        private VisualElement m_UIContainer;
+        private bool          m_Entering;
 
         public MenuModule(ICoreModule           coreModule,
                           IDIResolver           diResolver,
@@ -48,9 +48,6 @@ namespace RPGFramework.Menu
             m_MenuModule       = this;
             m_Menus            = new Stack<IMenu>();
             m_Entering         = false;
-
-            UIDocument uIDocument = m_ModuleScene.Find<UIDocument>();
-            m_UIContainer = uIDocument.rootVisualElement;
         }
 
         // Core reveals the module once it has entered, so the menus pushed as it enters — the title's language menu on a
@@ -59,6 +56,8 @@ namespace RPGFramework.Menu
         {
             m_InputAdapter = m_ModuleScene.Find<InputAdapter>();
             m_DIResolver.InjectInto(m_InputAdapter);
+
+            m_UIContainer = await m_ModuleScene.FindUIRootAsync();
 
 #if UNITY_EDITOR
             MenuDatabaseCheck.Log(m_MenuDatabase, m_DIResolver.Resolve<IMenuUIProvider>());

@@ -4,9 +4,11 @@ using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SubMenus;
 using RPGFramework.Menu.SubMenus.UI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu
 {
+    [RequireComponent(typeof(PanelRenderer))]
     internal sealed class MenuModuleMonoBehaviour : MonoBehaviour, IModuleBindings
     {
         void IModuleBindings.Bind(IDIContainer sceneContainer)

@@ -33,7 +33,8 @@ it is the same line. The Input System, Unity.Mathematics and Burst come with Uni
 
 Import the **Menu Sample** from the Package Manager. It is a menu scene with:
 
-- a **Menu Module** object (GameObject > RPG Framework > Menu > Menu Module), which binds every menu and its UI;
+- a **Menu Module** object (GameObject > RPG Framework > Menu > Menu Module), which binds every menu and its UI, with
+  the Panel Renderer they are drawn in;
 - an installer binding the UI provider and the transition config;
 - the menus' layouts, in `Layouts/`, with `Menus.uss`, the stylesheet they share, and a UI provider holding them —
   imported, they are your game's own to change;
