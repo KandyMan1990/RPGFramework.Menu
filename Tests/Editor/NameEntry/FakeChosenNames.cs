@@ -14,6 +14,8 @@ namespace RPGFramework.Menu.Tests.NameEntry
 
         int IChosenNameStore.MaximumBytes => throw new NotSupportedException();
 
+        bool IChosenNameStore.TryGetName(ulong character, out string name) => throw new NotSupportedException();
+
         void IChosenNameStore.SetName(ulong character, string name)
         {
             Character = character;
