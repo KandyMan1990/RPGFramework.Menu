@@ -185,6 +185,11 @@ namespace RPGFramework.Menu.SubMenus.UI
             SetInputEnabled(enabled);
         }
 
+        bool IMenuUI.TryFindStep(ulong name, out NavigationMoveEvent.Direction direction)
+        {
+            return m_Selection.TryFindStep(name, out direction);
+        }
+
         void IMenuUI.SetEntryGreyed(int entry, bool greyed)
         {
             m_Entries[entry].EnableInClassList(GREYED_CLASS, greyed);
@@ -437,6 +442,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         protected void Localise()
         {
             LocaliseUI();
+            NameMembers();
 
             m_MarkupService.Attach(m_UIInstance);
 
@@ -498,6 +504,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 m_Choices[i] = m_Entries[i].ToChoice();
                 m_Selection.RegisterChosen(m_Entries[i], () => m_OnEntryChosen?.Invoke(entry));
+                m_Selection.SetName(m_Entries[i], m_Entries[i].ToCursorName());
             }
 
             m_Selection.LinkColumn(m_Entries, true);
@@ -526,6 +533,15 @@ namespace RPGFramework.Menu.SubMenus.UI
                 member.RegisterCallback<FocusInEvent>(ScrollToMember);
 
                 member.focusable = false;
+            }
+        }
+
+        // Named by whom each shows, as they were last shown.
+        private void NameMembers()
+        {
+            for (int i = 0; i < m_Members.Length; i++)
+            {
+                m_Selection.SetName(m_Members[i], m_Members[i].Character);
             }
         }
 

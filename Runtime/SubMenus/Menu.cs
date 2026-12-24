@@ -7,11 +7,12 @@ using RPGFramework.Core.Audio;
 using RPGFramework.Core.Input;
 using RPGFramework.Core.Memory;
 using RPGFramework.Menu.SharedTypes;
+using RPGFramework.Menu.Tutorials;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.SubMenus
 {
-    public abstract class Menu<TMenuUI> : IInputContext, IMenu where TMenuUI : IMenuUI
+    public abstract class Menu<TMenuUI> : IInputContext, IMenu, ICursorMenu where TMenuUI : IMenuUI
     {
         bool IMenu.HidePreviousUIOnSuspend => m_HidePreviousUIOnSuspend;
 
@@ -112,6 +113,11 @@ namespace RPGFramework.Menu.SubMenus
         void IMenu.SetInputEnabled(bool enabled)
         {
             SetInputEnabled(enabled);
+        }
+
+        bool ICursorMenu.TryFindStep(ulong name, out NavigationMoveEvent.Direction direction)
+        {
+            return m_MenuUI.TryFindStep(name, out direction);
         }
 
         protected void SetInputEnabled(bool enabled)

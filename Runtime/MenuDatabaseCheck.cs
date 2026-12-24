@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using RPGFramework.Hashing;
+using RPGFramework.Menu.SharedTypes.Constants;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -44,6 +45,12 @@ namespace RPGFramework.Menu
 
             foreach (KeyValuePair<ulong, Type> menu in menus.Menus)
             {
+                // It has no screen, so declares no name, by which a layout would be asked for.
+                if (menu.Key == MenuIds.Tutorial)
+                {
+                    continue;
+                }
+
                 string name = NameOf(menu.Value, declared);
 
                 if (name == null)

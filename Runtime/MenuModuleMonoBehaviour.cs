@@ -3,16 +3,54 @@ using RPGFramework.DI;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SubMenus;
 using RPGFramework.Menu.SubMenus.UI;
+using RPGFramework.Menu.Tutorials;
 using UnityEngine;
 using UnityEngine.UIElements;
+#if UNITY_EDITOR
+using RPGFramework.Menu.SharedTypes.Constants;
+using RPGFramework.Menu.SharedTypes.Stores;
+#endif
 
 namespace RPGFramework.Menu
 {
     [RequireComponent(typeof(PanelRenderer))]
     internal sealed class MenuModuleMonoBehaviour : MonoBehaviour, IModuleBindings
     {
+#if UNITY_EDITOR
+        private IDIResolver m_Resolver;
+
+        /// <summary>Authoring only. Whether a menu is on screen with the player's input, for a tutorial to be played over.</summary>
+        internal bool CanRehearse
+        {
+            get
+            {
+                MenuModule menus = m_Resolver?.Resolve<IMenuModule>() as MenuModule;
+
+                return menus != null && menus.WaitsForThePlayer;
+            }
+        }
+
+        /// <summary>
+        /// Authoring only. Plays one of <paramref name="tutorials" />, by its name's hash, over the menu on screen, whether the
+        /// file holds it or not.
+        /// </summary>
+        internal void Rehearse(ITutorialDatabase tutorials, ulong tutorial)
+        {
+            TutorialDatabaseLoader loader = m_Resolver.Resolve<ITutorialDatabaseLoader>() as TutorialDatabaseLoader;
+
+            loader.Rehearse(tutorials);
+
+            m_Resolver.Resolve<IMenuArgsStore>().Set(new MenuArgs(MenuIds.Tutorial, tutorial));
+            m_Resolver.Resolve<IMenuModule>().PushMenu(MenuIds.Tutorial).FireAndForget();
+        }
+#endif
+
         void IModuleBindings.Bind(IDIContainer sceneContainer)
         {
+#if UNITY_EDITOR
+            m_Resolver = sceneContainer as IDIResolver;
+#endif
+
             sceneContainer.BindTransientIfNotRegistered<IBeginMenu, BeginMenu>();
             sceneContainer.BindTransientIfNotRegistered<IBeginMenuUI, BeginMenuUI>();
             sceneContainer.BindTransientIfNotRegistered<IConfigMenu, ConfigMenu>();
@@ -42,6 +80,11 @@ namespace RPGFramework.Menu
             sceneContainer.BindTransientIfNotRegistered<IShopMenuUI, ShopMenuUI>();
             sceneContainer.BindTransientIfNotRegistered<ICodexMenu, CodexMenu>();
             sceneContainer.BindTransientIfNotRegistered<ICodexMenuUI, CodexMenuUI>();
+
+            sceneContainer.BindTransientIfNotRegistered<ITutorialMenu, TutorialMenu>();
+            sceneContainer.BindTransientIfNotRegistered<ITutorialWords, TutorialWords>();
+            sceneContainer.BindSingletonIfNotRegistered<ITutorialClock, TutorialClock>();
+            sceneContainer.BindSingletonIfNotRegistered<ITutorialDatabaseLoader, TutorialDatabaseLoader>();
 
             sceneContainer.BindSingletonIfNotRegistered<IChosenMemberStore, ChosenMemberStore>();
             sceneContainer.BindSingletonIfNotRegistered<IMenuDatabase, MenuDatabase>();

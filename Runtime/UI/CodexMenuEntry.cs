@@ -17,5 +17,8 @@ namespace RPGFramework.Menu.UI
         /// <summary>Whether it lists every entry in its place, those not yet known locked, rather than only those known.</summary>
         [UxmlAttribute]
         public bool ShowsLocked { get; set; }
+
+        // Every category's entry runs the same command.
+        private protected override string Purpose => Category;
     }
 }

@@ -11,6 +11,7 @@ using RPGFramework.Core.Store;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SharedTypes.Stores;
+using RPGFramework.Menu.Tutorials;
 using Unity.Mathematics;
 #if UNITY_EDITOR
 using UnityEngine;
@@ -24,15 +25,17 @@ namespace RPGFramework.Menu.SubMenus
 
         protected override bool m_HidePreviousUIOnSuspend => true;
 
-        private readonly ICodexDatabaseLoader m_CodexLoader;
-        private readonly ICodexStateStore     m_States;
-        private readonly IMenuArgsStore       m_ArgsStore;
+        private readonly ICodexDatabaseLoader    m_CodexLoader;
+        private readonly ITutorialDatabaseLoader m_TutorialLoader;
+        private readonly ICodexStateStore        m_States;
+        private readonly IMenuArgsStore          m_ArgsStore;
 
         // The links followed to the page being read.
         private readonly CodexTrail m_Trail;
 
-        private ICodexDatabase m_Codex;
-        private CodexList      m_List;
+        private ICodexDatabase    m_Codex;
+        private ITutorialDatabase m_Tutorials;
+        private CodexList         m_List;
 
         // The listed category's entries in order, each one's state and whether it is known; the first of each in use.
         private CodexEntryDefinition[] m_Entries;
@@ -50,53 +53,58 @@ namespace RPGFramework.Menu.SubMenus
         // The name of the entry or the category it was opened on; 0 for neither.
         private ulong m_OpenedOn;
 
-        public CodexMenu(ICodexMenuUI         codexMenuUI,
-                         IInputRouter         inputRouter,
-                         IMenuModule          menuModule,
-                         ISfxPlayer           sfxPlayer,
-                         ISystemSoundConfig   systemSounds,
-                         IVariableMap         variableMap,
-                         IMemoryService       memoryService,
-                         IChosenMemberStore   chosenMember,
-                         ICodexDatabaseLoader codexLoader,
-                         ICodexStateStore     states,
-                         IMenuArgsStore       argsStore) : base(codexMenuUI,
-                                                                inputRouter,
-                                                                menuModule,
-                                                                sfxPlayer,
-                                                                systemSounds,
-                                                                variableMap,
-                                                                memoryService,
-                                                                chosenMember)
+        public CodexMenu(ICodexMenuUI            codexMenuUI,
+                         IInputRouter            inputRouter,
+                         IMenuModule             menuModule,
+                         ISfxPlayer              sfxPlayer,
+                         ISystemSoundConfig      systemSounds,
+                         IVariableMap            variableMap,
+                         IMemoryService          memoryService,
+                         IChosenMemberStore      chosenMember,
+                         ICodexDatabaseLoader    codexLoader,
+                         ITutorialDatabaseLoader tutorialLoader,
+                         ICodexStateStore        states,
+                         IMenuArgsStore          argsStore) : base(codexMenuUI,
+                                                                   inputRouter,
+                                                                   menuModule,
+                                                                   sfxPlayer,
+                                                                   systemSounds,
+                                                                   variableMap,
+                                                                   memoryService,
+                                                                   chosenMember)
         {
-            m_CodexLoader = codexLoader;
-            m_States      = states;
-            m_ArgsStore   = argsStore;
-            m_Trail       = new CodexTrail();
-            m_Codex       = null;
-            m_List        = null;
-            m_Entries     = Array.Empty<CodexEntryDefinition>();
-            m_EntryStates = Array.Empty<byte>();
-            m_Known       = Array.Empty<bool>();
-            m_Rows        = Array.Empty<CodexRow>();
-            m_Listing     = -1;
-            m_Reading     = null;
-            m_ReadingRow  = NO_ROW;
-            m_OpenedOn    = 0;
+            m_CodexLoader    = codexLoader;
+            m_TutorialLoader = tutorialLoader;
+            m_States         = states;
+            m_ArgsStore      = argsStore;
+            m_Trail          = new CodexTrail();
+            m_Codex          = null;
+            m_Tutorials      = null;
+            m_List           = null;
+            m_Entries        = Array.Empty<CodexEntryDefinition>();
+            m_EntryStates    = Array.Empty<byte>();
+            m_Known          = Array.Empty<bool>();
+            m_Rows           = Array.Empty<CodexRow>();
+            m_Listing        = -1;
+            m_Reading        = null;
+            m_ReadingRow     = NO_ROW;
+            m_OpenedOn       = 0;
 
-            m_MenuUI.OnEntriesFound += OnEntriesFound;
-            m_MenuUI.OnShown        += OnShown;
-            m_MenuUI.OnRowChosen    += OnRowChosen;
-            m_MenuUI.OnPageTurned   += OnPageTurned;
-            m_MenuUI.OnLinkFollowed += OnLinkFollowed;
-            m_MenuUI.OnPageFinished += OnPageFinished;
+            m_MenuUI.OnEntriesFound   += OnEntriesFound;
+            m_MenuUI.OnShown          += OnShown;
+            m_MenuUI.OnRowChosen      += OnRowChosen;
+            m_MenuUI.OnPageTurned     += OnPageTurned;
+            m_MenuUI.OnLinkFollowed   += OnLinkFollowed;
+            m_MenuUI.OnTutorialChosen += OnTutorialChosen;
+            m_MenuUI.OnPageFinished   += OnPageFinished;
         }
 
         // Before the UI enters, which loads the sheets the codex names with its layout's and makes a row for each entry of
         // the longest category.
         protected override async Task OnEnterAsync(Dictionary<string, object> args)
         {
-            m_Codex = await m_CodexLoader.LoadAsync();
+            m_Codex     = await m_CodexLoader.LoadAsync();
+            m_Tutorials = await m_TutorialLoader.LoadAsync();
 
             TakeArgument();
 
@@ -117,8 +125,9 @@ namespace RPGFramework.Menu.SubMenus
         protected override Task OnExitAsync()
         {
             m_Codex.Dispose();
-            m_Codex   = null;
-            m_Reading = null;
+            m_Codex     = null;
+            m_Tutorials = null;
+            m_Reading   = null;
 
             return base.OnExitAsync();
         }
@@ -292,6 +301,14 @@ namespace RPGFramework.Menu.SubMenus
             Open(entry, default, false);
         }
 
+        private void OnTutorialChosen(ulong tutorial)
+        {
+            PlaySound(m_SystemSounds.Confirm);
+
+            m_ArgsStore.Set(new MenuArgs(MenuIds.Tutorial, tutorial));
+            m_MenuModule.PushMenu(MenuIds.Tutorial).FireAndForget();
+        }
+
         private void OnPageFinished()
         {
             PlaySound(m_SystemSounds.Confirm);
@@ -442,7 +459,9 @@ namespace RPGFramework.Menu.SubMenus
 
         private CodexRow Row(CodexEntryDefinition entry, byte state, int number, bool locked)
         {
-            return new CodexRow(entry, state, number, locked, locked ? Array.Empty<CodexParagraph>() : ShownParagraphs(entry, state));
+            return locked
+                       ? new CodexRow(entry, state, number, true, Array.Empty<CodexParagraph>(), 0)
+                       : new CodexRow(entry, state, number, false, ShownParagraphs(entry, state), m_Tutorials.FindFor(entry.Entry));
         }
 
         private CodexParagraph[] ShownParagraphs(CodexEntryDefinition entry, byte state)

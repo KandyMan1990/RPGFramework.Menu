@@ -276,6 +276,8 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             m_Shown[row] = definition;
 
+            m_Selection.SetName(m_Rows[row], item);
+
             m_RowLayouts[row].style.visibility = item == 0 ? Visibility.Hidden : Visibility.Visible;
             m_Rows[row].EnableInClassList(UNUSABLE_CLASS, item != 0 && !(slot < m_Usable.Length && m_Usable[slot]));
 

@@ -286,6 +286,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                 VisualElement cell = cells.At(place);
 
                 m_Selection.RegisterChosen(cell, () => m_OnLetterChosen?.Invoke(letter));
+                m_Selection.SetName(cell, Fnv1a64.Hash(letter));
                 m_Selection.SetNeighbour(cell, NavigationMoveEvent.Direction.Up,    cells.At(grid.Step(place, -1, 0)));
                 m_Selection.SetNeighbour(cell, NavigationMoveEvent.Direction.Down,  cells.At(grid.Step(place, 1, 0)));
                 m_Selection.SetNeighbour(cell, NavigationMoveEvent.Direction.Left,  cells.At(grid.Step(place, 0, -1)));

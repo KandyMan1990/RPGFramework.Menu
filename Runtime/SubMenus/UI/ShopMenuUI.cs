@@ -439,6 +439,8 @@ namespace RPGFramework.Menu.SubMenus.UI
             row.Layout.style.visibility = listed ? Visibility.Visible : Visibility.Hidden;
             row.Element.EnableInClassList(UNUSABLE_CLASS, listed && !m_Listed[index].Offered);
 
+            m_Selection.SetName(row.Element, listed ? m_Listed[index].Goods.Name : 0);
+
             if (!listed)
             {
                 return;

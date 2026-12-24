@@ -293,6 +293,14 @@ namespace RPGFramework.Menu
         /// </summary>
         void EndMemberChoice();
 
+        /// <summary>
+        /// The next press on the shortest way from where the cursor is to what is named <paramref name="name" />: an entry by
+        /// its <c>name</c> in the layout, or without one the menu it opens or its command; a party member by the character;
+        /// and a row by the item, spell, piece, ware, codex entry, equipment slot or letter it shows. None where the cursor is
+        /// there already, and false where no presses lead there.
+        /// </summary>
+        bool TryFindStep(ulong name, out NavigationMoveEvent.Direction direction);
+
         /// <summary>The element focused when the menu opens.</summary>
         VisualElement GetDefaultFocusedElement();
 
@@ -780,6 +788,12 @@ namespace RPGFramework.Menu
         /// Raised as the player follows the link chosen on the page being read, with the name hash of the entry it leads to.
         /// </summary>
         event Action<ulong> OnLinkFollowed;
+
+        /// <summary>
+        /// Raised as the player chooses the line on the page being read that plays its entry's tutorial, with that one's name
+        /// hash. The page is read again from where it was as the menu shows again.
+        /// </summary>
+        event Action<ulong> OnTutorialChosen;
 
         /// <summary>Raised as the player confirms at the end of a page shown on its own, with no link chosen.</summary>
         event Action OnPageFinished;

@@ -12,7 +12,8 @@ namespace RPGFramework.Menu.UI
     /// The entry's text: each of its paragraphs shown now, in order, its picture above its text, scrolled back to the top as
     /// it is shown; nothing for one not yet known. Outside the Codex menu's list it is the page, which takes the cursor to be
     /// read, its help line the text <see cref="Help" /> names, or <see cref="AloneHelp" /> while the entry is shown on its
-    /// own, one of the links in view chosen while it does.
+    /// own, one of the links in view chosen while it does. An entry a tutorial belongs to ends with the line
+    /// <see cref="ShowMeHow" /> names, a link that plays it.
     /// </summary>
     [UxmlElement]
     public sealed partial class CodexText : ScrollView, ICodexSlotElement
@@ -25,7 +26,7 @@ namespace RPGFramework.Menu.UI
         // How near the end counts as there, in the UI's units, as a layout is rounded.
         private const float END_TOLERANCE = 1f;
 
-        // A view per paragraph shown so far, the first m_Shown in use.
+        // A view per paragraph shown so far, the first m_Shown in use, the last of them the tutorial's line where there is one.
         private readonly List<CodexParagraphView> m_Paragraphs;
 
         // Unity tells an element it was laid out only where its layout changed, which another page need not do. This one,
@@ -83,7 +84,16 @@ namespace RPGFramework.Menu.UI
         [UxmlAttribute, LocalisationKey]
         public string AloneHelp { get; set; }
 
-        /// <summary>The name hash of the entry the chosen link leads to; 0 with none chosen.</summary>
+        /// <summary>
+        /// The key, <c>Sheet/Key</c>, of the line that plays the tutorial an entry has; without one no page offers it.
+        /// </summary>
+        [UxmlAttribute, LocalisationKey]
+        public string ShowMeHow { get; set; }
+
+        /// <summary>The name hash of the tutorial the chosen link plays; 0 with none chosen, or one that leads to an entry.</summary>
+        internal ulong Tutorial => m_Chosen == CodexLinks.NONE ? 0 : m_Paragraphs[m_Links[m_Chosen]].Tutorial;
+
+        /// <summary>The name hash of the entry the chosen link leads to; 0 with none chosen, or one that plays a tutorial.</summary>
         internal ulong LeadsTo => m_Chosen == CodexLinks.NONE ? 0 : m_Paragraphs[m_Links[m_Chosen]].LeadsTo;
 
         /// <summary>Where the page is being read.</summary>
@@ -98,31 +108,21 @@ namespace RPGFramework.Menu.UI
 
         void ICodexSlotElement.Show(CodexRow row, ICodexDatabase codex, ILocalisationService localisation)
         {
-            int links = 0;
-
             m_Shown = row.Paragraphs.Count;
 
             for (int i = 0; i < m_Shown; i++)
             {
                 Paragraph(i).Show(row.Paragraphs[i], codex, localisation);
-
-                if (row.Paragraphs[i].LeadsTo != 0)
-                {
-                    links++;
-                }
             }
 
-            m_Links = links == 0 ? Array.Empty<int>() : new int[links];
-            links   = 0;
-
-            for (int i = 0; i < m_Shown; i++)
+            if (row.Tutorial != 0 && !string.IsNullOrEmpty(ShowMeHow))
             {
-                if (row.Paragraphs[i].LeadsTo != 0)
-                {
-                    m_Links[links++] = i;
-                }
+                Paragraph(m_Shown).ShowTutorial(row.Tutorial, localisation.Get(ShowMeHow));
+
+                m_Shown++;
             }
 
+            FindLinks();
             ShowFromTheTop();
         }
 
@@ -133,6 +133,32 @@ namespace RPGFramework.Menu.UI
 
             ShowFromTheTop();
         }
+
+        private void FindLinks()
+        {
+            int links = 0;
+
+            for (int i = 0; i < m_Shown; i++)
+            {
+                if (IsLink(m_Paragraphs[i]))
+                {
+                    links++;
+                }
+            }
+
+            m_Links = links == 0 ? Array.Empty<int>() : new int[links];
+            links   = 0;
+
+            for (int i = 0; i < m_Shown; i++)
+            {
+                if (IsLink(m_Paragraphs[i]))
+                {
+                    m_Links[links++] = i;
+                }
+            }
+        }
+
+        private static bool IsLink(CodexParagraphView paragraph) => paragraph.LeadsTo != 0 || paragraph.Tutorial != 0;
 
         /// <summary>Begins reading the page shown at a place in it, its link chosen where that is in view.</summary>
         internal void Open(CodexPlace place)

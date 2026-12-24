@@ -8,7 +8,7 @@ namespace RPGFramework.Menu.UI
 {
     /// <summary>
     /// One paragraph of a codex entry's page: its picture above its text, either alone where it has only that, classed as a
-    /// link where it leads to an entry.
+    /// link where it leads to an entry; or the line that plays the entry's tutorial, a link too.
     /// </summary>
     internal sealed class CodexParagraphView : VisualElement
     {
@@ -23,12 +23,14 @@ namespace RPGFramework.Menu.UI
         private readonly MarkupLabel           m_Text;
 
         private ulong m_LeadsTo;
+        private ulong m_Tutorial;
 
         internal CodexParagraphView()
         {
-            m_Picture = new CodexParagraphPicture();
-            m_Text    = new MarkupLabel();
-            m_LeadsTo = 0;
+            m_Picture  = new CodexParagraphPicture();
+            m_Text     = new MarkupLabel();
+            m_LeadsTo  = 0;
+            m_Tutorial = 0;
 
             AddToClassList(PARAGRAPH_CLASS);
             m_Picture.AddToClassList(PICTURE_CLASS);
@@ -42,6 +44,9 @@ namespace RPGFramework.Menu.UI
         /// <summary>The name hash of the entry it leads to; 0 for a paragraph that is no link.</summary>
         internal ulong LeadsTo => m_LeadsTo;
 
+        /// <summary>The name hash of the tutorial it plays; 0 for a paragraph of the entry's own.</summary>
+        internal ulong Tutorial => m_Tutorial;
+
         /// <summary>Where it is on the page, once laid out.</summary>
         internal CodexLinkSpan Span => new CodexLinkSpan(layout.yMin, layout.yMax);
 
@@ -50,23 +55,22 @@ namespace RPGFramework.Menu.UI
 
         internal void Show(CodexParagraph paragraph, ICodexDatabase codex, ILocalisationService localisation)
         {
-            bool hasText = paragraph.TextKey != 0;
+            string text = paragraph.TextKey != 0 ? localisation.Get(paragraph.TextKey) : string.Empty;
 
-            m_LeadsTo     = paragraph.LeadsTo;
-            m_Text.markup = hasText ? localisation.Get(paragraph.TextKey) : string.Empty;
+            Show(text, codex.GetPicture(paragraph), paragraph.LeadsTo, 0);
+        }
 
-            m_Text.style.display = hasText ? DisplayStyle.Flex : DisplayStyle.None;
-            style.display        = DisplayStyle.Flex;
-
-            ShowPicture(codex.GetPicture(paragraph));
-            EnableInClassList(LINK_CLASS, m_LeadsTo != 0);
-            SetChosen(false);
+        /// <summary>Shows the line that plays a tutorial.</summary>
+        internal void ShowTutorial(ulong tutorial, string text)
+        {
+            Show(text, null, 0, tutorial);
         }
 
         // Its picture is the codex's, destroyed as the page is left, so it is not kept while hidden.
         internal void Hide()
         {
             m_LeadsTo     = 0;
+            m_Tutorial    = 0;
             style.display = DisplayStyle.None;
 
             ShowPicture(null);
@@ -76,6 +80,20 @@ namespace RPGFramework.Menu.UI
         internal void SetChosen(bool chosen)
         {
             EnableInClassList(CHOSEN_CLASS, chosen);
+        }
+
+        private void Show(string text, Sprite picture, ulong leadsTo, ulong tutorial)
+        {
+            m_LeadsTo     = leadsTo;
+            m_Tutorial    = tutorial;
+            m_Text.markup = text;
+
+            m_Text.style.display = text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            style.display        = DisplayStyle.Flex;
+
+            ShowPicture(picture);
+            EnableInClassList(LINK_CLASS, leadsTo != 0 || tutorial != 0);
+            SetChosen(false);
         }
 
         private void ShowPicture(Sprite picture)

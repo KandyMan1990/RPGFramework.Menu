@@ -194,6 +194,12 @@ one, a Bestiary, say:
        m_Name     = (DynamicLocalisedText)m_UIInstance.Q(NAME).GetBinding("text");
    }
    ```
+
+   **Name the rows the UI makes**, so that a way to one can be found: where a row is filled, `m_Selection.SetName(row, name)`
+   with the hash of what it shows, zero for an empty one, as the Item menu names a row by its item. The layout's entries and
+   party members are named for you: an entry by its `name` in the layout, or without one the menu it opens or its
+   command, and a member by their character. Two entries running one command need a `name` on one of them; the Codex menu's
+   are named by their categories. `IMenuUI.TryFindStep` gives the next press towards a name.
 3. **Bind both, and add the menu to a `MenuDatabase`**, in the menu scene's installer, through its
    `IMenuDatabaseBuilder`. The database starts with the framework's menus; bound as `IMenuDatabase`, which only looks
    menus up, it replaces the one the Menu Module would bind.
@@ -333,6 +339,80 @@ but never declared, or added under another menu's id, is logged, and with a UI p
 asset, so is a menu it has no layout for.
 
 ---
+
+### A tutorial that plays the menus
+
+**A tutorial is a list of steps played on your real menus**: the cursor moves by itself, and a window of words waits at each
+point. The player presses Confirm to read on or Cancel to end it, and nothing else they press does anything.
+
+Write them in the Game Data window's **Tutorials** tab (RPG Framework > Game Data), in one Tutorial Database, its Create
+beside it. Each has a name, the menu it opens and what that menu is opened on, its save, the localisation sheets its words
+are in, and its steps:
+
+| Step | Does |
+| --- | --- |
+| **Words** | shows a message window sized to its text, its top left corner where you put it on a screen 1920 by 1080, with every command a message has: `{Button Confirm}` |
+| **Go To** | moves the cursor to something by name, a press at a time |
+| **Press** | presses Confirm, Cancel, a direction or any other button your menus read, as many times as you say |
+| **Wait** | waits, beyond the usual pace |
+
+```text
+Step 1  Words   TutorialWords/EquipStart
+Step 2  Go To   Weapon
+Step 3  Press   Confirm
+Step 4  Go To   IronSword
+Step 5  Words   TutorialWords/EquipPieces
+Step 6  Press   Cancel, 2 times
+```
+
+- **Go To finds its own way**, so a tutorial still works once an entry has moved or a list has grown. It goes to an entry,
+  a member, an item, a spell, a piece, an equipment slot, a ware, a codex entry or a letter, picked from a list. It reaches
+  only what presses lead to from where the cursor is: to go to something in a list, press Confirm to enter the list first.
+- **Its last presses are the Cancels that leave the menu it opened**, as the tutorial is over when that menu closes, so the
+  player sees the way out.
+- **It plays on a scenario** (RPGFramework.Core's README, *Scenarios*), a made-up save holding whatever it needs to show.
+  The player's own playthrough is put aside, and put back however the tutorial ends: what it buys or wears is undone. The play
+  time and the countdown are held, and the player's settings stay their own.
+- **Time Between Presses**, on the database, is the pace of them all, half a second to begin with.
+- **It cannot open the title, Load, Save, Config, Controls or Language**, which write files or leave the menus, nor go to an
+  entry that does. An item that starts a battle ends it.
+
+**To play one from a field**, a script names it: `RUN_TUTORIAL Equipping`. The script goes on once the tutorial is over.
+
+**To play one from the codex**, give the tutorial a **Codex Entry**. That entry's page then ends in *Show me how*, and a
+tutorial played from anywhere makes its entry known, so the player finds it in the codex from then on, whether they watched
+it to its end or not. One entry has one tutorial.
+
+**To play one from a menu of yours**, set `IMenuArgsStore` to `MenuIds.Tutorial` and the tutorial's name, then open the menus as you would on any
+other menu:
+
+```csharp
+m_ArgsStore.Set(new MenuArgs(MenuIds.Tutorial, Fnv1a64.Hash("Equipping")));
+m_MenuModule.PushMenu(MenuIds.Tutorial).FireAndForget();
+```
+
+It needs no layout and nothing bound. **Export** writes `Tutorials.bin` to StreamingAssets, as a player build does, and stops
+at what it can tell is wrong: a name nothing has, a key no sheet has, a mistake in a text's commands, a sheet left off the
+tutorial's list, a menu it cannot open. It cannot tell whether the cursor will reach something, such as an item the scenario
+does not carry: the editor logs an error naming the tutorial and the step as it plays, and carries on.
+
+**Try it as you write it**, with the buttons in the Tutorials tab. Each plays the tutorial as it is there, exported or not,
+over the first menu that is open and taking input, and starts the game, from the first scene in your build's list, where it is not
+running:
+
+| Button | Does |
+| --- | --- |
+| **Play**, below the steps | plays it as the player will see it |
+| **Play To Here**, on a step | takes the steps before it without their pauses or their words, and stops there until you press Confirm |
+| **Record**, below the steps | takes the steps there are, then gives you the menus, and adds what you press to the steps |
+
+- **Drag the words** on the Game view while they show, however it was played: the step's place follows.
+- **Recording listens to keys or a pad**, not to the mouse. Moving the cursor becomes one *Go To*, for what it comes to rest on;
+  Confirm, Cancel, a number stepped and a page turned become *Press*. It ends as you back out of the last menu, those Cancels
+  recorded with the rest. Then put the words in between.
+- **To record more onto a finished tutorial**, delete the Cancels at its end first, as they close the menus before you are
+  given them.
+- Each thing recorded is a step of its own to undo, and is kept as you leave play mode.
 
 ## How it works
 
@@ -643,6 +723,9 @@ asset, so is a menu it has no layout for.
     categories and its list, as the sample's styles do, and the help line shows the key the `CodexText`'s `alone-help`
     names, `CodexMenu/AloneHelp` in the sample, or its `help` without one. Left and Right do nothing, and Cancel leaves
     for wherever the codex was opened from. Confirm, with no link chosen, scrolls on, and leaves at the end.
+  - **An entry a tutorial belongs to ends in a line that plays it**, *Show me how*, whose text is the key the
+    `CodexText`'s `show-me-how` names, `CodexMenu/ShowMeHow` in the sample. It is chosen and followed as a link is, and
+    the page is there again, where it was, once the tutorial is over (*A tutorial that plays the menus*).
     **It is known from then on**: opening an entry raises it to its Listed From, so the player finds it in its category
     later, and a script asks its state to teach it only once:
 

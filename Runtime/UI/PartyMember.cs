@@ -41,12 +41,16 @@ namespace RPGFramework.Menu.UI
         /// <summary>The roster record of the member it last showed; -1 for no one.</summary>
         internal int Record { get; private set; }
 
+        /// <summary>The character of the member it last showed, as its name's hash; zero for no one.</summary>
+        internal ulong Character { get; private set; }
+
         private readonly PartyMemberElements m_Elements;
 
         public PartyMember()
         {
             m_Elements = new PartyMemberElements(this);
             Record     = -1;
+            Character  = 0;
         }
 
         /// <summary>
@@ -64,6 +68,7 @@ namespace RPGFramework.Menu.UI
             int record = Joined ? JoinedRecord(values, party, false) : Reserve ? JoinedRecord(values, party, true) : SlotRecord(values, Place);
 
             Record           = record;
+            Character        = CharacterIn(values, record);
             style.visibility = record < 0 ? Visibility.Hidden : Visibility.Visible;
 
             m_Elements.Show(values, trial, record, characters, localisation);
@@ -76,9 +81,15 @@ namespace RPGFramework.Menu.UI
         internal void ShowRecord(SavePreview values, int record, ICharacterDatabase characters, ILocalisationService localisation)
         {
             Record           = record;
+            Character        = CharacterIn(values, record);
             style.visibility = Visibility.Visible;
 
             m_Elements.Show(values, null, record, characters, localisation);
+        }
+
+        private static ulong CharacterIn(SavePreview values, int record)
+        {
+            return record < 0 ? 0 : values.Read<ulong>(PartyPaths.Character(record));
         }
 
         private static int SlotRecord(SavePreview values, int slot)

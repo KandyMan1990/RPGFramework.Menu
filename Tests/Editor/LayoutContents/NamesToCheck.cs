@@ -143,7 +143,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         {
             List<string> problems = new List<string>();
 
-            MenuLayoutContentsCheck.CheckCodexTextHelp("Codex", LayoutOf(elements), m_Names, problems);
+            MenuLayoutContentsCheck.CheckCodexTextKeys("Codex", LayoutOf(elements), m_Names, problems);
 
             return problems;
         }

@@ -9,9 +9,13 @@ namespace RPGFramework.Menu.Editor
         private readonly DeclaredMenu[] m_Menus;
         private readonly List<string>   m_Names;
 
-        public DeclaredMenuNames()
+        public DeclaredMenuNames() : this(DeclaredMenus.FindAll())
         {
-            m_Menus = DeclaredMenus.FindAll();
+        }
+
+        internal DeclaredMenuNames(DeclaredMenu[] menus)
+        {
+            m_Menus = menus;
             m_Names = new List<string>(m_Menus.Length);
 
             for (int i = 0; i < m_Menus.Length; i++)

@@ -54,7 +54,7 @@ namespace RPGFramework.Menu.Editor
                 CheckPartySelect(where, ui, instance, names, problems);
                 CheckNameEntry(where, ui, instance, names, problems);
                 CheckCodexCategories(where, ui, instance, problems);
-                CheckCodexTextHelp(where, instance, names, problems);
+                CheckCodexTextKeys(where, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
@@ -917,8 +917,8 @@ namespace RPGFramework.Menu.Editor
             }
         }
 
-        /// <summary>The problems of the help keys of each <see cref="CodexText" /> in <paramref name="layout" />.</summary>
-        internal static void CheckCodexTextHelp(string where, VisualElement layout, LayoutNames names, List<string> problems)
+        /// <summary>The problems of the keys each <see cref="CodexText" /> in <paramref name="layout" /> names.</summary>
+        internal static void CheckCodexTextKeys(string where, VisualElement layout, LayoutNames names, List<string> problems)
         {
             List<CodexText> texts = layout.Query<CodexText>().ToList();
 
@@ -932,6 +932,11 @@ namespace RPGFramework.Menu.Editor
                 if (!string.IsNullOrEmpty(texts[i].AloneHelp))
                 {
                     CheckKey($"{where}: its {nameof(CodexText)}", "alone-help", texts[i].AloneHelp, names, problems);
+                }
+
+                if (!string.IsNullOrEmpty(texts[i].ShowMeHow))
+                {
+                    CheckKey($"{where}: its {nameof(CodexText)}", "show-me-how", texts[i].ShowMeHow, names, problems);
                 }
             }
         }

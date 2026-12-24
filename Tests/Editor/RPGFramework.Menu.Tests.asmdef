@@ -2,9 +2,11 @@
     "name": "RPGFramework.Menu.Tests",
     "rootNamespace": "RPGFramework.Menu.Tests",
     "references": [
+        "RPGFramework.Audio",
         "RPGFramework.Core",
         "RPGFramework.Core.Editor",
         "RPGFramework.Core.SharedTypes",
+        "RPGFramework.DI",
         "RPGFramework.Hashing",
         "RPGFramework.Localisation",
         "RPGFramework.Localisation.Editor",

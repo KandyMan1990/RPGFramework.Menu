@@ -54,7 +54,7 @@
                         <RPGFramework.Menu.UI.CodexState class="rpg-ui-label rpg-codex-entry-state"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <RPGFramework.Menu.UI.CodexText help="CodexMenu/ReadHelp" alone-help="CodexMenu/AloneHelp" class="rpg-codex-text"/>
+                <RPGFramework.Menu.UI.CodexText help="CodexMenu/ReadHelp" alone-help="CodexMenu/AloneHelp" show-me-how="CodexMenu/ShowMeHow" class="rpg-codex-text"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

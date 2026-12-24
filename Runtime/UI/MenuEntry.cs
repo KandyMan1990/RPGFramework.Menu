@@ -79,6 +79,18 @@ namespace RPGFramework.Menu.UI
             return new MenuChoice(HashOf(Opens), HashOf(Command), ChoosesMember, When ?? Array.Empty<string>());
         }
 
+        /// <summary>
+        /// What a way to it is looked for by: its <c>name</c> in the layout, or without one what it does; empty or null for
+        /// neither.
+        /// </summary>
+        internal string CursorName => string.IsNullOrEmpty(name) ? Purpose : name;
+
+        /// <summary><see cref="CursorName" /> hashed, as the cursor's elements are named; zero for none.</summary>
+        internal ulong ToCursorName() => HashOf(CursorName);
+
+        /// <summary>What it does, which tells it from its menu's other entries: the menu it opens, or its command.</summary>
+        private protected virtual string Purpose => string.IsNullOrEmpty(Opens) ? Command : Opens;
+
         private static ulong HashOf(string name)
         {
             return string.IsNullOrEmpty(name) ? 0UL : Fnv1a64.Hash(name);

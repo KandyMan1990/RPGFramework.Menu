@@ -11,7 +11,11 @@ namespace RPGFramework.Menu.Tests
         internal GameMenuUIProvider()
         {
             m_Layouts = new Dictionary<ulong, VisualTreeAsset>();
+            ShopSlot  = null;
         }
+
+        /// <summary>The Shop menu's row, none until it is given one.</summary>
+        internal VisualTreeAsset ShopSlot { get; set; }
 
         internal void Add(ulong menuId, VisualTreeAsset layout)
         {
@@ -30,7 +34,7 @@ namespace RPGFramework.Menu.Tests
 
         VisualTreeAsset IMenuUIProvider.EquipmentSlot => null;
 
-        VisualTreeAsset IMenuUIProvider.ShopSlot => null;
+        VisualTreeAsset IMenuUIProvider.ShopSlot => ShopSlot;
 
         VisualTreeAsset IMenuUIProvider.CodexSlot => null;
     }

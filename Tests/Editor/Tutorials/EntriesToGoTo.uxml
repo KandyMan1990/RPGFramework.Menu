@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <RPGFramework.Menu.UI.MenuEntry opens="Item"/>
+    <RPGFramework.Menu.UI.MenuEntry opens="Config"/>
+    <RPGFramework.Menu.UI.MenuEntry name="UseOnOne" command="Use"/>
+    <RPGFramework.Menu.UI.MenuEntry command="Discard"/>
+    <RPGFramework.Menu.UI.MenuEntry command="Discard"/>
+    <RPGFramework.Menu.UI.LetterPage name="Capitals" letters="Letters/Capitals"/>
+</ui:UXML>

@@ -9,11 +9,15 @@ using RPGFramework.DI;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SharedTypes.Stores;
+using RPGFramework.Menu.Tutorials;
 using UnityEngine.UIElements;
+#if UNITY_EDITOR
+using UnityEngine;
+#endif
 
 namespace RPGFramework.Menu
 {
-    internal sealed class MenuModule : IMenuModule
+    internal sealed class MenuModule : IMenuModule, ITutorialStage
     {
         private readonly ICoreModule           m_CoreModule;
         private readonly IDIResolver           m_DIResolver;
@@ -28,7 +32,16 @@ namespace RPGFramework.Menu
         private byte          m_RequestedOutcome;
         private InputAdapter  m_InputAdapter;
         private VisualElement m_UIContainer;
-        private bool          m_Entering;
+
+        // How many changes are under way, as a menu opened may open another as it enters: only the last to end reveals.
+        private int m_Changes;
+
+        // The tutorial playing, somewhere in the stack; null for none.
+        private ITutorialMenu m_Tutorial;
+
+#if UNITY_EDITOR
+        private bool m_WaitsForThePlayer;
+#endif
 
         public MenuModule(ICoreModule           coreModule,
                           IDIResolver           diResolver,
@@ -47,8 +60,18 @@ namespace RPGFramework.Menu
             m_ModuleScene      = moduleScene;
             m_MenuModule       = this;
             m_Menus            = new Stack<IMenu>();
-            m_Entering         = false;
+            m_Changes          = 0;
+            m_Tutorial         = null;
+
+#if UNITY_EDITOR
+            m_WaitsForThePlayer = false;
+#endif
         }
+
+#if UNITY_EDITOR
+        /// <summary>Authoring only. Whether a menu is on screen with the player's input, no tutorial playing.</summary>
+        internal bool WaitsForThePlayer => m_WaitsForThePlayer;
+#endif
 
         // Core reveals the module once it has entered, so the menus pushed as it enters — the title's language menu on a
         // first launch among them — open under the cover rather than revealing themselves.
@@ -65,29 +88,23 @@ namespace RPGFramework.Menu
 
             MenuArgs args = m_MenuArgsStore.Args;
 
-            m_Entering = true;
+            m_Changes++;
 
             await m_MenuModule.PushMenu(args.MenuId);
 
-            m_Entering = false;
+            m_Changes--;
         }
 
         async Task IModule.OnExitAsync()
         {
-            m_InputAdapter.Disable();
-            SetTopMenuInputEnabled(false);
+            TakeInput();
 
-            while (m_Menus.Count > 0)
-            {
-                IMenu menu = m_Menus.Pop();
-                await menu.OnExitAsync();
-            }
+            await ExitAllAsync();
         }
 
         Task IModule.OnSuspendAsync()
         {
-            m_InputAdapter.Disable();
-            SetTopMenuInputEnabled(false);
+            TakeInput();
 
             return Task.CompletedTask;
         }
@@ -99,18 +116,22 @@ namespace RPGFramework.Menu
 
         void IModule.OnRevealed()
         {
-            SetTopMenuInputEnabled(true);
-            m_InputAdapter.Enable();
+            GiveInput();
         }
 
         // Every menu change covers the screen, swaps the menus and reveals them, as the config says, with no input from
         // the moment it starts until it is revealed: a press during the change would start another.
         async Task IMenuModule.PushMenu(ulong menuId)
         {
-            m_InputAdapter.Disable();
-            SetTopMenuInputEnabled(false);
+#if UNITY_EDITOR
+            if (m_Tutorial != null && TutorialMenus.IsRefused(menuId, out string refused))
+            {
+                Debug.LogError($"{nameof(MenuModule)}::{nameof(IMenuModule.PushMenu)} The tutorial playing opens {refused}, which writes the game's files or leaves the menus, so it was not opened: no tutorial can");
+                return;
+            }
+#endif
 
-            await CoverAsync();
+            await BeginChangeAsync();
 
             Type  menuToPushType = m_MenuDatabase.GetMenuType(menuId);
             IMenu newMenu        = (IMenu)m_DIResolver.Resolve(menuToPushType);
@@ -121,30 +142,51 @@ namespace RPGFramework.Menu
             }
 
             m_Menus.Push(newMenu);
+            m_Tutorial ??= newMenu as ITutorialMenu;
 
             await newMenu.OnEnterAsync(m_UIContainer, menuId);
 
-            if (m_Entering)
-            {
-                return;
-            }
-
-            await RevealAsync();
-
-            SetTopMenuInputEnabled(true);
-            m_InputAdapter.Enable();
+            await EndChangeAsync();
         }
 
         async Task IMenuModule.PopMenu()
         {
-            m_InputAdapter.Disable();
-            SetTopMenuInputEnabled(false);
+            await BeginChangeAsync();
+            await ExitTopAsync();
 
-            await CoverAsync();
+            // The menu a tutorial opened has closed, so it is over, in the same change: it has no screen to go back to.
+            if (m_Tutorial != null && m_Menus.Peek() == m_Tutorial)
+            {
+#if UNITY_EDITOR
+                m_Tutorial.OnMenusGone();
+#endif
+                await ExitTopAsync();
+            }
 
-            IMenu menu = m_Menus.Pop();
-            await menu.OnExitAsync();
+            await ResumeTopAsync();
+        }
 
+        IMenu ITutorialStage.Top => m_Menus.Peek();
+
+        Task ITutorialStage.CloseTutorialAsync()
+        {
+            return CloseTutorialAsync();
+        }
+
+        private async Task CloseTutorialAsync()
+        {
+            await BeginChangeAsync();
+
+            while (m_Tutorial != null)
+            {
+                await ExitTopAsync();
+            }
+
+            await ResumeTopAsync();
+        }
+
+        private async Task ResumeTopAsync()
+        {
             if (!m_Menus.TryPeek(out IMenu newMenu))
             {
                 LeaveModule(m_RequestedOutcome != 0 ? m_RequestedOutcome : MenuOutcomes.CLOSED);
@@ -160,30 +202,103 @@ namespace RPGFramework.Menu
                 return;
             }
 
-            await RevealAsync();
-
-            SetTopMenuInputEnabled(true);
-            m_InputAdapter.Enable();
+            await EndChangeAsync();
         }
 
         // Every menu exits under the cover, so what is revealed is the module beneath, for the change that follows to cover
         // again with a transition of its own: the transition service skips a cover while the screen is already covered.
+        // Nothing a tutorial does leaves the menus, as the save it plays on is not the player's, so there it ends instead.
         async Task IMenuModule.LeaveUncovered(byte outcome)
         {
-            m_InputAdapter.Disable();
-            SetTopMenuInputEnabled(false);
+            if (m_Tutorial != null)
+            {
+#if UNITY_EDITOR
+                m_Tutorial.OnMenusGone();
+#endif
+                await CloseTutorialAsync();
+
+                return;
+            }
+
+            await BeginChangeAsync();
+            await ExitAllAsync();
+            await RevealAsync();
+
+            LeaveModule(outcome);
+        }
+
+        private async Task BeginChangeAsync()
+        {
+            m_Changes++;
+
+            TakeInput();
 
             await CoverAsync();
+        }
 
-            while (m_Menus.Count > 0)
+        private async Task EndChangeAsync()
+        {
+            m_Changes--;
+
+            if (m_Changes > 0)
             {
-                IMenu menu = m_Menus.Pop();
-                await menu.OnExitAsync();
+                return;
             }
 
             await RevealAsync();
 
-            LeaveModule(outcome);
+            GiveInput();
+        }
+
+        private async Task ExitTopAsync()
+        {
+            IMenu menu = m_Menus.Pop();
+
+            await menu.OnExitAsync();
+
+            if (menu == m_Tutorial)
+            {
+                m_Tutorial = null;
+            }
+        }
+
+        private async Task ExitAllAsync()
+        {
+            while (m_Menus.Count > 0)
+            {
+                await ExitTopAsync();
+            }
+        }
+
+        private void TakeInput()
+        {
+            m_InputAdapter.Disable();
+            SetTopMenuInputEnabled(false);
+
+#if UNITY_EDITOR
+            m_WaitsForThePlayer = false;
+#endif
+
+            m_Tutorial?.OnChanging();
+        }
+
+        // While a tutorial plays, the menu on top gets no input but the tutorial's own presses.
+        private void GiveInput()
+        {
+            if (m_Tutorial == null)
+            {
+                SetTopMenuInputEnabled(true);
+                m_InputAdapter.Enable();
+
+#if UNITY_EDITOR
+                m_WaitsForThePlayer = true;
+#endif
+            }
+            else
+            {
+                m_InputAdapter.Enable();
+                m_Tutorial.OnSettled(this);
+            }
         }
 
         private Task CoverAsync()
@@ -212,12 +327,16 @@ namespace RPGFramework.Menu
 
         void IMenuModule.RequestModuleChange(byte outcome)
         {
-            m_RequestedOutcome = outcome;
+            if (m_Tutorial == null)
+            {
+                m_RequestedOutcome = outcome;
+            }
         }
 
         private void LeaveModule(byte outcome)
         {
             m_RequestedOutcome = 0;
+            m_Changes          = 0;
 
             m_CoreModule.RequestModuleChangeAsync(outcome).FireAndForget();
         }

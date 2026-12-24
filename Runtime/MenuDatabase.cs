@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RPGFramework.Menu.SharedTypes.Constants;
+using RPGFramework.Menu.Tutorials;
 
 namespace RPGFramework.Menu
 {
@@ -36,7 +37,8 @@ namespace RPGFramework.Menu
                           { MenuIds.Shop, typeof(IShopMenu) },
                           { MenuIds.PartySelect, typeof(IPartySelectMenu) },
                           { MenuIds.NameEntry, typeof(INameEntryMenu) },
-                          { MenuIds.Codex, typeof(ICodexMenu) }
+                          { MenuIds.Codex, typeof(ICodexMenu) },
+                          { MenuIds.Tutorial, typeof(ITutorialMenu) }
                       };
         }
 

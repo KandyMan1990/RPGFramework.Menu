@@ -325,6 +325,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                 m_SlotList.Add(element);
 
                 m_Selection.RegisterChosen(element, () => m_OnSlotChosen?.Invoke(slot));
+                m_Selection.SetName(element, slots[i].Slot);
 
                 m_SlotRows[i]     = element;
                 m_SlotElements[i] = FindElements<IEquipSlotElement>(layout);
@@ -426,6 +427,8 @@ namespace RPGFramework.Menu.SubMenus.UI
             EquipmentDefinition definition = m_Database.TryGetDefinition(piece, out EquipmentDefinition found) ? found : null;
 
             m_ShownPieces[row] = definition;
+
+            m_Selection.SetName(m_PieceRows[row], piece);
 
             m_PieceLayouts[row].style.visibility = piece == 0 ? Visibility.Hidden : Visibility.Visible;
 

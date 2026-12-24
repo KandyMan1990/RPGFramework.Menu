@@ -99,7 +99,7 @@ namespace RPGFramework.Menu.Editor
             CodexText page  = element as CodexText;
 
             return entry != null ? new[] { entry.Help }
-                 : page != null  ? new[] { page.Help, page.AloneHelp }
+                 : page != null  ? new[] { page.Help, page.AloneHelp, page.ShowMeHow }
                                  : Array.Empty<string>();
         }
 

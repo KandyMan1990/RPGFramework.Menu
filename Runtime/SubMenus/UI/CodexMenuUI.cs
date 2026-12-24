@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.UI;
 using RPGFramework.Hashing;
@@ -43,6 +44,12 @@ namespace RPGFramework.Menu.SubMenus.UI
             remove => m_OnLinkFollowed -= value;
         }
 
+        event Action<ulong> ICodexMenuUI.OnTutorialChosen
+        {
+            add => m_OnTutorialChosen += value;
+            remove => m_OnTutorialChosen -= value;
+        }
+
         event Action ICodexMenuUI.OnPageFinished
         {
             add => m_OnPageFinished += value;
@@ -53,6 +60,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private event Action<int>   m_OnRowChosen;
         private event Action<int>   m_OnPageTurned;
         private event Action<ulong> m_OnLinkFollowed;
+        private event Action<ulong> m_OnTutorialChosen;
         private event Action        m_OnPageFinished;
 
         [LayoutElement(LIST)]
@@ -89,6 +97,11 @@ namespace RPGFramework.Menu.SubMenus.UI
         private CodexRow            m_PageShown;
         private bool                m_HasPage;
 
+        // Where the page was read, and whether on its own, as a tutorial was begun from it; only while that plays.
+        private CodexPlace m_LeftAt;
+        private bool       m_LeftAlone;
+        private bool       m_LeftReading;
+
         // What each row shows, its first m_Listed in use, and the entry whose category it is, whose help the rows show.
         private CodexRow[] m_Shown;
         private int        m_Listed;
@@ -117,6 +130,9 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Text             = null;
             m_PageShown        = default;
             m_HasPage          = false;
+            m_LeftAt           = default;
+            m_LeftAlone        = false;
+            m_LeftReading      = false;
             m_Shown            = Array.Empty<CodexRow>();
             m_Listed           = 0;
             m_Listing          = -1;
@@ -183,19 +199,27 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // A row's layout is cloned per row once the UI is hooked up, after the sheets load, so one is cloned to find its
-        // sheets, beside those the codex's titles and names are in, and the page's two helps.
+        // sheets, beside those the codex's titles and names are in, the page's two helps and the line that plays a tutorial.
         protected override string[] GetSheetNames()
         {
             TemplateContainer slot   = m_UIProvider.CodexSlot.Instantiate();
             string[]          sheets = JoinSheetNames(new LocalisedTexts(m_UIInstance, slot).SheetNames, m_Codex.SheetNames);
             CodexText         text   = m_UIInstance.Q<CodexText>();
 
-            return text == null ? sheets : WithSheetOf(WithSheetOf(sheets, text.Help), text.AloneHelp);
+            if (text == null)
+            {
+                return sheets;
+            }
+
+            sheets = WithSheetOf(sheets, text.Help);
+            sheets = WithSheetOf(sheets, text.AloneHelp);
+
+            return WithSheetOf(sheets, text.ShowMeHow);
         }
 
-        private static string[] WithSheetOf(string[] sheets, string help)
+        private static string[] WithSheetOf(string[] sheets, string key)
         {
-            return string.IsNullOrEmpty(help) ? sheets : JoinSheetNames(sheets, new[] { SheetOf(help) });
+            return string.IsNullOrEmpty(key) ? sheets : JoinSheetNames(sheets, new[] { SheetOf(key) });
         }
 
         protected override void HookupUI()
@@ -209,6 +233,19 @@ namespace RPGFramework.Menu.SubMenus.UI
             LinkCategories();
             FindPage();
             AddRows();
+        }
+
+        // The page lost the cursor, and so was left, as the tutorial hid the menu.
+        protected override Task OnResumeAsync()
+        {
+            if (m_LeftReading)
+            {
+                m_LeftReading = false;
+
+                Read(m_PageShown, m_LeftAt, m_LeftAlone);
+            }
+
+            return Task.CompletedTask;
         }
 
         protected override void OnEnterComplete()
@@ -322,6 +359,8 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             m_RowLayouts[row].style.visibility = listed ? Visibility.Visible : Visibility.Hidden;
 
+            m_Selection.SetName(m_Rows[row], listed ? m_Shown[row].Entry.Entry : 0);
+
             if (!listed)
             {
                 return;
@@ -403,7 +442,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         // On its own, a page with no link to follow is read on to its end, and then finished with.
         private void OnPageSubmitted()
         {
-            if (m_Text.LeadsTo != 0)
+            if (m_Text.LeadsTo != 0 || m_Text.Tutorial != 0)
             {
                 FollowLink();
             }
@@ -415,11 +454,20 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private void FollowLink()
         {
-            ulong entry = m_Text.LeadsTo;
+            ulong entry    = m_Text.LeadsTo;
+            ulong tutorial = m_Text.Tutorial;
 
             if (entry != 0)
             {
                 m_OnLinkFollowed?.Invoke(entry);
+            }
+            else if (tutorial != 0)
+            {
+                m_LeftAt      = m_Text.Place;
+                m_LeftAlone   = IsAlone;
+                m_LeftReading = true;
+
+                m_OnTutorialChosen?.Invoke(tutorial);
             }
         }
 

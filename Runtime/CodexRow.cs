@@ -27,13 +27,17 @@ namespace RPGFramework.Menu
         /// </summary>
         public IReadOnlyList<CodexParagraph> Paragraphs { get; }
 
-        internal CodexRow(CodexEntryDefinition entry, byte state, int number, bool locked, CodexParagraph[] paragraphs)
+        /// <summary>The name's hash of the tutorial belonging to the entry; 0 for none, or where the row is <see cref="Locked" />.</summary>
+        internal ulong Tutorial { get; }
+
+        internal CodexRow(CodexEntryDefinition entry, byte state, int number, bool locked, CodexParagraph[] paragraphs, ulong tutorial)
         {
             Entry      = entry;
             State      = state;
             Number     = number;
             Locked     = locked;
             Paragraphs = paragraphs;
+            Tutorial   = tutorial;
         }
     }
 }

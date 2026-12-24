@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement>
+        <ui:Label name="ShopName">
+            <Bindings>
+                <RPGFramework.Localisation.DynamicLocalisedText property="text" sheet="Shops"/>
+            </Bindings>
+        </ui:Label>
+        <RPGFramework.Menu.UI.MenuEntry command="Buy"/>
+        <RPGFramework.Menu.UI.MenuEntry command="Sell"/>
+        <ui:ScrollView name="Wares" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" style="height: 40px;"/>
+        <ui:Label name="Page"/>
+        <ui:Label name="Pages"/>
+        <ui:Label name="MoneyLabel"/>
+        <ui:VisualElement name="QuantityPanel">
+            <ui:Label name="Quantity"/>
+            <ui:Label name="Total"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
