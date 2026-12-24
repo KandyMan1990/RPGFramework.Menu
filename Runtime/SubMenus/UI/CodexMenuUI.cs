@@ -17,6 +17,13 @@ namespace RPGFramework.Menu.SubMenus.UI
         private const string TOTAL        = "Total";
         private const string LOCKED_CLASS  = "rpg-codex-locked";
         private const string READING_CLASS = "rpg-codex-reading";
+        private const string ALONE_CLASS   = "rpg-codex-alone";
+
+        event Action ICodexMenuUI.OnShown
+        {
+            add => m_OnShown += value;
+            remove => m_OnShown -= value;
+        }
 
         event Action<int> ICodexMenuUI.OnRowChosen
         {
@@ -30,8 +37,23 @@ namespace RPGFramework.Menu.SubMenus.UI
             remove => m_OnPageTurned -= value;
         }
 
-        private event Action<int> m_OnRowChosen;
-        private event Action<int> m_OnPageTurned;
+        event Action<ulong> ICodexMenuUI.OnLinkFollowed
+        {
+            add => m_OnLinkFollowed += value;
+            remove => m_OnLinkFollowed -= value;
+        }
+
+        event Action ICodexMenuUI.OnPageFinished
+        {
+            add => m_OnPageFinished += value;
+            remove => m_OnPageFinished -= value;
+        }
+
+        private event Action        m_OnShown;
+        private event Action<int>   m_OnRowChosen;
+        private event Action<int>   m_OnPageTurned;
+        private event Action<ulong> m_OnLinkFollowed;
+        private event Action        m_OnPageFinished;
 
         [LayoutElement(LIST)]
         private ScrollView m_List;
@@ -59,11 +81,13 @@ namespace RPGFramework.Menu.SubMenus.UI
         private PagedRows             m_PagedRows;
 
         // The page: the codex slot elements outside the list, each also as the element it is, and the first that is a
-        // CodexText, which takes the cursor to be read; the row it shows, -1 for none.
+        // CodexText, which takes the cursor to be read; what it shows, and whether that is anything, as a category may list
+        // nothing.
         private ICodexSlotElement[] m_PageParts;
         private VisualElement[]     m_PagePartElements;
         private CodexText           m_Text;
-        private int                 m_PageRow;
+        private CodexRow            m_PageShown;
+        private bool                m_HasPage;
 
         // What each row shows, its first m_Listed in use, and the entry whose category it is, whose help the rows show.
         private CodexRow[] m_Shown;
@@ -91,7 +115,8 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_PageParts        = Array.Empty<ICodexSlotElement>();
             m_PagePartElements = Array.Empty<VisualElement>();
             m_Text             = null;
-            m_PageRow          = -1;
+            m_PageShown        = default;
+            m_HasPage          = false;
             m_Shown            = Array.Empty<CodexRow>();
             m_Listed           = 0;
             m_Listing          = -1;
@@ -107,7 +132,11 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         bool ICodexMenuUI.CanRead => m_Text != null;
 
+        private bool IsAlone => m_UIInstance.ClassListContains(ALONE_CLASS);
+
         bool ICodexMenuUI.Reading => m_Text != null && m_Text.focusController?.focusedElement == m_Text;
+
+        CodexPlace ICodexMenuUI.Place => m_Text.Place;
 
         void ICodexMenuUI.SetCodex(ICodexDatabase codex, int rows)
         {
@@ -115,7 +144,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_RowCount = rows;
         }
 
-        void ICodexMenuUI.ShowRows(int entry, CodexRow[] rows, int count, int found, int total)
+        void ICodexMenuUI.ShowRows(int entry, CodexRow[] rows, int count, int found, int total, int row)
         {
             Array.Copy(rows, m_Shown, count);
 
@@ -125,9 +154,10 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_TotalCount = total;
 
             m_PagedRows.List(count);
-            m_PageRow = 0;
+
+            SetPage(count > 0, count > 0 ? rows[row] : default);
             Localise();
-            m_PagedRows.ShowPageOf(0);
+            m_PagedRows.ShowPageOf(row);
         }
 
         void ICodexMenuUI.FocusRow(int row)
@@ -140,25 +170,32 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Categories[entry].Focus();
         }
 
-        void ICodexMenuUI.Read(int row)
+        void ICodexMenuUI.Read(int row, CodexPlace place)
         {
-            ShowPage(row);
+            m_PagedRows.ShowPageOf(row);
 
-            m_UIInstance.AddToClassList(READING_CLASS);
+            Read(m_Shown[row], place, false);
+        }
 
-            m_Text.focusable = true;
-            m_Text.Focus();
+        void ICodexMenuUI.ReadAlone(CodexRow page, CodexPlace place)
+        {
+            Read(page, place, true);
         }
 
         // A row's layout is cloned per row once the UI is hooked up, after the sheets load, so one is cloned to find its
-        // sheets, beside those the codex's titles and names are in, and the page's help.
+        // sheets, beside those the codex's titles and names are in, and the page's two helps.
         protected override string[] GetSheetNames()
         {
             TemplateContainer slot   = m_UIProvider.CodexSlot.Instantiate();
             string[]          sheets = JoinSheetNames(new LocalisedTexts(m_UIInstance, slot).SheetNames, m_Codex.SheetNames);
             CodexText         text   = m_UIInstance.Q<CodexText>();
 
-            return text == null || string.IsNullOrEmpty(text.Help) ? sheets : JoinSheetNames(sheets, new[] { SheetOf(text.Help) });
+            return text == null ? sheets : WithSheetOf(WithSheetOf(sheets, text.Help), text.AloneHelp);
+        }
+
+        private static string[] WithSheetOf(string[] sheets, string help)
+        {
+            return string.IsNullOrEmpty(help) ? sheets : JoinSheetNames(sheets, new[] { SheetOf(help) });
         }
 
         protected override void HookupUI()
@@ -174,6 +211,11 @@ namespace RPGFramework.Menu.SubMenus.UI
             AddRows();
         }
 
+        protected override void OnEnterComplete()
+        {
+            m_OnShown?.Invoke();
+        }
+
         protected override void LocaliseUI()
         {
             for (int i = 0; i < m_Rows.Length; i++)
@@ -181,7 +223,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                 ShowRow(i);
             }
 
-            ShowPage(m_PageRow);
+            ShowPage();
 
             m_Found.text = MenuFormat.Number(m_FoundCount, m_LocalisationService);
             m_Total.text = MenuFormat.Number(m_TotalCount, m_LocalisationService);
@@ -192,7 +234,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         // A row's help is that of the entry whose category it lists, and the page's its own.
         protected override MenuHelp GetHelp(VisualElement focused)
         {
-            string help = focused == m_Text                  ? m_Text.Help
+            string help = focused == m_Text                  ? m_Text.HelpFor(IsAlone)
                         : Array.IndexOf(m_Rows, focused) >= 0 ? m_Categories[m_Listing].Help
                                                               : null;
 
@@ -239,7 +281,11 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             m_Text.focusable = false;
             m_Text.RegisterCallback<NavigationMoveEvent>(OnPageMoved, TrickleDown.TrickleDown);
+            m_Text.RegisterCallback<NavigationSubmitEvent>(_ => OnPageSubmitted());
             m_Text.RegisterCallback<FocusOutEvent>(_ => StopReading());
+
+            m_Text.LinkPointedAt += RaiseOnCursorMoved;
+            m_Text.LinkClicked   += FollowLink;
         }
 
         private void AddRows()
@@ -258,7 +304,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                 element.Add(layout);
 
                 m_Selection.RegisterChosen(element, () => m_OnRowChosen?.Invoke(row));
-                element.RegisterCallback<FocusInEvent>(_ => ShowPage(row));
+                element.RegisterCallback<FocusInEvent>(_ => ShowPageOf(m_Shown[row]));
 
                 m_Rows[i]         = element;
                 m_RowLayouts[i]   = layout;
@@ -294,53 +340,108 @@ namespace RPGFramework.Menu.SubMenus.UI
                 }
                 else
                 {
-                    elements[i].Show(shown.Entry, shown.State, shown.Number, m_Codex, m_LocalisationService);
+                    elements[i].Show(shown, m_Codex, m_LocalisationService);
                 }
             }
         }
 
-        // The page follows the row the cursor is on; nothing listed, it shows nothing. A page longer than any before it has
-        // new labels to read.
-        private void ShowPage(int row)
+        // The page follows the row the cursor is on.
+        private void ShowPageOf(CodexRow row)
         {
-            bool listed = row >= 0 && row < m_Listed;
+            SetPage(true, row);
+            ShowPage();
+        }
 
-            m_PageRow = row;
+        // The pictures of the page left go before the next is shown, as the two may show the same one; a page shown again,
+        // as its row is chosen, keeps its own.
+        private void SetPage(bool hasPage, CodexRow page)
+        {
+            if (m_HasPage && m_PageShown.Entry != page.Entry)
+            {
+                m_Codex.ReleasePictures(m_PageShown.Entry);
+            }
 
+            m_HasPage   = hasPage;
+            m_PageShown = page;
+        }
+
+        // Nothing listed, it shows nothing. A page longer than any before it has new labels to read.
+        private void ShowPage()
+        {
             for (int i = 0; i < m_PageParts.Length; i++)
             {
-                m_PagePartElements[i].style.visibility = listed ? Visibility.Visible : Visibility.Hidden;
+                m_PagePartElements[i].style.visibility = m_HasPage ? Visibility.Visible : Visibility.Hidden;
 
-                if (!listed)
+                if (!m_HasPage || m_PageShown.Locked)
                 {
-                    continue;
-                }
-
-                CodexRow shown = m_Shown[row];
-
-                if (shown.Locked)
-                {
-                    m_PageParts[i].ShowLocked(shown.Number, m_LocalisationService);
+                    m_PageParts[i].ShowLocked(m_PageShown.Number, m_LocalisationService);
                 }
                 else
                 {
-                    m_PageParts[i].Show(shown.Entry, shown.State, shown.Number, m_Codex, m_LocalisationService);
+                    m_PageParts[i].Show(m_PageShown, m_Codex, m_LocalisationService);
                 }
 
                 m_MarkupService.Attach(m_PagePartElements[i]);
             }
         }
 
-        // Up and down scroll a line, left and right turn the page; the scroll view's own scroll, a page at a time, never runs.
+        private void Read(CodexRow page, CodexPlace place, bool alone)
+        {
+            ShowPageOf(page);
+
+            m_UIInstance.AddToClassList(READING_CLASS);
+            m_UIInstance.EnableInClassList(ALONE_CLASS, alone);
+
+            m_Text.focusable = true;
+            m_Text.Focus();
+            m_Text.Open(place);
+
+            // A link leaves the cursor on the page, whose help may be the other one now.
+            ShowHelp();
+        }
+
+        // On its own, a page with no link to follow is read on to its end, and then finished with.
+        private void OnPageSubmitted()
+        {
+            if (m_Text.LeadsTo != 0)
+            {
+                FollowLink();
+            }
+            else if (IsAlone && !m_Text.ScrollOn())
+            {
+                m_OnPageFinished?.Invoke();
+            }
+        }
+
+        private void FollowLink()
+        {
+            ulong entry = m_Text.LeadsTo;
+
+            if (entry != 0)
+            {
+                m_OnLinkFollowed?.Invoke(entry);
+            }
+        }
+
+        private void MoveOnPage(int by)
+        {
+            if (m_Text.Move(by))
+            {
+                RaiseOnCursorMoved();
+            }
+        }
+
+        // Up and down go to the next link in view or scroll a line, left and right turn the page; the scroll view's own
+        // scroll, a page at a time, never runs.
         private void OnPageMoved(NavigationMoveEvent evt)
         {
             switch (evt.direction)
             {
                 case NavigationMoveEvent.Direction.Up:
-                    m_Text.ScrollLines(-1);
+                    MoveOnPage(-1);
                     break;
                 case NavigationMoveEvent.Direction.Down:
-                    m_Text.ScrollLines(1);
+                    MoveOnPage(1);
                     break;
                 case NavigationMoveEvent.Direction.Left:
                     m_OnPageTurned?.Invoke(-1);
@@ -357,8 +458,10 @@ namespace RPGFramework.Menu.SubMenus.UI
         private void StopReading()
         {
             m_UIInstance.RemoveFromClassList(READING_CLASS);
+            m_UIInstance.RemoveFromClassList(ALONE_CLASS);
 
             m_Text.focusable = false;
+            m_Text.Close();
         }
     }
 }

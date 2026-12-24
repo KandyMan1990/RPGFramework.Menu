@@ -442,6 +442,12 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             new LocalisedTexts(m_UIInstance).Show(m_LocalisationService);
 
+            ShowHelp();
+        }
+
+        /// <summary>Shows the focused element's help again, for what it says having changed while it kept the cursor.</summary>
+        private protected void ShowHelp()
+        {
             ShowHelp(m_UIInstance.focusController?.focusedElement as VisualElement);
         }
 
@@ -467,6 +473,12 @@ namespace RPGFramework.Menu.SubMenus.UI
         protected void RaiseOnBackButtonPressed()
         {
             m_OnBackButtonPressed?.Invoke();
+        }
+
+        /// <summary>For a cursor the UI moves itself, outside the scope its elements are linked in.</summary>
+        private protected void RaiseOnCursorMoved()
+        {
+            m_OnCursorMoved?.Invoke();
         }
 
         private void OnSelectionMoved()

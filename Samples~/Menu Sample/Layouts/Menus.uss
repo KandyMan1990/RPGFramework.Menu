@@ -870,12 +870,14 @@
 }
 
 .rpg-codex-number {
+    flex-shrink: 0;
     width: 96px;
     margin-right: 24px;
     -unity-text-align: middle-right;
 }
 
 .rpg-codex-picture {
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
     margin-right: 24px;
@@ -906,7 +908,8 @@
 
 /*
  * An entry's page, beside the list: its picture, title and state, then its text, framed, which takes the cursor to be
- * read, the frame lit while it does. Up and down scroll it a line, left and right turn to the entry before or after.
+ * read, the frame lit while it does. Up and down go to the next link in view or scroll a line, left and right turn to the
+ * entry before or after.
  */
 .rpg-codex-entry {
     width: 44%;
@@ -916,6 +919,7 @@
 
 .rpg-codex-entry-heading {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     height: 128px;
     margin-bottom: 16px;
@@ -951,7 +955,53 @@
     border-color: rgb(255, 221, 0);
 }
 
-.rpg-ui-label.rpg-codex-paragraph {
+.rpg-codex-paragraph {
+    flex-shrink: 0;
     margin-bottom: 24px;
+}
+
+.rpg-ui-label.rpg-codex-paragraph-text {
     white-space: normal;
+}
+
+/* A picture is its own size, or as wide as the text where that is less. */
+.rpg-codex-paragraph-picture {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-bottom: 16px;
+}
+
+/* A link: room at its left for the cursor, drawn there on the one chosen. */
+.rpg-codex-link {
+    justify-content: center;
+    min-height: 64px;
+    padding-left: 72px;
+    margin-bottom: 8px;
+    background-position-x: left;
+    background-position-y: center;
+    background-size: 64px 64px;
+    background-repeat: no-repeat;
+}
+
+.rpg-codex-link .rpg-codex-paragraph-text {
+    color: rgb(122, 190, 255);
+}
+
+.rpg-codex-link-chosen {
+    background-image: url("project://database/Packages/com.rpgframework.core/Runtime/UI/right.png?fileID=2800000&guid=5e7b180264754214a907ba761d020a48&type=3#right");
+}
+
+/* An entry a link leads to whose category the layout does not list: its page by itself. */
+.rpg-codex-alone .rpg-codex-categories {
+    visibility: hidden;
+}
+
+.rpg-codex-alone .rpg-codex-list-area {
+    display: none;
+}
+
+.rpg-codex-alone .rpg-codex-entry {
+    flex-grow: 1;
+    width: auto;
+    margin-left: 0;
 }

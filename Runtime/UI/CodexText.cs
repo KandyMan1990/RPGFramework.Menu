@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
 using RPGFramework.Core.Databases;
-using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using Unity.Mathematics;
 using UnityEngine;
@@ -9,101 +9,302 @@ using UnityEngine.UIElements;
 namespace RPGFramework.Menu.UI
 {
     /// <summary>
-    /// The entry's text: a marked-up label for each of its paragraphs its state shows, in order, scrolled back to the top as
+    /// The entry's text: each of its paragraphs shown now, in order, its picture above its text, scrolled back to the top as
     /// it is shown; nothing for one not yet known. Outside the Codex menu's list it is the page, which takes the cursor to be
-    /// read, its help line the text <see cref="Help" /> names.
+    /// read, its help line the text <see cref="Help" /> names, or <see cref="AloneHelp" /> while the entry is shown on its
+    /// own, one of the links in view chosen while it does.
     /// </summary>
     [UxmlElement]
     public sealed partial class CodexText : ScrollView, ICodexSlotElement
     {
-        private const string LABEL_CLASS     = "rpg-ui-label";
-        private const string PARAGRAPH_CLASS = "rpg-codex-paragraph";
+        // How much wider m_LaidOut grows at a time, many pixels on the smallest window as a layout is rounded to whole ones,
+        // and how wide before it starts again.
+        private const float WIDER  = 64f;
+        private const float WIDEST = 1024f;
 
-        // A label per paragraph shown so far, the first m_Shown in use.
-        private readonly List<MarkupLabel> m_Paragraphs;
+        // How near the end counts as there, in the UI's units, as a layout is rounded.
+        private const float END_TOLERANCE = 1f;
+
+        // A view per paragraph shown so far, the first m_Shown in use.
+        private readonly List<CodexParagraphView> m_Paragraphs;
+
+        // Unity tells an element it was laid out only where its layout changed, which another page need not do. This one,
+        // never seen, is made another width each time a page is opened, so it is told whatever the page holds.
+        private readonly VisualElement m_LaidOut;
 
         private int m_Shown;
 
+        // The page's links, by their places among its paragraphs, the one chosen, and whether the page is being read.
+        private int[] m_Links;
+        private int   m_Chosen;
+        private bool  m_Reading;
+
+        // Where the page is to be opened, once it is laid out.
+        private CodexPlace m_OpenAt;
+        private bool       m_Opening;
+
+        /// <summary>The player chose another link by the pointer.</summary>
+        internal event Action LinkPointedAt;
+
+        /// <summary>The player clicked a link, now the one chosen.</summary>
+        internal event Action LinkClicked;
+
         public CodexText() : base(ScrollViewMode.Vertical)
         {
-            m_Paragraphs = new List<MarkupLabel>();
+            m_Paragraphs = new List<CodexParagraphView>();
+            m_LaidOut    = new VisualElement { pickingMode = PickingMode.Ignore };
             m_Shown      = 0;
+            m_Links      = Array.Empty<int>();
+            m_Chosen     = CodexLinks.NONE;
+            m_Reading    = false;
+            m_OpenAt     = default;
+            m_Opening    = false;
 
             verticalScrollerVisibility   = ScrollerVisibility.Hidden;
             horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+
+            m_LaidOut.style.position = Position.Absolute;
+            m_LaidOut.style.width    = 0f;
+
+            hierarchy.Add(m_LaidOut);
+
+            m_LaidOut.RegisterCallback<GeometryChangedEvent>(_ => OnLaidOut());
+            verticalScroller.valueChanged += _ => OnScrolled();
         }
 
         /// <summary>The key, <c>Sheet/Key</c>, of the help line's text while the page is read.</summary>
         [UxmlAttribute, LocalisationKey]
         public string Help { get; set; }
 
-        void ICodexSlotElement.Show(CodexEntryDefinition entry, byte state, int number, ICodexDatabase codex, ILocalisationService localisation)
+        /// <summary>
+        /// The key, <c>Sheet/Key</c>, of the help line's text while the page is read on its own, opened by its name; without
+        /// one it is <see cref="Help" />'s.
+        /// </summary>
+        [UxmlAttribute, LocalisationKey]
+        public string AloneHelp { get; set; }
+
+        /// <summary>The name hash of the entry the chosen link leads to; 0 with none chosen.</summary>
+        internal ulong LeadsTo => m_Chosen == CodexLinks.NONE ? 0 : m_Paragraphs[m_Links[m_Chosen]].LeadsTo;
+
+        /// <summary>Where the page is being read.</summary>
+        internal CodexPlace Place => new CodexPlace(scrollOffset.y, m_Chosen);
+
+        /// <summary>The key of the help line's text while the page is read, on its own or beside its category's list.</summary>
+        internal string HelpFor(bool alone) => alone && !string.IsNullOrEmpty(AloneHelp) ? AloneHelp : Help;
+
+        private float End => math.max(0f, contentContainer.layout.height - contentViewport.layout.height);
+
+        private CodexLinkSpan View => new CodexLinkSpan(scrollOffset.y, scrollOffset.y + contentViewport.layout.height);
+
+        void ICodexSlotElement.Show(CodexRow row, ICodexDatabase codex, ILocalisationService localisation)
         {
-            IReadOnlyList<CodexParagraph> paragraphs = entry.Paragraphs;
+            int links = 0;
 
-            m_Shown = 0;
+            m_Shown = row.Paragraphs.Count;
 
-            for (int i = 0; i < paragraphs.Count; i++)
+            for (int i = 0; i < m_Shown; i++)
             {
-                if (paragraphs[i].Shows(state))
+                Paragraph(i).Show(row.Paragraphs[i], codex, localisation);
+
+                if (row.Paragraphs[i].LeadsTo != 0)
                 {
-                    Paragraph(m_Shown++).markup = localisation.Get(paragraphs[i].TextKey);
+                    links++;
                 }
             }
 
-            HideTheRest();
+            m_Links = links == 0 ? Array.Empty<int>() : new int[links];
+            links   = 0;
+
+            for (int i = 0; i < m_Shown; i++)
+            {
+                if (row.Paragraphs[i].LeadsTo != 0)
+                {
+                    m_Links[links++] = i;
+                }
+            }
+
+            ShowFromTheTop();
         }
 
         void ICodexSlotElement.ShowLocked(int number, ILocalisationService localisation)
         {
             m_Shown = 0;
+            m_Links = Array.Empty<int>();
 
-            HideTheRest();
+            ShowFromTheTop();
+        }
+
+        /// <summary>Begins reading the page shown at a place in it, its link chosen where that is in view.</summary>
+        internal void Open(CodexPlace place)
+        {
+            m_Reading = true;
+            m_Opening = true;
+            m_OpenAt  = place;
+
+            m_LaidOut.style.width = m_LaidOut.style.width.value.value % WIDEST + WIDER;
+        }
+
+        /// <summary>Ends reading: no link is chosen until the page is opened again.</summary>
+        internal void Close()
+        {
+            m_Reading = false;
+            m_Opening = false;
+
+            Choose(CodexLinks.NONE);
         }
 
         /// <summary>
-        /// Scrolls the text by <paramref name="lines" /> lines of its first paragraph, down for more than 0, no further
-        /// than its top or its end, which the scroller's own range does not hold to.
+        /// Moves to the next link in view, down the page for a <paramref name="by" /> above 0 and up it for one below, or
+        /// scrolls a line where there is none; whether it moved to a link.
         /// </summary>
-        internal void ScrollLines(int lines)
+        internal bool Move(int by)
         {
-            if (m_Shown == 0)
+            int next = CodexLinks.Next(Spans(), m_Chosen, by, View);
+
+            if (next == CodexLinks.NONE)
+            {
+                ScrollLines(by);
+
+                return false;
+            }
+
+            Choose(next);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Scrolls on by what the page shows, but for a line to read on from; false at its end, with nothing more to show.
+        /// </summary>
+        internal bool ScrollOn()
+        {
+            if (m_Shown == 0 || scrollOffset.y >= End - END_TOLERANCE)
+            {
+                return false;
+            }
+
+            float line = m_Paragraphs[0].LineHeight;
+
+            ScrollTo(scrollOffset.y + math.max(line, contentViewport.layout.height - line));
+
+            return true;
+        }
+
+        // No further than its top or its end, which the scroller's own range does not hold to.
+        private void ScrollLines(int lines)
+        {
+            if (m_Shown > 0)
+            {
+                ScrollTo(scrollOffset.y + lines * m_Paragraphs[0].LineHeight);
+            }
+        }
+
+        private void ScrollTo(float y)
+        {
+            scrollOffset = new Vector2(scrollOffset.x, math.clamp(y, 0f, End));
+        }
+
+        private void OnLaidOut()
+        {
+            if (!m_Opening)
             {
                 return;
             }
 
-            Vector2 line = m_Paragraphs[0].MeasureTextSize("A", 0, MeasureMode.Undefined, 0, MeasureMode.Undefined);
-            float   end  = math.max(0f, contentContainer.layout.height - contentViewport.layout.height);
-            float   to   = math.clamp(scrollOffset.y + lines * line.y, 0f, end);
+            m_Opening = false;
 
-            scrollOffset = new Vector2(scrollOffset.x, to);
+            ScrollTo(m_OpenAt.Scroll);
+            Choose(CodexLinks.Keep(Spans(), m_OpenAt.Link, View));
         }
 
-        private MarkupLabel Paragraph(int index)
+        // By a direction or the wheel.
+        private void OnScrolled()
+        {
+            if (m_Reading && !m_Opening)
+            {
+                Choose(CodexLinks.Keep(Spans(), m_Chosen, View));
+            }
+        }
+
+        private void OnPointedAt(int paragraph)
+        {
+            int link = Array.IndexOf(m_Links, paragraph);
+
+            if (!m_Reading || link < 0 || link == m_Chosen)
+            {
+                return;
+            }
+
+            Choose(link);
+
+            LinkPointedAt?.Invoke();
+        }
+
+        private void OnClicked(int paragraph)
+        {
+            int link = Array.IndexOf(m_Links, paragraph);
+
+            if (!m_Reading || link < 0)
+            {
+                return;
+            }
+
+            Choose(link);
+
+            LinkClicked?.Invoke();
+        }
+
+        private void Choose(int link)
+        {
+            if (m_Chosen != CodexLinks.NONE)
+            {
+                m_Paragraphs[m_Links[m_Chosen]].SetChosen(false);
+            }
+
+            m_Chosen = link;
+
+            if (m_Chosen != CodexLinks.NONE)
+            {
+                m_Paragraphs[m_Links[m_Chosen]].SetChosen(true);
+            }
+        }
+
+        private CodexLinkSpan[] Spans()
+        {
+            CodexLinkSpan[] spans = new CodexLinkSpan[m_Links.Length];
+
+            for (int i = 0; i < spans.Length; i++)
+            {
+                spans[i] = m_Paragraphs[m_Links[i]].Span;
+            }
+
+            return spans;
+        }
+
+        private CodexParagraphView Paragraph(int index)
         {
             if (index == m_Paragraphs.Count)
             {
-                MarkupLabel label = new MarkupLabel();
+                CodexParagraphView paragraph = new CodexParagraphView();
 
-                label.AddToClassList(LABEL_CLASS);
-                label.AddToClassList(PARAGRAPH_CLASS);
+                paragraph.RegisterCallback<PointerEnterEvent>(_ => OnPointedAt(index));
+                paragraph.RegisterCallback<ClickEvent>(_ => OnClicked(index));
 
-                Add(label);
-                m_Paragraphs.Add(label);
+                Add(paragraph);
+                m_Paragraphs.Add(paragraph);
             }
 
-            MarkupLabel paragraph = m_Paragraphs[index];
-
-            paragraph.style.display = DisplayStyle.Flex;
-
-            return paragraph;
+            return m_Paragraphs[index];
         }
 
-        private void HideTheRest()
+        // The links are another page's from here on, each shown unchosen.
+        private void ShowFromTheTop()
         {
+            m_Chosen = CodexLinks.NONE;
+
             for (int i = m_Shown; i < m_Paragraphs.Count; i++)
             {
-                m_Paragraphs[i].style.display = DisplayStyle.None;
+                m_Paragraphs[i].Hide();
             }
 
             scrollOffset = Vector2.zero;

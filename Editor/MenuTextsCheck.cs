@@ -27,16 +27,19 @@ namespace RPGFramework.Menu.Editor
             {
                 VisualElement element = elements[i];
                 MarkupLabel   label   = element as MarkupLabel;
-                string        help    = HelpOf(element);
+                string[]      helps   = HelpsOf(element);
 
                 if (element.ClassListContains(HELP_LINE_CLASS) && label == null)
                 {
                     problems.Add($"{where}: its help line, of the class {HELP_LINE_CLASS}, is a {element.GetType().Name}, so shows nothing: make it a {nameof(MarkupLabel)}");
                 }
 
-                if (!string.IsNullOrEmpty(help))
+                for (int j = 0; j < helps.Length; j++)
                 {
-                    CheckMarkup($"{where}: the help '{help}'", help, sheets, texts, problems);
+                    if (!string.IsNullOrEmpty(helps[j]))
+                    {
+                        CheckMarkup($"{where}: the help '{helps[j]}'", helps[j], sheets, texts, problems);
+                    }
                 }
 
                 bindings.Clear();
@@ -90,12 +93,14 @@ namespace RPGFramework.Menu.Editor
             }
         }
 
-        private static string HelpOf(VisualElement element)
+        private static string[] HelpsOf(VisualElement element)
         {
             MenuEntry entry = element as MenuEntry;
             CodexText page  = element as CodexText;
 
-            return entry != null ? entry.Help : page?.Help;
+            return entry != null ? new[] { entry.Help }
+                 : page != null  ? new[] { page.Help, page.AloneHelp }
+                                 : Array.Empty<string>();
         }
 
         // The sheets a menu loads with its layout: its localised texts' and its help's.
@@ -106,7 +111,12 @@ namespace RPGFramework.Menu.Editor
 
             for (int i = 0; i < elements.Count; i++)
             {
-                sheets.Add(SheetOf(HelpOf(elements[i])));
+                string[] helps = HelpsOf(elements[i]);
+
+                for (int j = 0; j < helps.Length; j++)
+                {
+                    sheets.Add(SheetOf(helps[j]));
+                }
 
                 bindings.Clear();
                 elements[i].GetBindingInfos(bindings);

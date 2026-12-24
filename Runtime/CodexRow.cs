@@ -1,8 +1,12 @@
+using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 
 namespace RPGFramework.Menu
 {
-    /// <summary>One row of the Codex menu's list: an entry of the category it lists, or a place not yet known.</summary>
+    /// <summary>
+    /// One of the codex's entries as the Codex menu shows it now, on a row of its list or on the page being read, or a
+    /// place in a category not yet known.
+    /// </summary>
     public readonly struct CodexRow
     {
         /// <summary>The entry, shown only where the row is not <see cref="Locked" />.</summary>
@@ -17,12 +21,19 @@ namespace RPGFramework.Menu
         /// <summary>Whether the entry is not yet known, the row showing its number alone.</summary>
         public bool Locked { get; }
 
-        internal CodexRow(CodexEntryDefinition entry, byte state, int number, bool locked)
+        /// <summary>
+        /// Those of the entry's paragraphs shown now, in order: its state among theirs, their variables all holding and,
+        /// for a link, the entry it leads to known; none where the row is <see cref="Locked" />.
+        /// </summary>
+        public IReadOnlyList<CodexParagraph> Paragraphs { get; }
+
+        internal CodexRow(CodexEntryDefinition entry, byte state, int number, bool locked, CodexParagraph[] paragraphs)
         {
-            Entry  = entry;
-            State  = state;
-            Number = number;
-            Locked = locked;
+            Entry      = entry;
+            State      = state;
+            Number     = number;
+            Locked     = locked;
+            Paragraphs = paragraphs;
         }
     }
 }

@@ -20,6 +20,11 @@
                     <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Bestiary"/>
                 </Bindings>
             </RPGFramework.Menu.UI.CodexMenuEntry>
+            <RPGFramework.Menu.UI.CodexMenuEntry category="Tutorials" command="List" help="CodexMenu/TutorialsHelp" text="Tutorials">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Tutorials"/>
+                </Bindings>
+            </RPGFramework.Menu.UI.CodexMenuEntry>
         </ui:VisualElement>
         <RPGFramework.Core.UI.MarkupLabel name="HelpLine" class="rpg-ui-label rpg-help-line"/>
         <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
@@ -49,7 +54,7 @@
                         <RPGFramework.Menu.UI.CodexState class="rpg-ui-label rpg-codex-entry-state"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <RPGFramework.Menu.UI.CodexText help="CodexMenu/ReadHelp" class="rpg-codex-text"/>
+                <RPGFramework.Menu.UI.CodexText help="CodexMenu/ReadHelp" alone-help="CodexMenu/AloneHelp" class="rpg-codex-text"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

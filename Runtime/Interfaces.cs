@@ -169,11 +169,10 @@ namespace RPGFramework.Menu
     public interface ICodexSlotElement
     {
         /// <summary>
-        /// Shows <paramref name="entry" />, as <paramref name="codex" /> defines it, in <paramref name="state" />, and
-        /// <paramref name="number" />, its place in its category counting from 1, its text in
+        /// Shows the entry <paramref name="row" /> holds, as <paramref name="codex" /> defines it, its text in
         /// <paramref name="localisation" />'s language.
         /// </summary>
-        void Show(CodexEntryDefinition entry, byte state, int number, ICodexDatabase codex, ILocalisationService localisation);
+        void Show(CodexRow row, ICodexDatabase codex, ILocalisationService localisation);
 
         /// <summary>
         /// Shows a place whose entry is not yet known, <paramref name="number" /> in its category counting from 1, its
@@ -424,14 +423,12 @@ namespace RPGFramework.Menu
     }
 
     /// <summary>
-    /// The Equip menu: what a party member wears, a row a slot, each changed from a list of what they could wear there,
-    /// moving to the previous or next member. <see cref="IEquipService" /> holds its rules.
-    /// </summary>
-    /// <summary>
     /// The Codex menu: the codex's entries by category — a journal, a quest log, a bestiary — each of its layout's
-    /// <see cref="UI.CodexMenuEntry" />s listing one, in pages.
+    /// <see cref="UI.CodexMenuEntry" />s listing one, in pages. Its menu's argument
+    /// (<see cref="SharedTypes.MenuArgs.Argument" />) may name an entry, which is made known and shown on its own, or the
+    /// category to list first.
     /// </summary>
-    [MenuName(MenuIds.CODEX)]
+    [MenuName(MenuIds.CODEX, MenuArgumentType.CodexEntry)]
     public interface ICodexMenu : IMenu
     {
         /// <summary>Lists the category the entry names, the cursor moving to its first row.</summary>
@@ -440,6 +437,10 @@ namespace RPGFramework.Menu
         void List(int entry);
     }
 
+    /// <summary>
+    /// The Equip menu: what a party member wears, a row a slot, each changed from a list of what they could wear there,
+    /// moving to the previous or next member. <see cref="IEquipService" /> holds its rules.
+    /// </summary>
     [MenuName(MenuIds.EQUIP)]
     public interface IEquipMenu : IMenu
     {
@@ -766,11 +767,22 @@ namespace RPGFramework.Menu
     /// </summary>
     public interface ICodexMenuUI : IMenuUI
     {
+        /// <summary>Raised as the UI first shows, the cursor on its first entry, before a frame of it is drawn.</summary>
+        event Action OnShown;
+
         /// <summary>Raised with a row's place in the list as the player chooses it.</summary>
         event Action<int> OnRowChosen;
 
         /// <summary>Raised as the player turns the page being read, -1 to the entry before and 1 to the one after.</summary>
         event Action<int> OnPageTurned;
+
+        /// <summary>
+        /// Raised as the player follows the link chosen on the page being read, with the name hash of the entry it leads to.
+        /// </summary>
+        event Action<ulong> OnLinkFollowed;
+
+        /// <summary>Raised as the player confirms at the end of a page shown on its own, with no link chosen.</summary>
+        event Action OnPageFinished;
 
         /// <summary>The row the cursor is on; -1 while it is on anything else.</summary>
         int FocusedRow { get; }
@@ -796,9 +808,10 @@ namespace RPGFramework.Menu
         /// <summary>
         /// Lists the first <paramref name="count" /> of <paramref name="rows" />, the category of the entry at
         /// <paramref name="entry" />, whose help the rows show, with <paramref name="found" />, how many of its entries are
-        /// known, of <paramref name="total" />. It shows the first page; a cursor on a row no longer listed leaves it.
+        /// known, of <paramref name="total" />. It shows the page of the list <paramref name="row" /> is on, and that row's
+        /// entry; a cursor on a row no longer listed leaves it.
         /// </summary>
-        void ShowRows(int entry, CodexRow[] rows, int count, int found, int total);
+        void ShowRows(int entry, CodexRow[] rows, int count, int found, int total, int row);
 
         /// <summary>Moves the cursor to a listed row.</summary>
         void FocusRow(int row);
@@ -812,11 +825,21 @@ namespace RPGFramework.Menu
         /// <summary>Whether the cursor is on the page, reading.</summary>
         bool Reading { get; }
 
+        /// <summary>Where the page is being read, for the menu to come back to.</summary>
+        CodexPlace Place { get; }
+
         /// <summary>
-        /// Shows a listed row's entry on the page and moves the cursor to its <see cref="UI.CodexText" />, the root classed
-        /// <c>rpg-codex-reading</c> until the cursor leaves it.
+        /// Shows a listed row's entry on the page, at a place in it, and moves the cursor to its
+        /// <see cref="UI.CodexText" />, the root classed <c>rpg-codex-reading</c> until the cursor leaves it.
         /// </summary>
-        void Read(int row);
+        void Read(int row, CodexPlace place);
+
+        /// <summary>
+        /// As <see cref="Read" />, for an entry shown on its own, opened by its name or of a category the layout does not
+        /// list: the root is classed <c>rpg-codex-alone</c> too, for a layout to hide its categories and list. With no link
+        /// chosen, a submit scrolls the page on, and at its end raises <see cref="OnPageFinished" />.
+        /// </summary>
+        void ReadAlone(CodexRow page, CodexPlace place);
     }
 
     /// <summary>

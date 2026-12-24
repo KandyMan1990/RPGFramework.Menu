@@ -27,7 +27,7 @@ namespace RPGFramework.Menu.Tests
         internal static readonly DeclaredMenu[] Framework =
         {
             new DeclaredMenu(MenuIds.BEGIN, typeof(IBeginMenu)),
-            new DeclaredMenu(MenuIds.CODEX, typeof(ICodexMenu)),
+            new DeclaredMenu(MenuIds.CODEX, typeof(ICodexMenu), MenuArgumentType.CodexEntry),
             new DeclaredMenu(MenuIds.CONFIG, typeof(IConfigMenu)),
             new DeclaredMenu(MenuIds.CONTROLS, typeof(IControlsMenu)),
             new DeclaredMenu(MenuIds.EQUIP, typeof(IEquipMenu)),

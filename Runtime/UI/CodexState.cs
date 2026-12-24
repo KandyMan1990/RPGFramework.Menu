@@ -11,9 +11,9 @@ namespace RPGFramework.Menu.UI
     [UxmlElement]
     public sealed partial class CodexState : Label, ICodexSlotElement
     {
-        void ICodexSlotElement.Show(CodexEntryDefinition entry, byte state, int number, ICodexDatabase codex, ILocalisationService localisation)
+        void ICodexSlotElement.Show(CodexRow row, ICodexDatabase codex, ILocalisationService localisation)
         {
-            ulong key = codex.GetCategory(entry.Category).GetStateKey(state);
+            ulong key = codex.GetCategory(row.Entry.Category).GetStateKey(row.State);
 
             text = key == 0 ? string.Empty : localisation.Get(key);
         }

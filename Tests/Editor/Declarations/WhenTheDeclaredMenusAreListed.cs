@@ -42,6 +42,14 @@ namespace RPGFramework.Menu.Tests.Declarations
         }
 
         [Test]
+        public void ThenTheCodexIsOpenedOnACodexEntry()
+        {
+            m_Names.TryGetArgument(MenuIds.CODEX, out MenuArgumentType argument);
+
+            Assert.AreEqual(MenuArgumentType.CodexEntry, argument);
+        }
+
+        [Test]
         public void ThenTheSaveMenuIsOpenedOnNothing()
         {
             Assert.IsTrue(m_Names.TryGetArgument(MenuIds.SAVE, out MenuArgumentType argument));

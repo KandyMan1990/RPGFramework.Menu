@@ -198,7 +198,8 @@ namespace RPGFramework.Menu.Editor
 
                 MenuArgumentType argument = opens ? names.ArgumentOf(entry.Opens) : MenuArgumentType.None;
 
-                if (argument != MenuArgumentType.None)
+                // The codex may be opened on nothing.
+                if (argument != MenuArgumentType.None && argument != MenuArgumentType.CodexEntry)
                 {
                     problems.Add($"{which} opens '{entry.Opens}', which is opened on {OpenedOn(argument)}, but an entry cannot give one: open it from a field's script with OPEN_MENU, or from a menu of your own, which sets IMenuArgsStore before it pushes it");
                 }
@@ -926,6 +927,11 @@ namespace RPGFramework.Menu.Editor
                 if (!string.IsNullOrEmpty(texts[i].Help))
                 {
                     CheckKey($"{where}: its {nameof(CodexText)}", "help", texts[i].Help, names, problems);
+                }
+
+                if (!string.IsNullOrEmpty(texts[i].AloneHelp))
+                {
+                    CheckKey($"{where}: its {nameof(CodexText)}", "alone-help", texts[i].AloneHelp, names, problems);
                 }
             }
         }

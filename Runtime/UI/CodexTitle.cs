@@ -8,9 +8,9 @@ namespace RPGFramework.Menu.UI
     [UxmlElement]
     public sealed partial class CodexTitle : Label, ICodexSlotElement
     {
-        void ICodexSlotElement.Show(CodexEntryDefinition entry, byte state, int number, ICodexDatabase codex, ILocalisationService localisation)
+        void ICodexSlotElement.Show(CodexRow row, ICodexDatabase codex, ILocalisationService localisation)
         {
-            text = localisation.Get(entry.TitleKey);
+            text = localisation.Get(row.Entry.TitleKey);
         }
 
         void ICodexSlotElement.ShowLocked(int number, ILocalisationService localisation)

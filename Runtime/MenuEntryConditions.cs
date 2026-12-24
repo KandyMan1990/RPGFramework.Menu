@@ -6,8 +6,8 @@ using RPGFramework.Core.SharedTypes;
 namespace RPGFramework.Menu
 {
     /// <summary>
-    /// Whether an entry's variables hold, or a shop's ware's: Bools the game's scripts keep, read as the menu opens and
-    /// resumes.
+    /// Whether an entry's variables hold, or a shop's ware's or a codex paragraph's: Bools the game's scripts keep, read as
+    /// the menu opens and resumes.
     /// </summary>
     internal static class MenuEntryConditions
     {
@@ -33,7 +33,7 @@ namespace RPGFramework.Menu
 
             if (problem != null)
             {
-                throw new InvalidOperationException($"A menu entry, or a shop's ware, {problem}");
+                throw new InvalidOperationException($"A menu entry, a shop's ware or a codex's paragraph {problem}");
             }
 #endif
             return memoryService.ReadBool(variable.Bank, (ushort)variable.Offset);

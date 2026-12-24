@@ -11,9 +11,9 @@ namespace RPGFramework.Menu.UI
     [UxmlElement]
     public sealed partial class CodexNumber : Label, ICodexSlotElement
     {
-        void ICodexSlotElement.Show(CodexEntryDefinition entry, byte state, int number, ICodexDatabase codex, ILocalisationService localisation)
+        void ICodexSlotElement.Show(CodexRow row, ICodexDatabase codex, ILocalisationService localisation)
         {
-            text = MenuFormat.Number(number, localisation);
+            text = MenuFormat.Number(row.Number, localisation);
         }
 
         void ICodexSlotElement.ShowLocked(int number, ILocalisationService localisation)

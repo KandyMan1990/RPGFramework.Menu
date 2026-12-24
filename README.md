@@ -125,10 +125,11 @@ one, a Bestiary, say:
        : base(uiProvider, localisationService, markupService) { }
    ```
 
-   **A menu opened on something says what**, after its name: a number, a character or a shop (`MenuArgumentType`, in
-   Menu.SharedTypes), as the Shop menu is declared `[MenuName(MenuIds.SHOP, MenuArgumentType.Shop)]` and name entry
-   `MenuArgumentType.Character`. Left out, it is opened on nothing. The menu reads the value as it enters, from
-   `IMenuArgsStore`'s `Args.Argument`: the number itself, or the hash of the character's or the shop's name. Another
+   **A menu opened on something says what**, after its name: a number, a character, a shop or a page of the codex
+   (`MenuArgumentType`, in Menu.SharedTypes), as the Shop menu is declared
+   `[MenuName(MenuIds.SHOP, MenuArgumentType.Shop)]` and name entry `MenuArgumentType.Character`. Left out, it is opened on
+   nothing, as one declared `MenuArgumentType.CodexEntry` may be too. The menu reads the value as it enters, from
+   `IMenuArgsStore`'s `Args.Argument`: the number itself, or the hash of the name picked. Another
    module's editor learns each menu's from Menu.SharedTypes' `IMenuNames`, so it can offer the right value.
 
    **Each command is a method on the interface**, marked `[MenuCommand]` and named by the method, which an entry's
@@ -220,7 +221,8 @@ one, a Bestiary, say:
    code, or `new MenuArgs(GameMenus.Bestiary)` in `IMenuArgsStore` from another module, as the field opens the party menu,
    with its argument second for a menu opened on something, or a field's script, `OPEN_MENU Bestiary`, the argument
    after the name, which Field's block editor offers as the menu declares it. An entry gives no argument: a menu opened
-   on something is opened from a script, or from a menu of your own, which sets `IMenuArgsStore` first (step 2).
+   on something is opened from a script, or from a menu of your own, which sets `IMenuArgsStore` first (step 2). The
+   Codex, which may be opened on nothing, an entry opens as it does any other.
 
 ### An entry of your own
 
@@ -599,7 +601,7 @@ asset, so is a menu it has no layout for.
     The layout needs a `TextField` named `NameField` in an element named `TypingPanel`, which the sample's styles lay
     over the whole menu, so the pointer reaches nothing beneath.
   - **A `ChosenMember`**, if you place one, shows who is being named: their portrait.
-- **Codex**: a journal, a quest log, a bestiary — each a category of your Codex Database (RPGFramework.Core's README,
+- **Codex**: a journal, a quest log, a bestiary, tutorials — each a category of your Codex Database (RPGFramework.Core's README,
   *The codex*), its entries listed as scripts and battles make them known. The sample's party menu opens it.
   - **Each category is an entry**, a **`CodexMenuEntry`** with `command="List"`, its `category` picked from your Codex
     Database, a row across the top in the sample. It opens on the first's list, the cursor on the entries; choosing one
@@ -618,16 +620,45 @@ asset, so is a menu it has no layout for.
     a locked row.
   - **An entry's page** is the same elements placed in the Codex layout outside its list, which show the entry of the
     row the cursor is on, so a layout can put them beside the list, as the sample does. **`CodexText`** shows its text:
-    a `MarkupLabel` per paragraph its state shows, in order, classed `rpg-codex-paragraph`, in a scroll view of its own, so
-    a paragraph can colour a word or show a button.
+    each paragraph shown now, in order, classed `rpg-codex-paragraph`, in a scroll view of its own. A paragraph's text is
+    a `MarkupLabel` (`rpg-codex-paragraph-text`), so it can colour a word or show a button. Its picture is above that
+    (`rpg-codex-paragraph-picture`), a pixel to a unit in the sample's styles, or as wide as the text where that is less;
+    a width or a height you give it sets the other.
+  - **A paragraph that leads to another entry is a link**, classed `rpg-codex-link`, and `rpg-codex-link-chosen` while it
+    is the one chosen. It shows only while the entry it leads to is known, so it appears by itself as that entry does.
   - **Choosing a known row reads it**: the cursor moves to the page's `CodexText`, the menu classed
     `rpg-codex-reading`, so a layout can show the page over the list in place of beside it, and the help line shows the
-    key its `help` names (the sample's `CodexMenu/ReadHelp`). Up and Down scroll a line; Left and Right turn to the
-    known entry before or after, wrapping, passing over locked ones, with the cursor's sound; Cancel goes back to the row
-    of the entry last read. A layout with no `CodexText` reads nothing, and choosing a row plays the error sound.
-  - **Anything else is an element of your own** implementing `ICodexSlotElement`, whose `Show` is handed the entry,
-    its state, its number and the codex, so a bestiary can show a turning model in place of a picture, and whose
-    `ShowLocked` is handed only the number, for a place not yet known. In a row or on the page.
+    key its `help` names (the sample's `CodexMenu/ReadHelp`). The page opens with its first link chosen, if that is in
+    view. Up and Down go to the next link in view, or scroll a line where there is none, and a link scrolled out of view
+    is no longer chosen; Left and Right turn to the known entry before or after, wrapping, passing over locked ones. Each
+    but a scroll plays the cursor's sound. A layout with no `CodexText` reads nothing, and choosing a row plays the error
+    sound.
+  - **Confirm follows the chosen link**, as does a click on one, and Cancel goes back: to the page the last link was
+    followed from, scrolled as it was, that link chosen, and so on back to the row the player began to read from, or the
+    one last turned to. An entry of another category has that category listed. Where your layout lists no such category,
+    the entry is shown on its own (below).
+  - **Open it at an entry**, as a tutorial is taught: `OPEN_MENU Codex Shops` in a field's script, or, from another
+    menu, `new MenuArgs(MenuIds.Codex, Fnv1a64.Hash("Shops"))` in `IMenuArgsStore` before you push it. The entry is
+    **shown on its own**, the menu classed `rpg-codex-alone` as well as `rpg-codex-reading`, so a layout can hide its
+    categories and its list, as the sample's styles do, and the help line shows the key the `CodexText`'s `alone-help`
+    names, `CodexMenu/AloneHelp` in the sample, or its `help` without one. Left and Right do nothing, and Cancel leaves
+    for wherever the codex was opened from. Confirm, with no link chosen, scrolls on, and leaves at the end.
+    **It is known from then on**: opening an entry raises it to its Listed From, so the player finds it in its category
+    later, and a script asks its state to teach it only once:
+
+    ```
+    GET_CODEX_STATE Shops $ShopsTaught
+    IF_BYTE $ShopsTaught == 0
+        OPEN_MENU Codex Shops
+    END_IF
+    ```
+
+  - **Open it at a category** the same way, `OPEN_MENU Codex Tutorials`: it is the one listed first, the cursor on its
+    entry. The layout must have an entry for it.
+  - **Anything else is an element of your own** implementing `ICodexSlotElement`, whose `Show` is handed a
+    `CodexRow` — the entry, its state, its number and its paragraphs shown now — and the codex, so a bestiary can show a
+    turning model in place of a picture, and whose `ShowLocked` is handed only the number, for a place not yet known. In a
+    row or on the page. The codex lets a paragraph's picture go as its page is left, so keep none past the next `Show`.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
   new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
