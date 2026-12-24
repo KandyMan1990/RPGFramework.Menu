@@ -28,6 +28,10 @@ namespace RPGFramework.Menu.Tests.Shops
 
         ulong IGoodsDefinition.Kind => 0;
 
+        long IGoodsDefinition.FirstArgument => 0;
+
+        long IGoodsDefinition.SecondArgument => 0;
+
         uint IGoodsDefinition.Price => m_Price;
 
         uint IGoodsDefinition.SellPrice => m_SellPrice;

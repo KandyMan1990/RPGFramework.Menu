@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RPGFramework.Core.Input;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using Unity.Mathematics;
@@ -44,8 +45,8 @@ namespace RPGFramework.Menu.SubMenus.UI
         [LayoutElement(PROMPT)]
         private VisualElement m_Prompt;
 
-        public ControlsMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService)
-            : base(uiProvider, localisationService)
+        public ControlsMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
+            : base(uiProvider, localisationService, markupService)
         {
             m_Controls   = Array.Empty<RebindableControl>();
             m_Buttons    = Array.Empty<TextElement>();

@@ -4,6 +4,7 @@
     "references": [
         "RPGFramework.Core",
         "RPGFramework.Core.Editor",
+        "RPGFramework.Localisation",
         "RPGFramework.Localisation.Editor",
         "RPGFramework.Menu",
         "RPGFramework.Menu.SharedTypes"

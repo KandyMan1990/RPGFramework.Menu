@@ -1,5 +1,6 @@
 using System;
 using RPGFramework.Core.Databases;
+using RPGFramework.Core.UI;
 using RPGFramework.Hashing;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
@@ -71,7 +72,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private int        m_FoundCount;
         private int        m_TotalCount;
 
-        public CodexMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService) : base(uiProvider, localisationService)
+        public CodexMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService) : base(uiProvider, localisationService, markupService)
         {
             m_List             = null;
             m_Page             = null;
@@ -189,7 +190,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // A row's help is that of the entry whose category it lists, and the page's its own.
-        protected override string GetHelp(VisualElement focused)
+        protected override MenuHelp GetHelp(VisualElement focused)
         {
             string help = focused == m_Text                  ? m_Text.Help
                         : Array.IndexOf(m_Rows, focused) >= 0 ? m_Categories[m_Listing].Help
@@ -298,7 +299,8 @@ namespace RPGFramework.Menu.SubMenus.UI
             }
         }
 
-        // The page follows the row the cursor is on; nothing listed, it shows nothing.
+        // The page follows the row the cursor is on; nothing listed, it shows nothing. A page longer than any before it has
+        // new labels to read.
         private void ShowPage(int row)
         {
             bool listed = row >= 0 && row < m_Listed;
@@ -324,6 +326,8 @@ namespace RPGFramework.Menu.SubMenus.UI
                 {
                     m_PageParts[i].Show(shown.Entry, shown.State, shown.Number, m_Codex, m_LocalisationService);
                 }
+
+                m_MarkupService.Attach(m_PagePartElements[i]);
             }
         }
 

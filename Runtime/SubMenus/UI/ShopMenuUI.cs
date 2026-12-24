@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using Unity.Mathematics;
@@ -108,8 +109,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         public ShopMenuUI(IMenuUIProvider      uiProvider,
                           ILocalisationService localisationService,
+                          IMarkupService       markupService,
                           ICharacterDatabase   characters,
-                          IPartyStore          party) : base(uiProvider, localisationService)
+                          IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_ShopName        = null;
             m_MoneyLabel      = null;
@@ -334,7 +336,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // A row's help is what its goods are, and stays while how many of them is asked.
-        protected override string GetHelp(VisualElement focused)
+        protected override MenuHelp GetHelp(VisualElement focused)
         {
             int row = focused == m_QuantityPanel ? m_AskedRow : RowOf(focused);
 
@@ -343,9 +345,14 @@ namespace RPGFramework.Menu.SubMenus.UI
                 return string.Empty;
             }
 
-            ulong key = m_Listed[row].Goods.DescriptionKey;
+            IGoodsDefinition goods = m_Listed[row].Goods;
 
-            return key == 0 ? string.Empty : m_LocalisationService.Get(key);
+            if (goods.DescriptionKey == 0)
+            {
+                return string.Empty;
+            }
+
+            return new MenuHelp(m_LocalisationService.Get(goods.DescriptionKey), goods.FirstArgument, goods.SecondArgument);
         }
 
         // The row the cursor is on, or how many of which or whom for is asked; -1 for none.

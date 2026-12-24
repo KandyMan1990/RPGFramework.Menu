@@ -117,6 +117,14 @@ one, a Bestiary, say:
    public interface IBestiaryMenu : IMenu { }
    ```
 
+   The UI's constructor passes its base your layouts, the text and Core's `IMarkupService`, which reads the layout's help
+   line and any other `MarkupLabel` (below):
+
+   ```csharp
+   public BestiaryMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
+       : base(uiProvider, localisationService, markupService) { }
+   ```
+
    **A menu opened on something says what**, after its name: a number, a character or a shop (`MenuArgumentType`, in
    Menu.SharedTypes), as the Shop menu is declared `[MenuName(MenuIds.SHOP, MenuArgumentType.Shop)]` and name entry
    `MenuArgumentType.Character`. Left out, it is opened on nothing. The menu reads the value as it enters, from
@@ -260,9 +268,40 @@ Load away, is an edit to the layout and nothing else:
 
 ### A help line
 
-Put a label of the class **`rpg-help-line`** in a menu's layout, and it shows the `help` of the entry the cursor is on,
-in the player's language, empty for an entry with none. A layout without one shows no help. `Menus.uss` places the
-sample's across the top of the party menu, Config and the Item menu, where a row's help is its item's description.
+Put a **`MarkupLabel`** (RPGFramework.Core's) of the class **`rpg-help-line`** in a menu's layout, and it shows the `help`
+of the entry the cursor is on, in the player's language, empty for an entry with none. A layout without one shows no help.
+`Menus.uss` places the sample's across the top of the party menu, Config and the Item menu, where a row's help is its
+item's description.
+
+```xml
+<RPGFramework.Core.UI.MarkupLabel name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+```
+
+### Buttons, colours and numbers in a menu's text
+
+**A help line's text, a codex entry's paragraphs and any `MarkupLabel` you place** read the commands a message does
+(RPGFramework.Core's README, *Marked-up text in a menu*): `{Button Cancel} Back` shows the player's own control and
+changes as they pick up a pad, and `{Var Money}` shows the party's money. An item's, a spell's or a ware's description
+shows its own number too, `Restores {Amount} HP to one member.` Every other text, a name, a title or a plain label's, is
+shown as written.
+
+- **In a menu of your own**, the UI's constructor passes `MenuUI` Core's `IMarkupService`, and every `MarkupLabel` in the
+  layout is read with nothing more. Attach one you add later yourself: `m_MarkupService.Attach(row)`.
+- **Help for something that is no entry**, such as a row of your own list, is `GetHelp`, which gives a `MenuHelp`: a text
+  alone, or an item's description with the two numbers its effect is given.
+
+  ```csharp
+  protected override MenuHelp GetHelp(VisualElement focused)
+  {
+      ItemDefinition item = ItemOf(focused);
+
+      return new MenuHelp(m_LocalisationService.Get(item.DescriptionKey), item.FirstArgument, item.SecondArgument);
+  }
+  ```
+
+- **A word needs its sheet loaded.** A menu loads the sheets its layout names, so a help line showing
+  `{Text Items/Potion}` in a layout that names nothing of `Items` needs one that does: give a hidden label's text a
+  `DynamicLocalisedText` of that sheet. The check below names the sheet.
 
 **The names are checked before a menu opens.** `[MenuName]` is read only in the editor and left out of a player. The
 provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them), a
@@ -270,7 +309,9 @@ missing save slot, and a missing item, magic, equip, equipment or shop slot wher
 says it opens it (Menu.SharedTypes' `IOpenedMenuNames`). It shows, too, what a layout names that your project does not
 hold: an entry opening a menu nothing declares, or one opened on something, which an entry cannot give, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
-holds; a save slot showing a value that is not a persistent variable, or a `SaveSlotText` showing one that is not a
+holds; a help line that is no `MarkupLabel`, a mistake in a help's or a `MarkupLabel`'s markup, in any language, a word in
+one whose sheet the layout does not load, or a command in a text shown as written; a save slot showing a value that is not
+a persistent variable, or a `SaveSlotText` showing one that is not a
 `ULong`; a `PartyMember` showing a slot your `Party` does not hold, a `joined` one a place past your `Roster`'s
 records, a `reserve` one a place past what your `Roster` could leave out of the party, or one both `joined` and
 `reserve`; party select's layout, where its UI is the framework's, without a member for each of your `Party`'s slots,
@@ -577,7 +618,8 @@ asset, so is a menu it has no layout for.
     a locked row.
   - **An entry's page** is the same elements placed in the Codex layout outside its list, which show the entry of the
     row the cursor is on, so a layout can put them beside the list, as the sample does. **`CodexText`** shows its text:
-    a label per paragraph its state shows, in order, classed `rpg-codex-paragraph`, in a scroll view of its own.
+    a `MarkupLabel` per paragraph its state shows, in order, classed `rpg-codex-paragraph`, in a scroll view of its own, so
+    a paragraph can colour a word or show a button.
   - **Choosing a known row reads it**: the cursor moves to the page's `CodexText`, the menu classed
     `rpg-codex-reading`, so a layout can show the page over the list in place of beside it, and the help line shows the
     key its `help` names (the sample's `CodexMenu/ReadHelp`). Up and Down scroll a line; Left and Right turn to the

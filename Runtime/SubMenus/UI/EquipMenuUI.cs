@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -103,8 +104,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         public EquipMenuUI(IMenuUIProvider      uiProvider,
                            ILocalisationService localisationService,
+                           IMarkupService       markupService,
                            ICharacterDatabase   characters,
-                           IPartyStore          party) : base(uiProvider, localisationService)
+                           IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Member        = null;
             m_SlotList      = null;
@@ -291,7 +293,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // A slot's help is what its piece does, a row's what it offers; nothing worn, or an empty row, has none.
-        protected override string GetHelp(VisualElement focused)
+        protected override MenuHelp GetHelp(VisualElement focused)
         {
             int                 slot  = Array.IndexOf(m_SlotRows, focused);
             int                 row   = Array.IndexOf(m_PieceRows, focused);

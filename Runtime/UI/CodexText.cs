@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RPGFramework.Core.Databases;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using Unity.Mathematics;
 using UnityEngine;
@@ -8,8 +9,8 @@ using UnityEngine.UIElements;
 namespace RPGFramework.Menu.UI
 {
     /// <summary>
-    /// The entry's text: a label for each of its paragraphs its state shows, in order, scrolled back to the top as it is
-    /// shown; nothing for one not yet known. Outside the Codex menu's list it is the page, which takes the cursor to be
+    /// The entry's text: a marked-up label for each of its paragraphs its state shows, in order, scrolled back to the top as
+    /// it is shown; nothing for one not yet known. Outside the Codex menu's list it is the page, which takes the cursor to be
     /// read, its help line the text <see cref="Help" /> names.
     /// </summary>
     [UxmlElement]
@@ -19,13 +20,13 @@ namespace RPGFramework.Menu.UI
         private const string PARAGRAPH_CLASS = "rpg-codex-paragraph";
 
         // A label per paragraph shown so far, the first m_Shown in use.
-        private readonly List<Label> m_Paragraphs;
+        private readonly List<MarkupLabel> m_Paragraphs;
 
         private int m_Shown;
 
         public CodexText() : base(ScrollViewMode.Vertical)
         {
-            m_Paragraphs = new List<Label>();
+            m_Paragraphs = new List<MarkupLabel>();
             m_Shown      = 0;
 
             verticalScrollerVisibility   = ScrollerVisibility.Hidden;
@@ -46,7 +47,7 @@ namespace RPGFramework.Menu.UI
             {
                 if (paragraphs[i].Shows(state))
                 {
-                    Paragraph(m_Shown++).text = localisation.Get(paragraphs[i].TextKey);
+                    Paragraph(m_Shown++).markup = localisation.Get(paragraphs[i].TextKey);
                 }
             }
 
@@ -78,11 +79,11 @@ namespace RPGFramework.Menu.UI
             scrollOffset = new Vector2(scrollOffset.x, to);
         }
 
-        private Label Paragraph(int index)
+        private MarkupLabel Paragraph(int index)
         {
             if (index == m_Paragraphs.Count)
             {
-                Label label = new Label();
+                MarkupLabel label = new MarkupLabel();
 
                 label.AddToClassList(LABEL_CLASS);
                 label.AddToClassList(PARAGRAPH_CLASS);
@@ -91,7 +92,7 @@ namespace RPGFramework.Menu.UI
                 m_Paragraphs.Add(label);
             }
 
-            Label paragraph = m_Paragraphs[index];
+            MarkupLabel paragraph = m_Paragraphs[index];
 
             paragraph.style.display = DisplayStyle.Flex;
 

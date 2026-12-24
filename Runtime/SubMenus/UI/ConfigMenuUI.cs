@@ -1,4 +1,5 @@
 using System;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using Unity.Mathematics;
@@ -91,8 +92,8 @@ namespace RPGFramework.Menu.SubMenus.UI
         [LayoutElement(FIELD_MESSAGE_SPEED_SLIDER)]
         private Slider m_FieldMessageSpeedSlider;
 
-        public ConfigMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService)
-            : base(uiProvider, localisationService)
+        public ConfigMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
+            : base(uiProvider, localisationService, markupService)
         {
         }
 

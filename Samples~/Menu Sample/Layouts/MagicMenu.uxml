@@ -33,7 +33,7 @@
                 <RPGFramework.Menu.UI.PartyMemberNumber field="MaxMp" class="rpg-ui-label rpg-status-number"/>
             </ui:VisualElement>
         </RPGFramework.Menu.UI.ChosenMember>
-        <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+        <RPGFramework.Core.UI.MarkupLabel name="HelpLine" class="rpg-ui-label rpg-help-line"/>
         <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
             <ui:VisualElement name="List" class="rpg-magic-list-area">
                 <ui:ScrollView name="Spells" class="rpg-magic-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden"/>

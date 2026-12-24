@@ -1,4 +1,5 @@
 using System;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -22,8 +23,8 @@ namespace RPGFramework.Menu.SubMenus.UI
         [LayoutElement(LANGUAGE_BUTTON)]
         private VisualElement m_LanguageBtn;
 
-        public LanguageMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService)
-            : base(uiProvider, localisationService)
+        public LanguageMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
+            : base(uiProvider, localisationService, markupService)
         {
         }
 

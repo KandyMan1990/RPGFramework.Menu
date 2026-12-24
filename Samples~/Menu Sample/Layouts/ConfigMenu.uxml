@@ -9,7 +9,7 @@
                 </Bindings>
             </ui:Label>
         </ui:VisualElement>
-        <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+        <RPGFramework.Core.UI.MarkupLabel name="HelpLine" class="rpg-ui-label rpg-help-line"/>
         <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
             <ui:VisualElement name="ButtonsContainer" class="rpg-menu-buttons">
                 <ui:VisualElement name="Language" class="rpg-menu-setting">

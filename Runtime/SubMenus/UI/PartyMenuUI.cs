@@ -32,8 +32,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         public PartyMenuUI(IMenuUIProvider      uiProvider,
                            ILocalisationService localisationService,
+                           IMarkupService       markupService,
                            ICharacterDatabase   characters,
-                           IPartyStore          party) : base(uiProvider, localisationService)
+                           IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Characters  = characters;
             m_Party       = party;

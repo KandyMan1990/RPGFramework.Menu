@@ -26,7 +26,7 @@
                 </Bindings>
             </RPGFramework.Menu.UI.MenuEntry>
         </ui:VisualElement>
-        <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+        <RPGFramework.Core.UI.MarkupLabel name="HelpLine" class="rpg-ui-label rpg-help-line"/>
         <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
             <ui:VisualElement name="List" class="rpg-item-list-area">
                 <ui:ScrollView name="Items" class="rpg-item-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden"/>

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -26,8 +27,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         public StatusMenuUI(IMenuUIProvider          uiProvider,
                             ILocalisationService     localisationService,
+                            IMarkupService           markupService,
                             ICharacterDatabase       characters,
-                            IEquipmentDatabaseLoader equipmentLoader) : base(uiProvider, localisationService)
+                            IEquipmentDatabaseLoader equipmentLoader) : base(uiProvider, localisationService, markupService)
         {
             m_Member          = null;
             m_Characters      = characters;

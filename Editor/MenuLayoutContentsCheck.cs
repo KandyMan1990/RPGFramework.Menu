@@ -14,7 +14,8 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
     /// key and, on the Item menu's, kinds, a menu opened on something an entry cannot give it, on the Codex menu's, a category and its page's help, the persistent values its save slot shows, and the party's slots and fields its members show — the
-    /// elements each menu's UI finds by name that its layout lacks, and an item slot's elements outside the item slot, as a
+    /// elements each menu's UI finds by name that its layout lacks, what its texts cannot show
+    /// (<see cref="MenuTextsCheck" />), and an item slot's elements outside the item slot, as a
     /// spell slot's outside the magic slot, an equip slot's outside the equip slot, a piece's outside both of the Equip
     /// menu's slots and a codex slot's outside the codex slot and the Codex menu. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
     /// variable or key removed, a layout given to another menu, an element renamed, the file edited by hand — and in play
@@ -61,6 +62,7 @@ namespace RPGFramework.Menu.Editor
                 CheckShopSlotElements(where, instance, problems);
                 CheckWornEquipment(where, menu, instance, problems);
                 CheckShopLines(where, menu, instance, problems);
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
 
                 if (menu != MenuIds.CODEX)
                 {
@@ -86,6 +88,7 @@ namespace RPGFramework.Menu.Editor
                 string        where    = $"{slot.name} (the save slot)";
                 VisualElement instance = slot.Instantiate();
 
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
                 CheckSaveSlot(where, instance, names, problems);
                 CheckMembers(where, null, instance, names, problems);
                 CheckItemSlotElements(where, instance, problems);
@@ -103,6 +106,7 @@ namespace RPGFramework.Menu.Editor
                 string        where    = $"{itemSlot.name} (the item slot)";
                 VisualElement instance = itemSlot.Instantiate();
 
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
@@ -115,6 +119,7 @@ namespace RPGFramework.Menu.Editor
                 string        where    = $"{magicSlot.name} (the magic slot)";
                 VisualElement instance = magicSlot.Instantiate();
 
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
                 CheckEquipmentElements(where, instance, problems);
@@ -127,6 +132,7 @@ namespace RPGFramework.Menu.Editor
                 string        where    = $"{equipSlot.name} (the equip slot)";
                 VisualElement instance = equipSlot.Instantiate();
 
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckShopSlotElements(where, instance, problems);
@@ -138,6 +144,7 @@ namespace RPGFramework.Menu.Editor
                 string        where    = $"{pieceSlot.name} (the equipment slot)";
                 VisualElement instance = pieceSlot.Instantiate();
 
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
@@ -150,6 +157,7 @@ namespace RPGFramework.Menu.Editor
                 string        where    = $"{shopSlot.name} (the shop slot)";
                 VisualElement instance = shopSlot.Instantiate();
 
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);
@@ -162,6 +170,7 @@ namespace RPGFramework.Menu.Editor
                 string        where    = $"{codexSlot.name} (the codex slot)";
                 VisualElement instance = codexSlot.Instantiate();
 
+                MenuTextsCheck.Check(where, instance, names.Texts, problems);
                 CheckItemSlotElements(where, instance, problems);
                 CheckSpellSlotElements(where, instance, problems);
                 CheckEquipSlotElements(where, instance, problems);

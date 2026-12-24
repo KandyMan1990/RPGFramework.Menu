@@ -2,6 +2,7 @@ using System;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -40,8 +41,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         public PartySelectMenuUI(IMenuUIProvider      uiProvider,
                                  ILocalisationService localisationService,
+                                 IMarkupService       markupService,
                                  ICharacterDatabase   characters,
-                                 IPartyStore          party) : base(uiProvider, localisationService)
+                                 IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Characters    = characters;
             m_Party         = party;

@@ -1,3 +1,4 @@
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine;
@@ -12,8 +13,8 @@ namespace RPGFramework.Menu.SubMenus.UI
         [LayoutElement(VERSION_LABEL)]
         private Label m_VersionLabel;
 
-        public BeginMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService)
-            : base(uiProvider, localisationService)
+        public BeginMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
+            : base(uiProvider, localisationService, markupService)
         {
         }
 

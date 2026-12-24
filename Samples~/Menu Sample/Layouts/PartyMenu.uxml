@@ -2,7 +2,7 @@
     <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
     <Style src="Menus.uss"/>
     <ui:VisualElement name="PartyMenu" class="rpg-menu">
-        <ui:Label name="HelpLine" class="rpg-ui-label rpg-help-line"/>
+        <RPGFramework.Core.UI.MarkupLabel name="HelpLine" class="rpg-ui-label rpg-help-line"/>
         <ui:VisualElement name="ContentContainer" class="rpg-menu-content">
             <ui:VisualElement name="Party" class="rpg-party">
                 <RPGFramework.Menu.UI.PartyMember place="0" class="rpg-party-member">

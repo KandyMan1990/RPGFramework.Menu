@@ -3,6 +3,7 @@ using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Spells;
 using RPGFramework.Core.Store;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -56,8 +57,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         public MagicMenuUI(IMenuUIProvider      uiProvider,
                            ILocalisationService localisationService,
+                           IMarkupService       markupService,
                            ICharacterDatabase   characters,
-                           IPartyStore          party) : base(uiProvider, localisationService)
+                           IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Member       = null;
             m_Spells       = null;
@@ -175,12 +177,17 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // A row's help is what its spell does; an empty row has none.
-        protected override string GetHelp(VisualElement focused)
+        protected override MenuHelp GetHelp(VisualElement focused)
         {
             int             row   = Array.IndexOf(m_Rows, focused);
             SpellDefinition spell = row >= 0 ? m_Shown[row] : null;
 
-            return spell == null || spell.DescriptionKey == 0 ? string.Empty : m_LocalisationService.Get(spell.DescriptionKey);
+            if (spell == null || spell.DescriptionKey == 0)
+            {
+                return string.Empty;
+            }
+
+            return new MenuHelp(m_LocalisationService.Get(spell.DescriptionKey), spell.FirstArgument, spell.SecondArgument);
         }
 
         // A row a place of the longest list, none listed until the menu shows a member.

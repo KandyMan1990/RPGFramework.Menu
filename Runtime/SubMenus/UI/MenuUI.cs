@@ -59,6 +59,9 @@ namespace RPGFramework.Menu.SubMenus.UI
         protected readonly IMenuUIProvider      m_UIProvider;
         protected readonly ILocalisationService m_LocalisationService;
 
+        /// <summary>Reads the layout's marked-up labels as the menu's text is shown; one the UI adds afterwards needs it again.</summary>
+        protected readonly IMarkupService m_MarkupService;
+
         protected VisualElement m_UIInstance;
 
         protected VisualElement m_LastFocusedElement;
@@ -72,7 +75,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private string[]     m_SheetNames;
         private MenuEntry[]  m_Entries;
         private MenuChoice[] m_Choices;
-        private Label        m_HelpLine;
+        private MarkupLabel  m_HelpLine;
 
         // The element a choice of party member was opened from, which the cursor goes back to; null for none.
         private VisualElement m_ChoosingFrom;
@@ -80,10 +83,11 @@ namespace RPGFramework.Menu.SubMenus.UI
         /// <summary>The element a choice of party members was opened from, while one is open; null otherwise.</summary>
         protected VisualElement ChoosingFrom => m_ChoosingFrom;
 
-        protected MenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService)
+        protected MenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
         {
             m_UIProvider          = uiProvider;
             m_LocalisationService = localisationService;
+            m_MarkupService       = markupService;
             m_Selection           = null;
             m_Members             = Array.Empty<PartyMember>();
             m_SheetNames          = Array.Empty<string>();
@@ -427,11 +431,14 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         /// <summary>
         /// Shows the menu's text in the current language: what the code chooses (<see cref="LocaliseUI" />), then every
-        /// localised text in its layout, found afresh, as a menu may have added or removed some.
+        /// localised text in its layout, found afresh, as a menu may have added or removed some, each marked-up label
+        /// reading its own.
         /// </summary>
         protected void Localise()
         {
             LocaliseUI();
+
+            m_MarkupService.Attach(m_UIInstance);
 
             new LocalisedTexts(m_UIInstance).Show(m_LocalisationService);
 
@@ -445,9 +452,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         /// <summary>
         /// The help line's text while the cursor is on <paramref name="focused" />, which is not an entry, such as a row the
-        /// UI made, in the current language: empty by default.
+        /// UI made, in the current language, with the numbers it describes where it describes an effect: empty by default.
         /// </summary>
-        protected virtual string GetHelp(VisualElement focused)
+        protected virtual MenuHelp GetHelp(VisualElement focused)
         {
             return string.Empty;
         }
@@ -485,7 +492,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             FindMembers();
 
-            m_HelpLine = m_UIInstance.Q<Label>(className: HELP_LINE_CLASS);
+            m_HelpLine = m_UIInstance.Q<MarkupLabel>(className: HELP_LINE_CLASS);
 
             if (m_HelpLine != null)
             {
@@ -567,17 +574,15 @@ namespace RPGFramework.Menu.SubMenus.UI
                 focused = m_ChoosingFrom;
             }
 
-            int entry = Array.IndexOf(m_Entries, focused);
+            int      entry = Array.IndexOf(m_Entries, focused);
+            MenuHelp help  = entry < 0 ? GetHelp(focused) : EntryHelp(m_Entries[entry].Help);
 
-            if (entry < 0)
-            {
-                m_HelpLine.text = GetHelp(focused);
-                return;
-            }
+            help.ShowOn(m_HelpLine);
+        }
 
-            string help = m_Entries[entry].Help;
-
-            m_HelpLine.text = string.IsNullOrEmpty(help) ? string.Empty : m_LocalisationService.Get(help);
+        private MenuHelp EntryHelp(string key)
+        {
+            return string.IsNullOrEmpty(key) ? string.Empty : m_LocalisationService.Get(key);
         }
 
         protected virtual async Task OnShowAnimationAsync()

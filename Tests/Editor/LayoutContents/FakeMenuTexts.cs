@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+using RPGFramework.Core.Editor.Dialogue;
+
+namespace RPGFramework.Menu.Tests.LayoutContents
+{
+    /// <summary>
+    /// The project's texts, nothing wrong with any until a test gives one a problem as marked-up text, a command, which is a
+    /// problem in text shown as written, or a word it shows.
+    /// </summary>
+    internal sealed class FakeMenuTexts : IMenuTextValidator
+    {
+        internal const string PROBLEM = "en-GB: {Wait} is not for a menu's text";
+        internal const string COMMAND = "en-GB: it holds a command";
+
+        private readonly Dictionary<string, string> m_Problems;
+        private readonly Dictionary<string, string> m_PlainProblems;
+        private readonly Dictionary<string, string> m_KeysShown;
+
+        internal FakeMenuTexts()
+        {
+            m_Problems      = new Dictionary<string, string>();
+            m_PlainProblems = new Dictionary<string, string>();
+            m_KeysShown     = new Dictionary<string, string>();
+        }
+
+        internal void GiveAProblem(string key)
+        {
+            m_Problems[key] = PROBLEM;
+        }
+
+        internal void GiveACommand(string key)
+        {
+            m_PlainProblems[key] = COMMAND;
+        }
+
+        internal void GiveAWord(string key, string shown)
+        {
+            m_KeysShown[key] = shown;
+        }
+
+        string[] IMenuTextValidator.Problems(string key) => Of(m_Problems, key);
+
+        string[] IMenuTextValidator.PlainProblems(string key) => Of(m_PlainProblems, key);
+
+        string[] IMenuTextValidator.KeysShown(string key) => Of(m_KeysShown, key);
+
+        private static string[] Of(Dictionary<string, string> texts, string key)
+        {
+            return texts.TryGetValue(key, out string found) ? new[] { found } : Array.Empty<string>();
+        }
+    }
+}

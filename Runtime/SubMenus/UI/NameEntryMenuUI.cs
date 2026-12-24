@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
+using RPGFramework.Core.UI;
 using RPGFramework.Hashing;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
@@ -86,7 +87,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private int           m_Column;
         private VisualElement m_LastEntry;
 
-        public NameEntryMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService) : base(uiProvider, localisationService)
+        public NameEntryMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService) : base(uiProvider, localisationService, markupService)
         {
             m_Name          = null;
             m_Letters       = null;

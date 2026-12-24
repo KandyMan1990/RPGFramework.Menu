@@ -15,7 +15,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
     /// <summary>
     /// A project's names as the Menu Sample's are: the framework's menus, the title's commands and the Item menu's Use, a
     /// new variable map holding the variables the framework requires, the party menu's sheet holding one help key, an
-    /// item database declaring two kinds, and a Codex Database declaring one category. No menu's UI is known unless one is named, so only what a test asks for is
+    /// item database declaring two kinds, a Codex Database declaring one category, and texts with nothing wrong. No menu's UI is known unless one is named, so only what a test asks for is
     /// checked of a layout's elements.
     /// </summary>
     internal sealed class NamesToCheck
@@ -30,6 +30,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
 
         private readonly VariableMapAsset       m_Map;
         private readonly LocalisationSheetAsset m_Sheet;
+        private readonly FakeMenuTexts          m_Texts;
         private readonly LayoutNames            m_Names;
 
         internal NamesToCheck() : this(null, null)
@@ -66,10 +67,13 @@ namespace RPGFramework.Menu.Tests.LayoutContents
                 new DeclaredMenuCommand(nameof(IItemMenu.Use), MenuIds.ITEM)
             };
 
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY });
+            m_Texts = new FakeMenuTexts();
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, m_Texts);
         }
 
         internal LayoutNames Names => m_Names;
+
+        internal FakeMenuTexts Texts => m_Texts;
 
         /// <summary>The problems of a layout of <paramref name="menu" /> holding <paramref name="elements" />.</summary>
         internal List<string> CheckEntries(string menu, params VisualElement[] elements)
@@ -140,6 +144,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             List<string> problems = new List<string>();
 
             MenuLayoutContentsCheck.CheckCodexTextHelp("Codex", LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
+        /// <summary>The problems of the texts a layout holding <paramref name="elements" /> shows.</summary>
+        internal List<string> CheckTexts(params VisualElement[] elements)
+        {
+            List<string> problems = new List<string>();
+
+            MenuTextsCheck.Check("Layout", LayoutOf(elements), m_Texts, problems);
 
             return problems;
         }

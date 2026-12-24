@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
+using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -57,8 +58,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         public ItemMenuUI(IMenuUIProvider      uiProvider,
                           ILocalisationService localisationService,
+                          IMarkupService       markupService,
                           ICharacterDatabase   characters,
-                          IPartyStore          party) : base(uiProvider, localisationService)
+                          IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Items        = null;
             m_Page         = null;
@@ -200,12 +202,17 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // A row's help is what its item does; an empty row has none.
-        protected override string GetHelp(VisualElement focused)
+        protected override MenuHelp GetHelp(VisualElement focused)
         {
             int            row  = Array.IndexOf(m_Rows, focused);
             ItemDefinition item = row >= 0 ? m_Shown[row] : null;
 
-            return item == null || item.DescriptionKey == 0 ? string.Empty : m_LocalisationService.Get(item.DescriptionKey);
+            if (item == null || item.DescriptionKey == 0)
+            {
+                return string.Empty;
+            }
+
+            return new MenuHelp(m_LocalisationService.Get(item.DescriptionKey), item.FirstArgument, item.SecondArgument);
         }
 
         // The commands are a row: left and right move between them, wrapping, and up and down go nowhere. Each lists the
