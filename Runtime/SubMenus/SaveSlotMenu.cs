@@ -118,15 +118,7 @@ namespace RPGFramework.Menu.SubMenus
 
         protected void ShowSlots(string focusFile)
         {
-            string[]      files    = m_SaveDataService.GetListOfSaveFiles();
-            SavePreview[] previews = new SavePreview[files.Length];
-
-            for (int i = 0; i < files.Length; i++)
-            {
-                string file = files[i];
-
-                previews[i] = m_SaveDataService.ReadPreview(file);
-            }
+            SavePreview[] previews = ReadSlots();
 
             Array.Sort(previews, (a, b) => b.LastWritten.CompareTo(a.LastWritten));
 
@@ -149,6 +141,30 @@ namespace RPGFramework.Menu.SubMenus
             }
 
             m_MenuUI.SetSlots(previews, focusIndex);
+        }
+
+        private SavePreview[] ReadSlots()
+        {
+            string[]      files = m_SaveDataService.GetListOfSaveFiles();
+            SavePreview[] all   = new SavePreview[files.Length];
+            int           count = 0;
+
+            for (int i = 0; i < files.Length; i++)
+            {
+                SavePreview preview = m_SaveDataService.ReadPreview(files[i]);
+
+                // The game writes over its autosaves itself, so the player is offered them to load and never to save over.
+                if (!IsSaving || !preview.IsAutosave)
+                {
+                    all[count++] = preview;
+                }
+            }
+
+            SavePreview[] slots = new SavePreview[count];
+
+            Array.Copy(all, slots, count);
+
+            return slots;
         }
 
         private void OnBack()

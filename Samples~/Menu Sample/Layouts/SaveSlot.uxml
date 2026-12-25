@@ -29,6 +29,13 @@
                 </Bindings>
             </ui:Label>
         </RPGFramework.Menu.UI.SaveSlotDetails>
+        <RPGFramework.Menu.UI.SaveSlotAutosave name="Autosave">
+            <ui:Label text="Autosave" class="rpg-ui-label">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SaveMenu/Autosave"/>
+                </Bindings>
+            </ui:Label>
+        </RPGFramework.Menu.UI.SaveSlotAutosave>
         <RPGFramework.Menu.UI.SaveSlotDate name="Written" class="rpg-ui-label"/>
         <RPGFramework.Menu.UI.SaveSlotShownWhen problem="Damaged" name="Damaged">
             <ui:Label text="Damaged" class="rpg-ui-label">

@@ -739,6 +739,7 @@
 
 .rpg-save-slot #PlayTime,
 .rpg-save-slot #Money,
+.rpg-save-slot #Autosave,
 .rpg-save-slot #Written,
 .rpg-save-slot #Damaged,
 .rpg-save-slot #NewerVersion {

@@ -743,17 +743,19 @@ running:
     turning model in place of a picture, and whose `ShowLocked` is handed only the number, for a place not yet known. In a
     row or on the page. The codex lets a paragraph's picture go as its page is left, so keep none past the next `Show`.
 - **Save** and **Load**: one list of save slots, each previewed without loading it, newest first. Save also offers a
-  new slot. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
+  new slot. **Autosaves are in Load alone**, by date among the player's saves, and can be deleted there; Save leaves them
+  out, as the game writes over them itself. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
   - **Each slot has a layout of its own**, the **Save Slot** on your Menu UI Provider. The sample's shows the
-    location, the play time, the money and its name, and when it was saved.
+    location, the play time, the money and its name, whether it is an autosave, and when it was saved.
   - **Show any saved value by naming its variable** in the layout, as your variable map lists it: `Money`, `Items[3]`,
     `Roster[0].Level`, or `Hero.Level` for a single record. **`SaveSlotNumber`** shows a number, **`SaveSlotPlayTime`** hours and minutes,
     **`SaveSlotText`** a text by its localisation key's hash, such as `LocationName`, naming the sheet it is in, and
     **`SaveSlotDate`** when it was saved, in the game's language. Fixed text is a label with a `StaticLocalisedText` —
     what your money is called, say, `Generic/Money` reading "Gold" or "Dollars". What is inside a
     **`SaveSlotShownWhen`** shows only for a damaged save, or only for a newer one, as its `problem` says — the
-    sample's holds the text saying so — and what is inside a **`SaveSlotDetails`** is hidden for a damaged save.
+    sample's holds the text saying so — what is inside a **`SaveSlotAutosave`** shows only for an autosave, and what is
+    inside a **`SaveSlotDetails`** is hidden for a damaged save.
   - **Anything else is an element of your own** implementing `ISaveSlotElement`, which is handed each save to show.
 - **The party, in any layout** — the party menu's, a save slot's, a menu of your own: a **`PartyMember`** shows one slot
   of the party, its `place` 0 the leader, hidden while the slot is empty, from the playthrough in a menu and from the
