@@ -54,6 +54,12 @@
     width: 240px;
 }
 
+/* An entry with its value at its right, a row by itself, as its menu takes it out where the machine has no such setting. */
+.rpg-menu-value-entry {
+    flex-grow: 1;
+    justify-content: space-between;
+}
+
 /* The title menu. */
 #BeginMenu .rpg-menu-footer {
     margin-right: 2%;
@@ -760,13 +766,15 @@
 }
 
 /*
- * The Controls page: a control's name, then its button in each control scheme. The rows share the page's height, so its
- * title and foot are small to leave them room.
+ * Settings and its Controls page: a row each, sharing the page's height, so their titles and feet are small to leave the
+ * rows room. A row of the Controls page is a control's name, then its button in each control scheme.
  */
+#ConfigMenu .rpg-menu-title-area,
 #ControlsMenu .rpg-menu-title-area {
     height: 12%;
 }
 
+#ConfigMenu .rpg-menu-title,
 #ControlsMenu .rpg-menu-title {
     font-size: 72px;
 }
@@ -775,12 +783,17 @@
     font-size: 36px;
 }
 
+#ConfigMenu .rpg-menu-footer,
 #ControlsMenu .rpg-menu-footer {
     height: 4%;
 }
 
 #ControlsMenu .rpg-menu-buttons {
     width: 80%;
+}
+
+#ConfigMenu .rpg-menu-buttons,
+#ControlsMenu .rpg-menu-buttons {
     margin-top: 1%;
     margin-bottom: 1%;
 }

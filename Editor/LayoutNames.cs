@@ -6,6 +6,7 @@ using RPGFramework.Core.Memory;
 using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.SharedTypes;
 using UnityEditor;
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace RPGFramework.Menu.Editor
@@ -13,7 +14,7 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// What a menu's layouts may name, as the project declares it: the menus, the UI each is shown by and the commands
     /// each carries out, the variable map's variables, the keys the sheets recorded at their last pull and what their text
-    /// says, the item database's kinds and the codex's categories.
+    /// says, the item database's kinds, the codex's categories and the quality levels.
     /// </summary>
     internal sealed class LayoutNames
     {
@@ -25,6 +26,7 @@ namespace RPGFramework.Menu.Editor
         private readonly string[]              m_Keys;
         private readonly IReadOnlyList<string> m_ItemKinds;
         private readonly IReadOnlyList<string> m_CodexCategories;
+        private readonly IReadOnlyList<string> m_QualityLevels;
         private readonly IMenuTextValidator    m_Texts;
 
         /// <param name="menus">The declared menus.</param>
@@ -34,6 +36,7 @@ namespace RPGFramework.Menu.Editor
         /// <param name="sheets">The project's localisation sheets.</param>
         /// <param name="itemKinds">The kinds the project's item database declares.</param>
         /// <param name="codexCategories">The categories the project's Codex Database declares.</param>
+        /// <param name="qualityLevels">The project's quality levels, every platform's.</param>
         /// <param name="texts">The project's text, by its keys.</param>
         internal LayoutNames(DeclaredMenu[]           menus,
                              Type[]                   uis,
@@ -42,6 +45,7 @@ namespace RPGFramework.Menu.Editor
                              LocalisationSheetAsset[] sheets,
                              IReadOnlyList<string>    itemKinds,
                              IReadOnlyList<string>    codexCategories,
+                             IReadOnlyList<string>    qualityLevels,
                              IMenuTextValidator       texts)
         {
             m_Menus            = menus;
@@ -52,6 +56,7 @@ namespace RPGFramework.Menu.Editor
             m_Keys             = KeysOf(sheets);
             m_ItemKinds        = itemKinds;
             m_CodexCategories  = codexCategories;
+            m_QualityLevels    = qualityLevels;
             m_Texts            = texts;
 
             for (int i = 0; i < maps.Length; i++)
@@ -76,7 +81,7 @@ namespace RPGFramework.Menu.Editor
             IReadOnlyList<string>    kinds    = ((IItemNames)new ItemNames()).Kinds;
             IReadOnlyList<string>    codex    = ((ICodexNames)new CodexNames()).Categories;
 
-            return new LayoutNames(menus, uis, commands, maps, sheets, kinds, codex, new MenuTextValidator());
+            return new LayoutNames(menus, uis, commands, maps, sheets, kinds, codex, QualitySettings.names, new MenuTextValidator());
         }
 
         /// <summary>What the project's texts say, checked by their keys.</summary>
@@ -189,6 +194,8 @@ namespace RPGFramework.Menu.Editor
         internal bool IsItemKind(string kind) => Contains(m_ItemKinds, kind);
 
         internal bool IsCodexCategory(string category) => Contains(m_CodexCategories, category);
+
+        internal bool IsQualityLevel(string level) => Contains(m_QualityLevels, level);
 
         private static bool Contains(IReadOnlyList<string> names, string name)
         {

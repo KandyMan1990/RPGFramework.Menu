@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using RPGFramework.Core.Editor;
 using RPGFramework.Menu.UI;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.Editor
@@ -110,6 +111,16 @@ namespace RPGFramework.Menu.Editor
             }
 
             return NameDropdown.Create(property, names, name => name);
+        }
+    }
+
+    /// <summary>One of a graphics entry's <c>levels</c>, picked from the project's quality levels, every platform's.</summary>
+    [CustomPropertyDrawer(typeof(DeclaredQualityLevelAttribute))]
+    internal sealed class DeclaredQualityLevelDrawer : PropertyDrawer
+    {
+        public override VisualElement CreatePropertyGUI(SerializedProperty property)
+        {
+            return NameDropdown.Create(property, QualitySettings.names, name => name);
         }
     }
 

@@ -28,6 +28,7 @@ namespace RPGFramework.Menu.Editor
                 VisualElement element = elements[i];
                 MarkupLabel   label   = element as MarkupLabel;
                 string[]      helps   = HelpsOf(element);
+                string[]      values  = ValuesOf(element);
 
                 if (element.ClassListContains(HELP_LINE_CLASS) && label == null)
                 {
@@ -39,6 +40,14 @@ namespace RPGFramework.Menu.Editor
                     if (!string.IsNullOrEmpty(helps[j]))
                     {
                         CheckMarkup($"{where}: the help '{helps[j]}'", helps[j], sheets, texts, problems);
+                    }
+                }
+
+                for (int j = 0; j < values.Length; j++)
+                {
+                    if (!string.IsNullOrEmpty(values[j]))
+                    {
+                        Add($"{where}: the value '{values[j]}'", texts.PlainProblems(values[j]), problems);
                     }
                 }
 
@@ -103,7 +112,9 @@ namespace RPGFramework.Menu.Editor
                                  : Array.Empty<string>();
         }
 
-        // The sheets a menu loads with its layout: its localised texts' and its help's.
+        private static string[] ValuesOf(VisualElement element) => (element as ValueEntry)?.ValueKeys ?? Array.Empty<string>();
+
+        // The sheets a menu loads with its layout: its localised texts', its help's and its values'.
         private static HashSet<string> SheetsOf(List<VisualElement> elements)
         {
             HashSet<string>   sheets   = new HashSet<string>(StringComparer.Ordinal);
@@ -111,11 +122,17 @@ namespace RPGFramework.Menu.Editor
 
             for (int i = 0; i < elements.Count; i++)
             {
-                string[] helps = HelpsOf(elements[i]);
+                string[] helps  = HelpsOf(elements[i]);
+                string[] values = ValuesOf(elements[i]);
 
                 for (int j = 0; j < helps.Length; j++)
                 {
                     sheets.Add(SheetOf(helps[j]));
+                }
+
+                for (int j = 0; j < values.Length; j++)
+                {
+                    sheets.Add(SheetOf(values[j]));
                 }
 
                 bindings.Clear();

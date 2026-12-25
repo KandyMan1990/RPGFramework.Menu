@@ -1,8 +1,10 @@
 using System;
+using RPGFramework.Core.Display;
 using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using Unity.Mathematics;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.SubMenus.UI
@@ -45,6 +47,30 @@ namespace RPGFramework.Menu.SubMenus.UI
             remove => m_OnFieldMessageSpeedChanged -= value;
         }
 
+        event Action IConfigMenuUI.OnFullScreenStepped
+        {
+            add => m_OnFullScreenStepped += value;
+            remove => m_OnFullScreenStepped -= value;
+        }
+
+        event Action<int> IConfigMenuUI.OnResolutionStepped
+        {
+            add => m_OnResolutionStepped += value;
+            remove => m_OnResolutionStepped -= value;
+        }
+
+        event Action<int> IConfigMenuUI.OnFrameRateStepped
+        {
+            add => m_OnFrameRateStepped += value;
+            remove => m_OnFrameRateStepped -= value;
+        }
+
+        event Action<int> IConfigMenuUI.OnGraphicsStepped
+        {
+            add => m_OnGraphicsStepped += value;
+            remove => m_OnGraphicsStepped -= value;
+        }
+
         private const float SLIDER_INCREMENTAL_VALUE = 0.05f;
 
         private const string LANGUAGE_BUTTON             = "LanguageBtn";
@@ -63,6 +89,12 @@ namespace RPGFramework.Menu.SubMenus.UI
         private event Action<float> m_OnSfxVolumeChanged;
         private event Action<float> m_OnBattleMessageSpeedChanged;
         private event Action<float> m_OnFieldMessageSpeedChanged;
+        private event Action        m_OnFullScreenStepped;
+        private event Action<int>   m_OnResolutionStepped;
+        private event Action<int>   m_OnFrameRateStepped;
+        private event Action<int>   m_OnGraphicsStepped;
+
+        private readonly IDisplayService m_Display;
 
         // The rows are entries, as the cursor reaches only those.
         [LayoutElement(LANGUAGE_BUTTON)]
@@ -92,9 +124,70 @@ namespace RPGFramework.Menu.SubMenus.UI
         [LayoutElement(FIELD_MESSAGE_SPEED_SLIDER)]
         private Slider m_FieldMessageSpeedSlider;
 
-        public ConfigMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
+        // Found by what they are, null for one the layout leaves out or the machine has no use for.
+        private FullScreenEntry m_FullScreenEntry;
+        private ResolutionEntry m_ResolutionEntry;
+        private FrameRateEntry  m_FrameRateEntry;
+        private GraphicsEntry   m_GraphicsEntry;
+
+        // What they show, kept to be shown again in another language.
+        private bool       m_IsFullScreen;
+        private Vector2Int m_Size;
+        private ushort     m_FrameRate;
+        private string     m_GraphicsLevel;
+
+        public ConfigMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService, IDisplayService display)
             : base(uiProvider, localisationService, markupService)
         {
+            m_Display         = display;
+            m_FullScreenEntry = null;
+            m_ResolutionEntry = null;
+            m_FrameRateEntry  = null;
+            m_GraphicsEntry   = null;
+            m_IsFullScreen    = false;
+            m_Size            = Vector2Int.zero;
+            m_FrameRate       = FrameRates.VSYNC;
+            m_GraphicsLevel   = null;
+        }
+
+        protected override void AddEntries()
+        {
+            GraphicsEntry graphics    = m_UIInstance.Q<GraphicsEntry>();
+            bool          hasGraphics = graphics != null && DisplayChoices.LevelsOn(m_Display, graphics.Levels).Length > 1;
+
+            m_FullScreenEntry = Keep(m_UIInstance.Q<FullScreenEntry>(), m_Display.HasWindow);
+            m_ResolutionEntry = Keep(m_UIInstance.Q<ResolutionEntry>(), m_Display.HasWindow);
+            m_FrameRateEntry  = Keep(m_UIInstance.Q<FrameRateEntry>(), m_Display.HasWindow);
+            m_GraphicsEntry   = Keep(graphics, hasGraphics);
+        }
+
+        // The entry, or null once it is out of the layout.
+        private static T Keep<T>(T entry, bool isOffered) where T : ValueEntry
+        {
+            if (isOffered)
+            {
+                return entry;
+            }
+
+            entry?.RemoveFromHierarchy();
+
+            return null;
+        }
+
+        protected override string[] GetSheetNames()
+        {
+            ValueEntry[] entries = { m_FullScreenEntry, m_ResolutionEntry, m_FrameRateEntry, m_GraphicsEntry };
+            string[]     names   = base.GetSheetNames();
+
+            for (int i = 0; i < entries.Length; i++)
+            {
+                if (entries[i] != null)
+                {
+                    names = JoinSheetNames(names, Array.ConvertAll(entries[i].ValueKeys, SheetOf));
+                }
+            }
+
+            return names;
         }
 
         protected override void HookupUI()
@@ -126,6 +219,112 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_SfxVolumeSlider.RegisterValueChangedCallback(OnSfxVolumeSliderChanged);
             m_BattleMessageSpeedSlider.RegisterValueChangedCallback(OnBattleMessageSpeedSliderChanged);
             m_FieldMessageSpeedSlider.RegisterValueChangedCallback(OnFieldMessageSpeedSliderChanged);
+
+            HookupDisplay();
+        }
+
+        private void HookupDisplay()
+        {
+            if (m_FullScreenEntry != null)
+            {
+                m_FullScreenEntry.Stepped += _ => m_OnFullScreenStepped?.Invoke();
+            }
+
+            if (m_ResolutionEntry != null)
+            {
+                m_ResolutionEntry.Stepped += direction => m_OnResolutionStepped?.Invoke(direction);
+            }
+
+            if (m_FrameRateEntry != null)
+            {
+                m_FrameRateEntry.Stepped += direction => m_OnFrameRateStepped?.Invoke(direction);
+            }
+
+            if (m_GraphicsEntry != null)
+            {
+                m_GraphicsEntry.Stepped += direction => m_OnGraphicsStepped?.Invoke(direction);
+            }
+        }
+
+        protected override void LocaliseUI()
+        {
+            ShowWindow();
+            ShowFrameRate();
+            ShowGraphicsLevel();
+        }
+
+        // A layout with Full Screen and no Resolution opens the largest of the usual windows.
+        Vector2Int[] IConfigMenuUI.GetWindowSizes()
+        {
+            ResolutionEntry entry = m_ResolutionEntry ?? new ResolutionEntry();
+
+            return entry.ToWindowSizes();
+        }
+
+        string[] IConfigMenuUI.GetFrameRates() => m_FrameRateEntry.Rates;
+
+        string[] IConfigMenuUI.GetGraphicsLevels() => m_GraphicsEntry.Levels;
+
+        void IConfigMenuUI.ShowWindow(bool isFullScreen, Vector2Int size)
+        {
+            m_IsFullScreen = isFullScreen;
+            m_Size         = size;
+
+            ShowWindow();
+        }
+
+        void IConfigMenuUI.ShowFrameRate(ushort rate)
+        {
+            m_FrameRate = rate;
+
+            ShowFrameRate();
+        }
+
+        void IConfigMenuUI.ShowGraphicsLevel(string level)
+        {
+            m_GraphicsLevel = level;
+
+            ShowGraphicsLevel();
+        }
+
+        private void ShowWindow()
+        {
+            if (m_FullScreenEntry != null)
+            {
+                string key = m_IsFullScreen ? m_FullScreenEntry.On : m_FullScreenEntry.Off;
+
+                m_FullScreenEntry.ShowValue(m_LocalisationService.Get(key));
+            }
+
+            m_ResolutionEntry?.ShowValue(MenuFormat.Size(m_Size));
+        }
+
+        private void ShowFrameRate()
+        {
+            if (m_FrameRateEntry == null)
+            {
+                return;
+            }
+
+            string value = m_FrameRate == FrameRates.VSYNC     ? m_LocalisationService.Get(m_FrameRateEntry.VSync)
+                         : m_FrameRate == FrameRates.UNLIMITED ? m_LocalisationService.Get(m_FrameRateEntry.Unlimited)
+                                                               : MenuFormat.Number(m_FrameRate, m_LocalisationService);
+
+            m_FrameRateEntry.ShowValue(value);
+        }
+
+        // Nothing for a level the entry does not name, whose text need not exist: a step goes to its first.
+        private void ShowGraphicsLevel()
+        {
+            if (m_GraphicsEntry == null)
+            {
+                return;
+            }
+
+            bool   isNamed = Array.IndexOf(m_GraphicsEntry.Levels, m_GraphicsLevel) >= 0;
+            string value   = isNamed ? m_LocalisationService.Get(m_GraphicsEntry.KeyOf(m_GraphicsLevel)) : string.Empty;
+
+            m_GraphicsEntry.ShowValue(value);
         }
 
         void IConfigMenuUI.RefreshLocalisation()

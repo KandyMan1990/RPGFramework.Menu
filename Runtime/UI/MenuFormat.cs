@@ -1,5 +1,6 @@
 using System.Globalization;
 using RPGFramework.Localisation;
+using UnityEngine;
 
 namespace RPGFramework.Menu.UI
 {
@@ -12,5 +13,8 @@ namespace RPGFramework.Menu.UI
 
         /// <summary>A number as the language the game is shown in writes it: its thousands grouped, up to two decimals.</summary>
         internal static string Number(double value, ILocalisationService localisation) => value.ToString(NUMBER, CultureOf(localisation));
+
+        /// <summary>A size as a player reads it, such as 1920 × 1080: a pixel count is never grouped.</summary>
+        internal static string Size(Vector2Int size) => $"{size.x} × {size.y}";
     }
 }

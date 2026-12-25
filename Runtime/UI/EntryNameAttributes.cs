@@ -38,4 +38,13 @@ namespace RPGFramework.Menu.UI
     internal sealed class DeclaredCodexCategoryAttribute : PropertyAttribute
     {
     }
+
+    /// <summary>
+    /// Marks a <c>string</c> as a quality level's name, which the UI Builder offers from the project's, empty for none. Left
+    /// out of a player build: only the editor reads it.
+    /// </summary>
+    [Conditional("UNITY_EDITOR")]
+    internal sealed class DeclaredQualityLevelAttribute : PropertyAttribute
+    {
+    }
 }

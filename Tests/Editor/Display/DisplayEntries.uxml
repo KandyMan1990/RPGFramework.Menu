@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <RPGFramework.Menu.UI.FullScreenEntry on="Generic/On" off="Generic/Off"/>
+    <RPGFramework.Menu.UI.ResolutionEntry sizes="960x540, 1280x720"/>
+    <RPGFramework.Menu.UI.FrameRateEntry rates="vsync, 30, unlimited" vsync="ConfigMenu/VSync" unlimited="ConfigMenu/Unlimited"/>
+    <RPGFramework.Menu.UI.GraphicsEntry levels="Performance, Quality" sheet="ConfigMenu"/>
+</ui:UXML>

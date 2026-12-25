@@ -7,6 +7,7 @@ using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SubMenus.UI;
 using RPGFramework.Menu.UI;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.Editor
@@ -254,6 +255,8 @@ namespace RPGFramework.Menu.Editor
                 {
                     CheckCategory(which, codexEntry, names, problems);
                 }
+
+                CheckDisplay(which, entry, names, problems);
             }
         }
 
@@ -954,6 +957,59 @@ namespace RPGFramework.Menu.Editor
         }
 
         // Naming both, it lists only its kinds.
+        // What each of the Config menu's display entries offers, and the text of each value it shows in words.
+        private static void CheckDisplay(string which, MenuEntry entry, LayoutNames names, List<string> problems)
+        {
+            ResolutionEntry resolution = entry as ResolutionEntry;
+            FrameRateEntry  frameRate  = entry as FrameRateEntry;
+            GraphicsEntry   graphics   = entry as GraphicsEntry;
+            string[]        keys       = (entry as ValueEntry)?.ValueKeys ?? Array.Empty<string>();
+
+            if (resolution != null)
+            {
+                CheckValues(which, "sizes", resolution.Sizes, size => ResolutionEntry.TryRead(size, out Vector2Int _), "a width and a height above zero, as 1280x720", problems);
+            }
+            else if (frameRate != null)
+            {
+                CheckValues(which, "rates", frameRate.Rates, IsRateSomewhere, $"a number of frames a second, {FrameRateEntry.VSYNC}, {FrameRateEntry.DISPLAY} or {FrameRateEntry.UNLIMITED}", problems);
+            }
+            else if (graphics != null)
+            {
+                CheckValues(which, "levels", graphics.Levels, names.IsQualityLevel, "one of the project's quality levels", problems);
+            }
+
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (string.IsNullOrEmpty(keys[i]))
+                {
+                    problems.Add($"{which} has no key for one of the values it shows");
+                }
+                else
+                {
+                    CheckKey(which, "value", keys[i], names, problems);
+                }
+            }
+        }
+
+        // The display's own can be told on a player's machine, whatever this one says.
+        private static bool IsRateSomewhere(string rate) => rate == FrameRateEntry.DISPLAY || FrameRateEntry.TryRead(rate, 0, out ushort _);
+
+        private static void CheckValues(string which, string attribute, string[] values, Predicate<string> isRight, string right, List<string> problems)
+        {
+            if (values.Length == 0)
+            {
+                problems.Add($"{which} offers nothing: its {attribute} is empty");
+            }
+
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (!isRight(values[i]))
+                {
+                    problems.Add($"{which} has '{values[i]}' in its {attribute}, which is not {right}");
+                }
+            }
+        }
+
         private static void CheckKinds(string which, ItemMenuEntry entry, LayoutNames names, List<string> problems)
         {
             bool only   = entry.Kinds       != null && entry.Kinds.Length       > 0;

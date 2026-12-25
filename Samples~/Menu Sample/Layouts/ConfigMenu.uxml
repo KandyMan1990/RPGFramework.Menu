@@ -31,6 +31,21 @@
                         </Bindings>
                     </RPGFramework.Menu.UI.MenuEntry>
                 </ui:VisualElement>
+                <RPGFramework.Menu.UI.FullScreenEntry name="FullScreenBtn" help="ConfigMenu/Full_Screen_Help" on="Generic/On" off="Generic/Off" text="Full Screen">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="ConfigMenu/Full_Screen"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.FullScreenEntry>
+                <RPGFramework.Menu.UI.ResolutionEntry name="ResolutionBtn" help="ConfigMenu/Resolution_Help" sizes="1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160" text="Resolution">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="ConfigMenu/Resolution"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.ResolutionEntry>
+                <RPGFramework.Menu.UI.FrameRateEntry name="FrameRateBtn" help="ConfigMenu/Frame_Rate_Help" rates="vsync, 30, 60, 120, display, unlimited" vsync="ConfigMenu/VSync" unlimited="ConfigMenu/Unlimited" text="Frame Rate">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="ConfigMenu/Frame_Rate"/>
+                    </Bindings>
+                </RPGFramework.Menu.UI.FrameRateEntry>
                 <ui:VisualElement name="MusicVolume" class="rpg-menu-setting">
                     <RPGFramework.Menu.UI.MenuEntry name="MusicVolumeBtn" help="ConfigMenu/Music_Volume_Help" text="Music Volume">
                         <Bindings>

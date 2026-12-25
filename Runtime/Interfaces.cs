@@ -11,6 +11,7 @@ using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu
@@ -559,6 +560,41 @@ namespace RPGFramework.Menu
 
         /// <summary>Raised with the field message speed, 0 to 1, as the player moves its slider.</summary>
         event Action<float> OnFieldMessageSpeedChanged;
+
+        /// <summary>Raised as the player steps Full Screen, either way being the other of its two.</summary>
+        event Action OnFullScreenStepped;
+
+        /// <summary>Raised with -1 or 1 as the player steps to a smaller or a larger size.</summary>
+        event Action<int> OnResolutionStepped;
+
+        /// <summary>Raised with -1 or 1 as the player steps to a lower or a higher frame rate.</summary>
+        event Action<int> OnFrameRateStepped;
+
+        /// <summary>Raised with -1 or 1 as the player steps to the quality level before or after.</summary>
+        event Action<int> OnGraphicsStepped;
+
+        /// <summary>The sizes of window the menu offers, in any order and at least one, which need not fit the display.</summary>
+        Vector2Int[] GetWindowSizes();
+
+        /// <summary>
+        /// The frame rates the menu offers, as a <see cref="UI.FrameRateEntry.Rates" /> names them, which need not suit the
+        /// display.
+        /// </summary>
+        string[] GetFrameRates();
+
+        /// <summary>The quality levels the menu offers, by name, some of which the platform may not have.</summary>
+        string[] GetGraphicsLevels();
+
+        /// <summary>Shows whether the game fills the screen, and its size.</summary>
+        void ShowWindow(bool isFullScreen, Vector2Int size);
+
+        /// <summary>
+        /// Shows the most frames a second, which <see cref="Core.Display.FrameRates" /> names where it is not a number of them.
+        /// </summary>
+        void ShowFrameRate(ushort rate);
+
+        /// <summary>Shows the quality level named <paramref name="level" />.</summary>
+        void ShowGraphicsLevel(string level);
 
         /// <summary>Shows every label again in the language now chosen.</summary>
         void RefreshLocalisation();

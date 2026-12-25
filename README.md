@@ -472,8 +472,33 @@ running:
   controls**: a `ControlRow` per control, naming the actions it rebinds as one (`actions="Player/Confirm, UI/Submit"`)
   and, for a direction, its `part` (`up`), with a button per control scheme named for the scheme — add a row for an
   action of your own.
-- **Config**: music and sound effect volumes and the message speeds, each volume heard live as its slider moves, and
-  written when the menu closes.
+- **Config**: the language, the controls, how the game is shown, music and sound effect volumes and the message speeds,
+  each heard or seen as it is changed, and written when the menu closes. **How the game is shown is entries of your
+  layout's**, any of which it may leave out, stepped with left and right and taking effect at once (Core's README, *The
+  display*). Each shows its value at its right, in a label of the class `rpg-menu-value`:
+  - **`FullScreenEntry`**: On or Off, the keys in `on` and `off`. Off opens the largest window of the Resolution entry's
+    that fits the display.
+  - **`ResolutionEntry`**: in a window, the sizes in `sizes` (`1280x720, 1920x1080`; the usual five up to 3840x2160 where
+    it says nothing) that fit the display; in full screen, the sizes the display lists.
+  - **`FrameRateEntry`**: `rates`, each a number of frames a second, `vsync`, `display` for the display's own, or
+    `unlimited`; a number above what the display shows is left out. `vsync` and `unlimited`, the attributes, are the keys
+    of what those two are called.
+  - **`GraphicsEntry`**: `levels`, quality levels of your project by name (`levels="Performance, Quality"`), each called
+    what the key of its own name says in `sheet`. It offers those the platform has, so one layout can name every
+    platform's.
+
+  The first three are taken out of the page where the game has no window of its own, as on a console, and Graphics where
+  the platform has fewer than two of its levels, so each stands on its own in the layout, in no row of its own that would
+  be left behind. The sample's layout holds the first three; Graphics is yours to add, once your project has levels to
+  offer:
+
+  ```xml
+  <RPGFramework.Menu.UI.GraphicsEntry name="GraphicsBtn" help="ConfigMenu/Graphics_Help" levels="Performance, Quality" sheet="ConfigMenu" text="Graphics">
+      <Bindings>
+          <RPGFramework.Localisation.StaticLocalisedText property="text" key="ConfigMenu/Graphics"/>
+      </Bindings>
+  </RPGFramework.Menu.UI.GraphicsEntry>
+  ```
 - **Language**: every language the game ships, written when the menu closes.
 - **Party**: the menu opened from the field, showing the party, Item, Magic, Equip, Status, Party, Config, Save and Load, with the location name and a live clock:
   the play time as hours and minutes, or the countdown as minutes and seconds in its place while it is on screen, the

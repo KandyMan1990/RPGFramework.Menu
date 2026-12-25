@@ -15,8 +15,8 @@ namespace RPGFramework.Menu.Tests.LayoutContents
     /// <summary>
     /// A project's names as the Menu Sample's are: the framework's menus, the title's commands and the Item menu's Use, a
     /// new variable map holding the variables the framework requires, the party menu's sheet holding one help key, an
-    /// item database declaring two kinds, a Codex Database declaring one category, and texts with nothing wrong. No menu's UI is known unless one is named, so only what a test asks for is
-    /// checked of a layout's elements.
+    /// item database declaring two kinds, a Codex Database declaring one category, one quality level, and texts with nothing
+    /// wrong. No menu's UI is known unless one is named, so only what a test asks for is checked of a layout's elements.
     /// </summary>
     internal sealed class NamesToCheck
     {
@@ -27,6 +27,8 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         internal const string KEY = "Key";
 
         internal const string BESTIARY = "Bestiary";
+
+        internal const string QUALITY = "Quality";
 
         private readonly VariableMapAsset       m_Map;
         private readonly LocalisationSheetAsset m_Sheet;
@@ -68,7 +70,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             };
 
             m_Texts = new FakeMenuTexts();
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, m_Texts);
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts);
         }
 
         internal LayoutNames Names => m_Names;
