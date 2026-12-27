@@ -735,6 +735,38 @@
     width: 100%;
 }
 
+/*
+ * A notice: over the whole menu, so the pointer reaches nothing beneath, its box in the middle, as tall as its text. The last
+ * element of a menu's layout.
+ */
+.rpg-notice {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.rpg-notice-box {
+    width: 60%;
+    min-height: 200px;
+    padding: 40px 60px;
+    background-color: rgb(54, 8, 68);
+    border-color: rgba(209, 209, 209, 0.87);
+    border-width: 4px;
+    border-radius: 40px;
+    align-items: center;
+    justify-content: center;
+}
+
+.rpg-ui-label.rpg-notice-text {
+    font-size: 48px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
 /* A save slot: one row of the list. */
 .rpg-save-slot,
 .rpg-save-slot #Details {
@@ -916,6 +948,21 @@
 
 .rpg-codex-locked .rpg-codex-title {
     display: none;
+}
+
+/* An entry not read since it was found or moved on, and a category holding one. */
+.rpg-codex-new {
+    display: none;
+    margin-right: 24px;
+}
+
+.rpg-codex-unread .rpg-codex-new {
+    display: flex;
+}
+
+.rpg-ui-label.rpg-codex-new,
+.rpg-codex-categories .rpg-codex-unread {
+    color: rgb(255, 221, 0);
 }
 
 .rpg-codex-state {

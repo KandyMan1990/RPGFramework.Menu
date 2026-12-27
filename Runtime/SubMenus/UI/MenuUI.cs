@@ -41,6 +41,18 @@ namespace RPGFramework.Menu.SubMenus.UI
             remove => m_OnMemberChosen -= value;
         }
 
+        event Action IMenuUI.OnNoticeConfirmed
+        {
+            add => m_OnNoticeConfirmed += value;
+            remove => m_OnNoticeConfirmed -= value;
+        }
+
+        event Action IMenuUI.OnNoticeTimedOut
+        {
+            add => m_OnNoticeTimedOut += value;
+            remove => m_OnNoticeTimedOut -= value;
+        }
+
         IReadOnlyList<MenuChoice> IMenuUI.Entries => m_Choices;
 
         VisualElement IMenuUI.GetDefaultFocusedElement() => GetDefaultFocusedElement();
@@ -55,6 +67,8 @@ namespace RPGFramework.Menu.SubMenus.UI
         private event Action      m_OnEntriesFound;
         private event Action<int> m_OnEntryChosen;
         private event Action<int> m_OnMemberChosen;
+        private event Action      m_OnNoticeConfirmed;
+        private event Action      m_OnNoticeTimedOut;
 
         protected readonly IMenuUIProvider      m_UIProvider;
         protected readonly ILocalisationService m_LocalisationService;
@@ -76,9 +90,13 @@ namespace RPGFramework.Menu.SubMenus.UI
         private MenuEntry[]  m_Entries;
         private MenuChoice[] m_Choices;
         private MarkupLabel  m_HelpLine;
+        private MenuNotice   m_Notice;
 
         // The element a choice of party member was opened from, which the cursor goes back to; null for none.
         private VisualElement m_ChoosingFrom;
+
+        // The element the cursor was on as a notice took it, which it goes back to; null for none.
+        private VisualElement m_NoticeFrom;
 
         /// <summary>The element a choice of party members was opened from, while one is open; null otherwise.</summary>
         protected VisualElement ChoosingFrom => m_ChoosingFrom;
@@ -94,7 +112,9 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Entries             = Array.Empty<MenuEntry>();
             m_Choices             = Array.Empty<MenuChoice>();
             m_HelpLine            = null;
+            m_Notice              = null;
             m_ChoosingFrom        = null;
+            m_NoticeFrom          = null;
         }
 
         async Task IMenuUI.OnEnterAsync(VisualElement parent, ulong menuId, Dictionary<string, object> args)
@@ -171,13 +191,15 @@ namespace RPGFramework.Menu.SubMenus.UI
             await OnExitAsync();
 
             m_UIInstance.RemoveFromHierarchy();
-            m_UIInstance  = null;
-            m_Selection   = null;
-            m_Members     = Array.Empty<PartyMember>();
-            m_Entries     = Array.Empty<MenuEntry>();
-            m_Choices     = Array.Empty<MenuChoice>();
+            m_UIInstance   = null;
+            m_Selection    = null;
+            m_Members      = Array.Empty<PartyMember>();
+            m_Entries      = Array.Empty<MenuEntry>();
+            m_Choices      = Array.Empty<MenuChoice>();
             m_HelpLine     = null;
+            m_Notice       = null;
             m_ChoosingFrom = null;
+            m_NoticeFrom   = null;
         }
 
         void IMenuUI.SetInputEnabled(bool enabled)
@@ -286,6 +308,37 @@ namespace RPGFramework.Menu.SubMenus.UI
                 m_Members[i].focusable = false;
                 m_Members[i].RemoveFromClassList(TARGETED_CLASS);
             }
+        }
+
+        void IMenuUI.ShowNotice(ulong text, int record, long firstAmount, long secondAmount)
+        {
+            m_NoticeFrom = m_UIInstance.focusController.focusedElement as VisualElement;
+
+            m_Notice.Show(m_LocalisationService.Get(text), NameOf(record), firstAmount, secondAmount);
+        }
+
+        void IMenuUI.HideNotice()
+        {
+            VisualElement from = m_NoticeFrom;
+
+            m_NoticeFrom = null;
+
+            from?.Focus();
+            m_Notice.Hide();
+        }
+
+        // As the layout shows the member's name, the one the player chose among them; null for no one.
+        private string NameOf(int record)
+        {
+            for (int i = 0; i < m_Members.Length; i++)
+            {
+                if (record >= 0 && m_Members[i].Record == record)
+                {
+                    return m_Members[i].Q<PartyMemberName>()?.text;
+                }
+            }
+
+            return null;
         }
 
         private PartyMember[] ShownMembers()
@@ -510,6 +563,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Selection.LinkColumn(m_Entries, true);
 
             FindMembers();
+            FindNotice();
 
             m_HelpLine = m_UIInstance.Q<MarkupLabel>(className: HELP_LINE_CLASS);
 
@@ -534,6 +588,21 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 member.focusable = false;
             }
+        }
+
+        private void FindNotice()
+        {
+            m_Notice = m_UIInstance.Q<MenuNotice>();
+
+            if (m_Notice == null)
+            {
+                return;
+            }
+
+            m_Notice.Confirmed += () => m_OnNoticeConfirmed?.Invoke();
+            m_Notice.TimedOut  += () => m_OnNoticeTimedOut?.Invoke();
+
+            m_Notice.Hide();
         }
 
         // Named by whom each shows, as they were last shown.
@@ -596,10 +665,15 @@ namespace RPGFramework.Menu.SubMenus.UI
                 return;
             }
 
-            // While a member is chosen, the help is still that of the element the choice was opened from.
+            // Under a notice the help is still that of the element the cursor was on, and while a member is chosen that of
+            // the element the choice was opened from.
             if (m_ChoosingFrom != null)
             {
                 focused = m_ChoosingFrom;
+            }
+            else if (m_NoticeFrom != null)
+            {
+                focused = m_NoticeFrom;
             }
 
             int      entry = Array.IndexOf(m_Entries, focused);

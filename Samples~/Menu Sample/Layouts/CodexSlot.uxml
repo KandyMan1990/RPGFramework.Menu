@@ -10,6 +10,11 @@
                 <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/Unknown"/>
             </Bindings>
         </ui:Label>
+        <ui:Label text="New" class="rpg-ui-label rpg-codex-new">
+            <Bindings>
+                <RPGFramework.Localisation.StaticLocalisedText property="text" key="CodexMenu/New"/>
+            </Bindings>
+        </ui:Label>
         <RPGFramework.Menu.UI.CodexState class="rpg-ui-label rpg-codex-state"/>
     </ui:VisualElement>
 </ui:UXML>

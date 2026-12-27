@@ -267,6 +267,12 @@ namespace RPGFramework.Menu
         /// </summary>
         event Action<int> OnMemberChosen;
 
+        /// <summary>Raised as the player presses Confirm on the notice shown, or clicks it.</summary>
+        event Action OnNoticeConfirmed;
+
+        /// <summary>Raised as the notice shown has waited as long as its layout says.</summary>
+        event Action OnNoticeTimedOut;
+
         /// <summary>What each of the layout's entries does, in the layout's order, once the UI has entered.</summary>
         IReadOnlyList<MenuChoice> Entries { get; }
 
@@ -293,6 +299,22 @@ namespace RPGFramework.Menu
         /// suspended under the menu a member was chosen for, as it shows again.
         /// </summary>
         void EndMemberChoice();
+
+        /// <summary>
+        /// Shows a text in the layout's <see cref="UI.MenuNotice" />, which holds the cursor until it is hidden, one at a
+        /// time.
+        /// </summary>
+        /// <param name="text">The hash of the text's key, in a sheet the menu has loaded.</param>
+        /// <param name="record">
+        /// The roster record of the member it is about, whom <c>{Name}</c> names as their
+        /// <see cref="UI.PartyMemberName" /> in the layout does; -1 for no one.
+        /// </param>
+        /// <param name="firstAmount">The number <c>{Amount}</c> shows.</param>
+        /// <param name="secondAmount">The number <c>{Amount 2}</c> shows.</param>
+        void ShowNotice(ulong text, int record, long firstAmount, long secondAmount);
+
+        /// <summary>Hides the notice shown, the cursor back on the element it was on.</summary>
+        void HideNotice();
 
         /// <summary>
         /// The next press on the shortest way from where the cursor is to what is named <paramref name="name" />: an entry by
@@ -862,6 +884,12 @@ namespace RPGFramework.Menu
         /// entry; a cursor on a row no longer listed leaves it.
         /// </summary>
         void ShowRows(int entry, CodexRow[] rows, int count, int found, int total, int row);
+
+        /// <summary>
+        /// Marks what has not been read since it was found or moved on, with the class <c>rpg-codex-unread</c>: each row of
+        /// the list, and each entry whose category holds any, by its place among <see cref="IMenuUI.Entries" />.
+        /// </summary>
+        void ShowUnread(bool[] rows, bool[] entries);
 
         /// <summary>Moves the cursor to a listed row.</summary>
         void FocusRow(int row);

@@ -315,6 +315,30 @@ shown as written.
   `{Text Items/Potion}` in a layout that names nothing of `Items` needs one that does: give a hidden label's text a
   `DynamicLocalisedText` of that sheet. The check below names the sheet.
 
+### A notice
+
+A **`MenuNotice`** says one thing over a menu and waits until it is read: what an item or a spell did, why it did nothing,
+or why it cannot be used here. Put one last in the layout, inside the element holding the menu's styles, so it covers the
+rest:
+
+```xml
+<RPGFramework.Menu.UI.MenuNotice name="Notice"/>
+```
+
+- **What the Item and Magic menus say is on the entry**: an item's *Used Text*, *No Effect Text* and *Refused Text*, and a
+  spell's first two, each a key, and none says nothing, as most items should. In them `{Name}` is whom it was used on, as
+  the layout's `PartyMember` names them in its `PartyMemberName`, so a layout without one leaves the name empty;
+  `{Amount}` and `{Amount 2}` are what the effect answered it really did (RPGFramework.Core's README, *Items*).
+- **Confirm, Cancel or a click closes it**, and so does time: `seconds`, ten where the layout says nothing, `0` to wait
+  however long. The cursor goes back to where it was.
+- **In a menu of your own**, `ShowNotice` shows any text by its key's hash, and calls you back once it has closed:
+
+  ```csharp
+  ShowNotice(Fnv1a64.Hash("Bestiary/NothingFound"), -1, 0, 0, null);
+  ```
+
+  Its arguments are the text, the roster record `{Name}` names (`-1` for no one), the two amounts, and what follows.
+
 **The names are checked before a menu opens.** `[MenuName]` is read only in the editor and left out of a player. The
 provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them), a
 missing save slot, and a missing item, magic, equip, equipment or shop slot where the menu using it has a layout. A menu counts as opened where the framework opens it, where an entry opens it, and where another module's editor
@@ -322,7 +346,8 @@ says it opens it (Menu.SharedTypes' `IOpenedMenuNames`). It shows, too, what a l
 hold: an entry opening a menu nothing declares, or one opened on something, which an entry cannot give, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a help line that is no `MarkupLabel`, a mistake in a help's or a `MarkupLabel`'s markup, in any language, a word in
-one whose sheet the layout does not load, or a command in a text shown as written; a save slot showing a value that is not
+one whose sheet the layout does not load, or a command in a text shown as written; an Item or a Magic layout with no `MenuNotice` while an item or a spell has a text to
+show in one; a save slot showing a value that is not
 a persistent variable, or a `SaveSlotText` showing one that is not a
 `ULong`; a `PartyMember` showing a slot your `Party` does not hold, a `joined` one a place past your `Roster`'s
 records, a `reserve` one a place past what your `Roster` could leave out of the party, or one both `joined` and
@@ -733,6 +758,11 @@ running:
     a category lists every entry in its place instead, those not yet known locked, classed `rpg-codex-locked`, as a
     numbered bestiary shows its gaps; choosing one plays the error sound. The sample's styles show `CodexMenu/Unknown`,
     `???`, in place of a locked row's title.
+  - **What has not been read is marked** where its category has a Read In (RPGFramework.Core's README, *The codex*): a row
+    whose entry was found, or moved on to another state, since its page was last read is classed `rpg-codex-unread`, and
+    so is each category's entry while it holds one. The sample's styles show `CodexMenu/New` on the row and colour the
+    category. Reading the page clears it, however it was come to: chosen, turned to, by a link, or opened on its own; the
+    cursor passing over the row does not. A layout with no `CodexText` marks nothing.
   - **The list is a `ScrollView` named `Codex`**, with `Page` and `Pages`, paged as the Item menu's is, and labels named
     `Found` and `Total`: how many of the category's entries are known, of how many. The help line shows the category's
     entry's help.

@@ -43,6 +43,10 @@ namespace RPGFramework.Menu.SubMenus
         private bool[]                 m_Known;
         private CodexRow[]             m_Rows;
 
+        // Whether each row's entry is unread, and any of the category each of the UI's entries lists.
+        private bool[] m_UnreadRows;
+        private bool[] m_UnreadCategories;
+
         // The entry whose category is listed, by its place among the UI's entries; -1 for none.
         private int m_Listing;
 
@@ -73,22 +77,24 @@ namespace RPGFramework.Menu.SubMenus
                                                                    memoryService,
                                                                    chosenMember)
         {
-            m_CodexLoader    = codexLoader;
-            m_TutorialLoader = tutorialLoader;
-            m_States         = states;
-            m_ArgsStore      = argsStore;
-            m_Trail          = new CodexTrail();
-            m_Codex          = null;
-            m_Tutorials      = null;
-            m_List           = null;
-            m_Entries        = Array.Empty<CodexEntryDefinition>();
-            m_EntryStates    = Array.Empty<byte>();
-            m_Known          = Array.Empty<bool>();
-            m_Rows           = Array.Empty<CodexRow>();
-            m_Listing        = -1;
-            m_Reading        = null;
-            m_ReadingRow     = NO_ROW;
-            m_OpenedOn       = 0;
+            m_CodexLoader      = codexLoader;
+            m_TutorialLoader   = tutorialLoader;
+            m_States           = states;
+            m_ArgsStore        = argsStore;
+            m_Trail            = new CodexTrail();
+            m_Codex            = null;
+            m_Tutorials        = null;
+            m_List             = null;
+            m_Entries          = Array.Empty<CodexEntryDefinition>();
+            m_EntryStates      = Array.Empty<byte>();
+            m_Known            = Array.Empty<bool>();
+            m_Rows             = Array.Empty<CodexRow>();
+            m_UnreadRows       = Array.Empty<bool>();
+            m_UnreadCategories = Array.Empty<bool>();
+            m_Listing          = -1;
+            m_Reading          = null;
+            m_ReadingRow       = NO_ROW;
+            m_OpenedOn         = 0;
 
             m_MenuUI.OnEntriesFound   += OnEntriesFound;
             m_MenuUI.OnShown          += OnShown;
@@ -115,6 +121,7 @@ namespace RPGFramework.Menu.SubMenus
             m_EntryStates = new byte[longest];
             m_Known       = new bool[longest];
             m_Rows        = new CodexRow[longest];
+            m_UnreadRows  = new bool[longest];
 
             m_MenuUI.SetCodex(m_Codex, longest);
 
@@ -247,6 +254,8 @@ namespace RPGFramework.Menu.SubMenus
         // It opens on the first entry's category, the cursor on the entries.
         private void OnEntriesFound()
         {
+            m_UnreadCategories = new bool[m_MenuUI.Entries.Count];
+
             List(0);
             ShowList(0);
         }
@@ -344,6 +353,8 @@ namespace RPGFramework.Menu.SubMenus
             m_ReadingRow = row;
 
             m_MenuUI.Read(row, place);
+
+            MarkRead(m_Reading);
         }
 
         private void ReadAlone(CodexEntryDefinition entry, CodexPlace place)
@@ -352,6 +363,49 @@ namespace RPGFramework.Menu.SubMenus
             m_ReadingRow = NO_ROW;
 
             m_MenuUI.ReadAlone(Row(entry, m_States.Read(entry), NumberOf(entry), false), place);
+
+            MarkRead(entry);
+        }
+
+        // Shown on its own, it may be a row of the category listed all the same.
+        private void MarkRead(CodexEntryDefinition entry)
+        {
+            m_States.MarkRead(entry);
+
+            ShowUnread();
+        }
+
+        // A layout with no page to read marks nothing, as nothing in it would clear a mark.
+        private void ShowUnread()
+        {
+            bool canRead = m_MenuUI.CanRead;
+
+            for (int row = 0; row < m_UnreadRows.Length; row++)
+            {
+                m_UnreadRows[row] = canRead && row < m_List.Count && m_States.IsUnread(m_Rows[row].Entry);
+            }
+
+            for (int i = 0; i < m_UnreadCategories.Length; i++)
+            {
+                m_UnreadCategories[i] = canRead && HasUnread(m_MenuUI.GetCategory(i));
+            }
+
+            m_MenuUI.ShowUnread(m_UnreadRows, m_UnreadCategories);
+        }
+
+        private bool HasUnread(ulong category)
+        {
+            IReadOnlyList<CodexEntryDefinition> entries = m_Codex.Entries;
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Category == category && m_States.IsUnread(entries[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // The UI's entry listing a category, the one listed now before any other; -1 for none.
@@ -421,6 +475,8 @@ namespace RPGFramework.Menu.SubMenus
         private void ShowList(int row)
         {
             m_MenuUI.ShowRows(m_Listing, m_Rows, m_List.Count, m_List.Found, m_List.Total, row);
+
+            ShowUnread();
         }
 
         // Makes a row of each entry an entry of the menu's lists, for ShowList to show.

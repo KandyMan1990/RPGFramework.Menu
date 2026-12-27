@@ -15,5 +15,6 @@
             <ui:Label name="Quantity"/>
             <ui:Label name="Total"/>
         </ui:VisualElement>
+        <RPGFramework.Menu.UI.MenuNotice name="Notice"/>
     </ui:VisualElement>
 </ui:UXML>

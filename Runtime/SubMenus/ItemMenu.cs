@@ -249,13 +249,21 @@ namespace RPGFramework.Menu.SubMenus
             ShowList(m_List);
         }
 
-        // An empty slot, or an item the menu cannot use now, is refused; an item with no target is used at once; any other
-        // opens the choice of whom, on the first member it would change where it finds its target.
+        // An empty slot, or an item the menu cannot use now, is refused, the item saying why where it has the words; an item
+        // with no target is used at once; any other opens the choice of whom, on the first member it would change where it
+        // finds its target.
         private void ChooseItem(int slot)
         {
-            if (!m_Usable[slot] || !m_Items.TryGetDefinition(m_Inventory.GetSlotItem(slot), out ItemDefinition item))
+            if (!m_Items.TryGetDefinition(m_Inventory.GetSlotItem(slot), out ItemDefinition item))
             {
                 PlaySound(m_SystemSounds.Error);
+                return;
+            }
+
+            if (!m_Usable[slot])
+            {
+                PlaySound(m_SystemSounds.Error);
+                ShowNotice(item.RefusedTextKey, -1, item.FirstArgument, item.SecondArgument, null);
                 return;
             }
 
@@ -286,14 +294,17 @@ namespace RPGFramework.Menu.SubMenus
 
         // Changing no one is refused, the cursor staying where it is. Otherwise one is taken and its effect's sound plays;
         // an outcome leaves the menu, and else the list and the party show what changed, the cursor staying on the member
-        // while any of the item is left, or going back to the list.
+        // while any of the item is left, or going back to the list. Either way the item says what came of it, where it has
+        // the words.
         private void Use(ItemDefinition item, int slot, int[] records)
         {
             ItemUseResult result = m_UseService.Use(item, records);
+            int           usedOn = item.Target == ItemTarget.One ? records[0] : -1;
 
             if (!result.Used)
             {
                 PlaySound(m_SystemSounds.Error);
+                ShowNotice(item.NoEffectTextKey, usedOn, result.FirstAmount, result.SecondAmount, null);
                 return;
             }
 
@@ -310,13 +321,13 @@ namespace RPGFramework.Menu.SubMenus
             ShowList(m_List);
             m_MenuUI.ShowParty(m_SaveDataService.PreviewPlaythrough());
 
-            if (item.Target != ItemTarget.None && m_Inventory.GetItemCount(item.Item) > 0)
+            if (item.Target == ItemTarget.None || m_Inventory.GetItemCount(item.Item) == 0)
             {
-                return;
+                EndMemberChoice();
+                FocusList(slot);
             }
 
-            EndMemberChoice();
-            FocusList(slot);
+            ShowNotice(item.UsedTextKey, usedOn, result.FirstAmount, result.SecondAmount, null);
         }
 
         // The first member shown whom the item would change; -1 for none, the cursor then starting on the first.

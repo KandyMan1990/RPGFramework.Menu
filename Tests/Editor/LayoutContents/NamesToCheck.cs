@@ -41,7 +41,17 @@ namespace RPGFramework.Menu.Tests.LayoutContents
 
         /// <param name="menu">A menu whose UI is known.</param>
         /// <param name="ui">The class of its UI.</param>
-        internal NamesToCheck(string menu, Type ui)
+        internal NamesToCheck(string menu, Type ui) : this(menu, ui, false, false)
+        {
+        }
+
+        /// <param name="itemsHaveNotices">Whether an item has something for the Item menu to say.</param>
+        /// <param name="spellsHaveNotices">Whether a spell has something for the Magic menu to say.</param>
+        internal NamesToCheck(bool itemsHaveNotices, bool spellsHaveNotices) : this(null, null, itemsHaveNotices, spellsHaveNotices)
+        {
+        }
+
+        private NamesToCheck(string menu, Type ui, bool itemsHaveNotices, bool spellsHaveNotices)
         {
             Type[] uis = new Type[MenusToCheck.Framework.Length];
 
@@ -70,7 +80,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             };
 
             m_Texts = new FakeMenuTexts();
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts);
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices);
         }
 
         internal LayoutNames Names => m_Names;
@@ -136,6 +146,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             List<string> problems = new List<string>();
 
             MenuLayoutContentsCheck.CheckNameEntry("Layout", typeof(NameEntryMenuUI), LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
+        /// <summary>The problems of the notice in the layout of <paramref name="menu" /> holding <paramref name="elements" />.</summary>
+        internal List<string> CheckNotice(string menu, params VisualElement[] elements)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutContentsCheck.CheckNotice("Layout", menu, LayoutOf(elements), m_Names, problems);
 
             return problems;
         }

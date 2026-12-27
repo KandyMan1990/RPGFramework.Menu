@@ -175,15 +175,18 @@ namespace RPGFramework.Menu.SubMenus
 
         // Changing no one is refused, the cursor staying where it is. Otherwise the caster pays and the effect's sound
         // plays; an outcome leaves the menu, and else the list and the party show what changed, the cursor staying on the
-        // member while the caster can still cast the spell there, or going back to the list.
+        // member while the caster can still cast the spell there, or going back to the list. Either way the spell says what
+        // came of it, where it has the words.
         private void Cast(SpellDefinition spell, int place, int[] records)
         {
             int             caster = Caster;
             SpellCastResult result = m_CastService.Cast(spell, caster, place, records);
+            int             castOn = spell.Target == ItemTarget.One ? records[0] : -1;
 
             if (!result.Cast)
             {
                 PlaySound(m_SystemSounds.Error);
+                ShowNotice(spell.NoEffectTextKey, castOn, result.FirstAmount, result.SecondAmount, null);
                 return;
             }
 
@@ -200,15 +203,15 @@ namespace RPGFramework.Menu.SubMenus
             m_MenuUI.ShowParty(m_SaveDataService.PreviewPlaythrough());
             ShowMember();
 
-            if (spell.Target != ItemTarget.None && CanCastAgain(spell, place))
+            if (spell.Target == ItemTarget.None || !CanCastAgain(spell, place))
             {
-                return;
+                EndMemberChoice();
+
+                m_Cursors[caster] = place;
+                FocusCursor();
             }
 
-            EndMemberChoice();
-
-            m_Cursors[caster] = place;
-            FocusCursor();
+            ShowNotice(spell.UsedTextKey, castOn, result.FirstAmount, result.SecondAmount, null);
         }
 
         // Whether the caster can cast the spell again from its place, the place still holding it.

@@ -94,5 +94,6 @@
                 </RPGFramework.Menu.UI.PartyMember>
             </ui:ScrollView>
         </ui:VisualElement>
+        <RPGFramework.Menu.UI.MenuNotice name="Notice"/>
     </ui:VisualElement>
 </ui:UXML>

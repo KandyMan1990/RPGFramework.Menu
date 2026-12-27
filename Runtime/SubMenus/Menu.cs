@@ -38,6 +38,10 @@ namespace RPGFramework.Menu.SubMenus
         private bool m_ChoosingOwn;
         private bool m_ChoosingAll;
 
+        // Whether a notice is shown, and what follows once it closes; null for nothing.
+        private bool   m_ShowingNotice;
+        private Action m_NoticeClosed;
+
         protected Menu(TMenuUI            menuUI,
                        IInputRouter       inputRouter,
                        IMenuModule        menuModule,
@@ -59,11 +63,15 @@ namespace RPGFramework.Menu.SubMenus
             m_ChoosingFor   = -1;
             m_ChoosingOwn   = false;
             m_ChoosingAll   = false;
+            m_ShowingNotice = false;
+            m_NoticeClosed  = null;
 
-            m_MenuUI.OnCursorMoved  += OnCursorMoved;
-            m_MenuUI.OnEntriesFound += GreyEntries;
-            m_MenuUI.OnEntryChosen  += OnEntryChosen;
-            m_MenuUI.OnMemberChosen += OnMemberChosen;
+            m_MenuUI.OnCursorMoved     += OnCursorMoved;
+            m_MenuUI.OnEntriesFound    += GreyEntries;
+            m_MenuUI.OnEntryChosen     += OnEntryChosen;
+            m_MenuUI.OnMemberChosen    += OnMemberChosen;
+            m_MenuUI.OnNoticeConfirmed += OnNoticeConfirmed;
+            m_MenuUI.OnNoticeTimedOut  += CloseNotice;
         }
 
         async Task IMenu.OnEnterAsync(VisualElement parent, ulong menuId, Dictionary<string, object> args)
@@ -125,9 +133,20 @@ namespace RPGFramework.Menu.SubMenus
             m_MenuUI.SetInputEnabled(enabled);
         }
 
-        // While a member is chosen, Cancel ends the choice and nothing else is the menu's.
+        // Under a notice, Cancel closes it, and while a member is chosen it ends the choice; nothing else is the menu's.
         bool IInputContext.Handle(ulong action)
         {
+            if (m_ShowingNotice)
+            {
+                if (action == CoreActions.Cancel)
+                {
+                    PlaySound(m_SystemSounds.Cancel);
+                    CloseNotice();
+                }
+
+                return true;
+            }
+
             if (!ChoosingMembers)
             {
                 return HandleAction(action);
@@ -270,6 +289,50 @@ namespace RPGFramework.Menu.SubMenus
             m_ChoosingOwn = false;
             m_ChoosingAll = false;
             m_MenuUI.EndMemberChoice();
+        }
+
+        /// <summary>
+        /// Shows a text in the layout's <see cref="UI.MenuNotice" /> and waits: Confirm, Cancel or a click closes it with its
+        /// own sound, or the time its layout gives it runs out, in silence. The menu takes nothing else until then, and the
+        /// cursor goes back to the element it was on, so what is behind the notice is brought up to date before it.
+        /// </summary>
+        /// <param name="text">
+        /// The hash of the text's key, in a sheet the menu has loaded; 0 for none, which shows nothing and goes straight on.
+        /// </param>
+        /// <param name="record">
+        /// The roster record of the member it is about, one the layout shows, for <c>{Name}</c>; -1 for no one.
+        /// </param>
+        /// <param name="firstAmount">The number <c>{Amount}</c> shows.</param>
+        /// <param name="secondAmount">The number <c>{Amount 2}</c> shows.</param>
+        /// <param name="closed">What follows once it has closed, another notice among it; null for nothing.</param>
+        protected void ShowNotice(ulong text, int record, long firstAmount, long secondAmount, Action closed)
+        {
+            if (text == 0)
+            {
+                closed?.Invoke();
+                return;
+            }
+
+            m_ShowingNotice = true;
+            m_NoticeClosed  = closed;
+            m_MenuUI.ShowNotice(text, record, firstAmount, secondAmount);
+        }
+
+        private void OnNoticeConfirmed()
+        {
+            PlaySound(m_SystemSounds.Confirm);
+            CloseNotice();
+        }
+
+        private void CloseNotice()
+        {
+            Action closed = m_NoticeClosed;
+
+            m_ShowingNotice = false;
+            m_NoticeClosed  = null;
+            m_MenuUI.HideNotice();
+
+            closed?.Invoke();
         }
 
         /// <summary>

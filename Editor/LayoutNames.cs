@@ -5,6 +5,7 @@ using RPGFramework.Core.Editor.Dialogue;
 using RPGFramework.Core.Memory;
 using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.SharedTypes;
+using RPGFramework.Menu.SharedTypes.Constants;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -28,6 +29,8 @@ namespace RPGFramework.Menu.Editor
         private readonly IReadOnlyList<string> m_CodexCategories;
         private readonly IReadOnlyList<string> m_QualityLevels;
         private readonly IMenuTextValidator    m_Texts;
+        private readonly bool                  m_ItemsHaveNotices;
+        private readonly bool                  m_SpellsHaveNotices;
 
         /// <param name="menus">The declared menus.</param>
         /// <param name="uis">The class of each menu's UI, in the same order; null for one that cannot be told.</param>
@@ -38,6 +41,8 @@ namespace RPGFramework.Menu.Editor
         /// <param name="codexCategories">The categories the project's Codex Database declares.</param>
         /// <param name="qualityLevels">The project's quality levels, every platform's.</param>
         /// <param name="texts">The project's text, by its keys.</param>
+        /// <param name="itemsHaveNotices">Whether any item has something for the Item menu to say.</param>
+        /// <param name="spellsHaveNotices">Whether any spell has something for the Magic menu to say.</param>
         internal LayoutNames(DeclaredMenu[]           menus,
                              Type[]                   uis,
                              DeclaredMenuCommand[]    commands,
@@ -46,18 +51,22 @@ namespace RPGFramework.Menu.Editor
                              IReadOnlyList<string>    itemKinds,
                              IReadOnlyList<string>    codexCategories,
                              IReadOnlyList<string>    qualityLevels,
-                             IMenuTextValidator       texts)
+                             IMenuTextValidator       texts,
+                             bool                     itemsHaveNotices,
+                             bool                     spellsHaveNotices)
         {
-            m_Menus            = menus;
-            m_UIs              = uis;
-            m_Commands         = commands;
-            m_Maps             = maps;
-            m_PersistentValues = new IPersistentValues[maps.Length];
-            m_Keys             = KeysOf(sheets);
-            m_ItemKinds        = itemKinds;
-            m_CodexCategories  = codexCategories;
-            m_QualityLevels    = qualityLevels;
-            m_Texts            = texts;
+            m_Menus             = menus;
+            m_UIs               = uis;
+            m_Commands          = commands;
+            m_Maps              = maps;
+            m_PersistentValues  = new IPersistentValues[maps.Length];
+            m_Keys              = KeysOf(sheets);
+            m_ItemKinds         = itemKinds;
+            m_CodexCategories   = codexCategories;
+            m_QualityLevels     = qualityLevels;
+            m_Texts             = texts;
+            m_ItemsHaveNotices  = itemsHaveNotices;
+            m_SpellsHaveNotices = spellsHaveNotices;
 
             for (int i = 0; i < maps.Length; i++)
             {
@@ -78,14 +87,24 @@ namespace RPGFramework.Menu.Editor
             DeclaredMenuCommand[]    commands = DeclaredMenuCommands.FindAll();
             VariableMapAsset[]       maps     = Load<VariableMapAsset>();
             LocalisationSheetAsset[] sheets   = Load<LocalisationSheetAsset>();
-            IReadOnlyList<string>    kinds    = ((IItemNames)new ItemNames()).Kinds;
+            IItemNames               items    = new ItemNames();
+            ISpellNames              spells   = new SpellNames();
             IReadOnlyList<string>    codex    = ((ICodexNames)new CodexNames()).Categories;
 
-            return new LayoutNames(menus, uis, commands, maps, sheets, kinds, codex, QualitySettings.names, new MenuTextValidator());
+            return new LayoutNames(menus, uis, commands, maps, sheets, items.Kinds, codex, QualitySettings.names, new MenuTextValidator(), items.HasNotices, spells.HasNotices);
         }
 
         /// <summary>What the project's texts say, checked by their keys.</summary>
         internal IMenuTextValidator Texts => m_Texts;
+
+        /// <summary>
+        /// Whether <paramref name="menu" /> has anything to say in a <see cref="UI.MenuNotice" />: the Item menu what an item
+        /// does, the Magic menu what a spell does. What a game's own menu says is not known.
+        /// </summary>
+        internal bool SaysAnything(string menu)
+        {
+            return menu == MenuIds.ITEM && m_ItemsHaveNotices || menu == MenuIds.MAGIC && m_SpellsHaveNotices;
+        }
 
         /// <summary>Whether the project has a variable map, without which none can be checked.</summary>
         internal bool HasVariableMap => m_Maps.Length > 0;

@@ -15,7 +15,7 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// What a Menu UI Provider's layouts name that the project does not hold — an entry's menu, command, variables, help
     /// key and, on the Item menu's, kinds, a menu opened on something an entry cannot give it, on the Codex menu's, a category and its page's help, the persistent values its save slot shows, and the party's slots and fields its members show — the
-    /// elements each menu's UI finds by name that its layout lacks, what its texts cannot show
+    /// elements each menu's UI finds by name that its layout lacks, the notice an item's or a spell's words need, what its texts cannot show
     /// (<see cref="MenuTextsCheck" />), and an item slot's elements outside the item slot, as a
     /// spell slot's outside the magic slot, an equip slot's outside the equip slot, a piece's outside both of the Equip
     /// menu's slots and a codex slot's outside the codex slot and the Codex menu. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
@@ -63,6 +63,7 @@ namespace RPGFramework.Menu.Editor
                 CheckShopSlotElements(where, instance, problems);
                 CheckWornEquipment(where, menu, instance, problems);
                 CheckShopLines(where, menu, instance, problems);
+                CheckNotice(where, menu, instance, names, problems);
                 MenuTextsCheck.Check(where, instance, names.Texts, problems);
 
                 if (menu != MenuIds.CODEX)
@@ -663,6 +664,20 @@ namespace RPGFramework.Menu.Editor
             if (menu != MenuIds.SHOP && layout.Q<ShopLine>() != null)
             {
                 problems.Add($"{where}: a {nameof(ShopLine)} is in a layout other than the Shop menu's, which alone shows one at its moment");
+            }
+        }
+
+        /// <summary>
+        /// A layout of <paramref name="menu" /> with no notice, where an item or a spell of the project's has something for the
+        /// menu to say.
+        /// </summary>
+        internal static void CheckNotice(string where, string menu, VisualElement layout, LayoutNames names, List<string> problems)
+        {
+            if (names.SaysAnything(menu) && layout.Q<MenuNotice>() == null)
+            {
+                string who = menu == MenuIds.ITEM ? "an item" : "a spell";
+
+                problems.Add($"{where}: it has no {nameof(MenuNotice)}, and {who} has a text to show in one: put one last in the layout, or take the text off");
             }
         }
 

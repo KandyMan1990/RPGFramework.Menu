@@ -17,6 +17,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private const string FOUND        = "Found";
         private const string TOTAL        = "Total";
         private const string LOCKED_CLASS  = "rpg-codex-locked";
+        private const string UNREAD_CLASS  = "rpg-codex-unread";
         private const string READING_CLASS = "rpg-codex-reading";
         private const string ALONE_CLASS   = "rpg-codex-alone";
 
@@ -174,6 +175,19 @@ namespace RPGFramework.Menu.SubMenus.UI
             SetPage(count > 0, count > 0 ? rows[row] : default);
             Localise();
             m_PagedRows.ShowPageOf(row);
+        }
+
+        void ICodexMenuUI.ShowUnread(bool[] rows, bool[] entries)
+        {
+            for (int i = 0; i < rows.Length; i++)
+            {
+                m_Rows[i].EnableInClassList(UNREAD_CLASS, rows[i]);
+            }
+
+            for (int i = 0; i < entries.Length; i++)
+            {
+                m_Categories[i].EnableInClassList(UNREAD_CLASS, entries[i]);
+            }
         }
 
         void ICodexMenuUI.FocusRow(int row)

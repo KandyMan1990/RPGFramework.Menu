@@ -4,6 +4,7 @@ using NUnit.Framework;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SubMenus.UI;
 using RPGFramework.Menu.Tests.Members;
+using RPGFramework.Menu.UI;
 using UnityEditor;
 using UnityEngine.UIElements;
 
@@ -46,6 +47,11 @@ namespace RPGFramework.Menu.Tests.Shops
         }
 
         internal IMenuUI UI => m_UI;
+
+        internal MenuNotice Notice => m_Window.rootVisualElement.Q<MenuNotice>();
+
+        /// <summary>The element with the cursor.</summary>
+        internal VisualElement Focused => m_Window.rootVisualElement.focusController.focusedElement as VisualElement;
 
         internal void Show(params ulong[] wares)
         {
