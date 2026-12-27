@@ -3,10 +3,14 @@
    by its first line. */
 
 /* Every menu's panel. */
+/* A menu's frame: the size it has on a 16:9 screen, in the middle of any other. For one laid out from the screen's edges, give
+   it width and height auto, flex-grow 1 and margins of its own. */
 .rpg-menu {
-    flex-grow: 1;
+    flex-shrink: 0;
+    width: 1728px;
+    height: 1003px;
+    margin: auto;
     background-color: rgb(54, 8, 68);
-    margin: 2% 5%;
     border-color: rgba(209, 209, 209, 0.87);
     border-width: 4px;
     border-radius: 100px;

@@ -15,10 +15,6 @@ namespace RPGFramework.Menu.SubMenus.UI
     /// </summary>
     internal sealed class PagedRows
     {
-        // How little of a row the list's view may cut off with the row still counted as shown, as a scaled panel's
-        // heights are not whole.
-        private const float ROW_TOLERANCE = 0.01f;
-
         private readonly ScrollView           m_List;
         private readonly Label                m_Page;
         private readonly Label                m_Pages;
@@ -163,8 +159,9 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Selection.SetNeighbour(m_Rows[row], direction, neighbour == row ? null : m_Rows[neighbour]);
         }
 
-        // Every row is one row layout high. The rows are padded out to whole pages, so the last page too shows from its
-        // first row, however few a list's rows are.
+        // Every row is one row layout high, but each is drawn from a whole pixel, so two side by side can be a pixel nearer or
+        // further apart than they were laid out: the height is taken over them all. The rows are padded out to whole pages, so
+        // the last page too shows from its first row, however few a list's rows are.
         private void OnListResized(GeometryChangedEvent evt)
         {
             if (m_Rows.Length == 0)
@@ -172,15 +169,15 @@ namespace RPGFramework.Menu.SubMenus.UI
                 return;
             }
 
-            float pitch = m_Rows.Length > 1 ? m_Rows[1].layout.y - m_Rows[0].layout.y : m_Rows[0].layout.height;
+            int   last  = m_Rows.Length - 1;
+            float pitch = last > 0 ? (m_Rows[last].layout.y - m_Rows[0].layout.y) / last : m_Rows[0].layout.height;
 
             if (!(pitch > 0))
             {
                 return;
             }
 
-            float shown       = math.floor(m_List.contentViewport.layout.height / pitch + ROW_TOLERANCE);
-            int   rowsPerPage = math.max(1, (int)shown);
+            int rowsPerPage = RowPages.CountIn(m_List.contentViewport.layout.height, pitch);
 
             if (rowsPerPage != m_RowsPerPage)
             {

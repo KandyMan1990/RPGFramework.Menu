@@ -38,6 +38,17 @@ namespace RPGFramework.Menu.Editor
             }
         }
 
+        /// <summary>What of the scene's layouts falls off a screen of another shape.</summary>
+        internal static void CheckSceneShapes(Scene scene, List<string> warnings)
+        {
+            List<MenuUIProvider> providers = ProvidersIn(scene);
+
+            for (int i = 0; i < providers.Count; i++)
+            {
+                MenuLayoutShapesCheck.Check(providers[i], warnings);
+            }
+        }
+
         internal static bool HoldsMenuModule(Scene scene)
         {
             GameObject[] roots = scene.GetRootGameObjects();
@@ -200,39 +211,19 @@ namespace RPGFramework.Menu.Editor
             return opened;
         }
 
-        // The provider is the game's installer's to bind, so it is found by what the scene's components reference.
+        // The provider is the game's installer's to bind, an asset the scene names, so it is found by all that the scene uses.
         private static List<MenuUIProvider> ProvidersIn(Scene scene)
         {
             List<MenuUIProvider> providers = new List<MenuUIProvider>();
-            GameObject[]         roots     = scene.GetRootGameObjects();
+            Object[]             used      = EditorUtility.CollectDependencies(scene.GetRootGameObjects());
 
-            for (int i = 0; i < roots.Length; i++)
+            for (int i = 0; i < used.Length; i++)
             {
-                MonoBehaviour[] components = roots[i].GetComponentsInChildren<MonoBehaviour>(true);
+                MenuUIProvider provider = used[i] as MenuUIProvider;
 
-                for (int j = 0; j < components.Length; j++)
+                if (provider != null)
                 {
-                    if (components[j] == null)
-                    {
-                        continue;
-                    }
-
-                    SerializedProperty property = new SerializedObject(components[j]).GetIterator();
-
-                    while (property.Next(true))
-                    {
-                        if (property.propertyType != SerializedPropertyType.ObjectReference)
-                        {
-                            continue;
-                        }
-
-                        MenuUIProvider provider = property.objectReferenceValue as MenuUIProvider;
-
-                        if (provider != null && !providers.Contains(provider))
-                        {
-                            providers.Add(provider);
-                        }
-                    }
+                    providers.Add(provider);
                 }
             }
 

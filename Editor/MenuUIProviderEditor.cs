@@ -19,6 +19,7 @@ namespace RPGFramework.Menu.Editor
         private LayoutNames           m_Names;
         private ObjectField[]         m_Layouts;
         private HelpBox               m_Problems;
+        private HelpBox               m_Warnings;
         private Button                m_RemoveUndeclared;
 
         public override VisualElement CreateInspectorGUI()
@@ -31,6 +32,7 @@ namespace RPGFramework.Menu.Editor
             m_Names            = LayoutNames.FindInProject(m_Declared);
             m_Layouts          = new ObjectField[m_Declared.Length];
             m_Problems         = new HelpBox(string.Empty, HelpBoxMessageType.Error);
+            m_Warnings         = new HelpBox(string.Empty, HelpBoxMessageType.Warning);
             m_RemoveUndeclared = new Button(RemoveUndeclared) { text = "Remove Layouts No Menu Declares" };
 
             for (int i = 0; i < m_Declared.Length; i++)
@@ -52,6 +54,7 @@ namespace RPGFramework.Menu.Editor
             root.Add(new PropertyField(serializedObject.FindProperty("m_ShopSlot")));
             root.Add(new PropertyField(serializedObject.FindProperty("m_CodexSlot")));
             root.Add(m_Problems);
+            root.Add(m_Warnings);
             root.Add(m_RemoveUndeclared);
 
             root.TrackSerializedObjectValue(serializedObject, _ => Refresh());
@@ -135,6 +138,16 @@ namespace RPGFramework.Menu.Editor
             MenuLayoutsCheck.Check((MenuUIProvider)target, m_Declared, m_Shops, m_OpenedElsewhere, problems);
             MenuLayoutContentsCheck.Check((MenuUIProvider)target, m_Names, problems);
 
+            List<string> warnings = new List<string>();
+
+            // Not in play mode, where the game's own screens are being laid out.
+            if (!EditorApplication.isPlaying)
+            {
+                MenuLayoutShapesCheck.Check((MenuUIProvider)target, warnings);
+            }
+
+            m_Warnings.text                  = string.Join("\n", warnings);
+            m_Warnings.style.display         = warnings.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             m_Problems.text                  = string.Join("\n", problems);
             m_Problems.style.display         = problems.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             m_RemoveUndeclared.style.display = undeclared ? DisplayStyle.Flex : DisplayStyle.None;

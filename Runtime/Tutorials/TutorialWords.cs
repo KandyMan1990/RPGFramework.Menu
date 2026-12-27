@@ -7,16 +7,18 @@ using RPGFramework.Core.Input;
 using RPGFramework.Core.Store;
 using RPGFramework.DI;
 using RPGFramework.Localisation;
-using UnityEngine.UIElements;
-#if UNITY_EDITOR
 using UnityEngine;
-#endif
+using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.Tutorials
 {
     /// <summary>Core's message window, at the player's own message speed.</summary>
     internal sealed class TutorialWords : ITutorialWords
     {
+        // The frame a position is measured in, the size the layouts are drawn for, as Core's Root is for the field.
+        private const float FRAME_WIDTH  = 1920f;
+        private const float FRAME_HEIGHT = 1080f;
+
         private readonly IDIResolver          m_Resolver;
         private readonly ILocalisationService m_Localisation;
         private readonly ISettingsStore       m_Settings;
@@ -70,16 +72,22 @@ namespace RPGFramework.Menu.Tutorials
         {
             string          text   = m_Localisation.Get(words.Name);
             IDialogueWindow window = m_Resolver.Resolve<IDialogueWindow>();
+            VisualElement   frame  = AddFrame(container);
 
-            window.Init(container);
+            // A window resized while they show moves the menu's own frame.
+            EventCallback<GeometryChangedEvent> onResized = _ => PutInMiddle(frame, container);
+
+            container.RegisterCallback(onResized);
+
+            window.Init(frame);
 
 #if UNITY_EDITOR
             // The window is what was just put last in it.
-            TutorialWordsDrag drag = new TutorialWordsDrag(container[container.childCount - 1], position => m_Dropped?.Invoke(position));
+            TutorialWordsDrag drag = new TutorialWordsDrag(frame[frame.childCount - 1], position => m_Dropped?.Invoke(position));
 
             if (m_Dropped != null)
             {
-                container.AddManipulator(drag);
+                frame.AddManipulator(drag);
             }
 #endif
 
@@ -97,10 +105,36 @@ namespace RPGFramework.Menu.Tutorials
             await window.AnimateWindowClosedAsync();
 
 #if UNITY_EDITOR
-            container.RemoveManipulator(drag);
+            frame.RemoveManipulator(drag);
 #endif
 
             window.Destroy();
+
+            container.UnregisterCallback(onResized);
+            frame.RemoveFromHierarchy();
+        }
+
+        private static VisualElement AddFrame(VisualElement container)
+        {
+            VisualElement frame = new VisualElement { name = "TutorialWords", pickingMode = PickingMode.Ignore };
+
+            frame.style.position = Position.Absolute;
+            frame.style.width    = FRAME_WIDTH;
+            frame.style.height   = FRAME_HEIGHT;
+
+            PutInMiddle(frame, container);
+            container.Add(frame);
+
+            return frame;
+        }
+
+        // Of what the container's padding leaves, where the menus are; an absolute element is not moved by it.
+        private static void PutInMiddle(VisualElement frame, VisualElement container)
+        {
+            Rect inside = container.contentRect;
+
+            frame.style.left = inside.center.x - FRAME_WIDTH  / 2f;
+            frame.style.top  = inside.center.y - FRAME_HEIGHT / 2f;
         }
 
         private string[] FindNotLoaded(string[] sheetNames)

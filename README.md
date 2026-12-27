@@ -58,6 +58,10 @@ make it your own:
    `CodexMenu`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
+   **Every menu is one size, 1728 by 1003 units, in the middle of the screen**, its rule `.rpg-menu`, so a layout that is
+   right on a 16:9 screen is right on any. For menus laid out from the screen's edges, change that rule to
+   `width: auto; height: auto; flex-grow: 1; margin: 2% 5%;`. A backdrop behind a menu is an element beside its panel with
+   `position: absolute` and all four sides 0, which fills the screen.
 3. **In your global installer, bind `IMenuArgsStore` to `MenuArgsStore`**, so whatever opens the menus and the menu
    module share it. **Whatever opens the menu module names the menu in it first** — nothing is opened by default: your
    splash screen sets `new MenuArgs(MenuIds.Begin)` before it finishes, as the Starter's does, and the field names the
@@ -333,10 +337,23 @@ Database; an item slot's, a spell's, an equip slot's, a piece's or a shop slot's
 outside the Shop menu's layout; and an element a menu's UI finds by name (`[LayoutElement]`)
 that its layout lacks, holds as another type, or binds otherwise. A menu's UI is the class implementing the UI's
 interface its menu's class names; yours, if you bind one in the framework's place. The menu scene is checked the same
-way as it loads in play mode, logging what is wrong, and a player build fails on it. As the menu module enters in
+way as it loads in play mode, logging what is wrong, and a player build fails on it: the provider is found wherever your
+scene's installer holds it. As the menu module enters in
 play mode, every menu in the database is checked too: one added
 but never declared, or added under another menu's id, is logged, and with a UI provider of your own rather than the
 asset, so is a menu it has no layout for.
+
+**What falls off the screen is a warning**, in the provider's inspector and as a player is built, never a reason to refuse
+one, as you may keep a panel off the screen to slide it in. Each layout is laid out on a 16:9, a 16:10, a 4:3 and a 21:9
+screen, and the first thing that does not fit is named:
+
+```
+ShopMenu (Shop): on a 21:9 screen 'Page' ends at 1150, below its foot at 1080, and 3 more fall off it
+```
+
+It sees the layout as its file has it, not what your menu fills in: a long word, or a list of your own, is for the Game view
+to show. It leaves out the party members' places, as a menu hides one with nobody in it, and whatever is inside a scrolling
+list.
 
 ---
 
@@ -351,7 +368,7 @@ are in, and its steps:
 
 | Step | Does |
 | --- | --- |
-| **Words** | shows a message window sized to its text, its top left corner where you put it on a screen 1920 by 1080, with every command a message has: `{Button Confirm}` |
+| **Words** | shows a message window sized to its text, its top left corner where you put it in a frame 1920 by 1080 in the middle of the screen, with every command a message has: `{Button Confirm}` |
 | **Go To** | moves the cursor to something by name, a press at a time |
 | **Press** | presses Confirm, Cancel, a direction or any other button your menus read, as many times as you say |
 | **Wait** | waits, beyond the usual pace |

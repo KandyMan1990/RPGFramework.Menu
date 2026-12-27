@@ -22,6 +22,12 @@ namespace RPGFramework.Menu.Editor
                 return;
             }
 
+            // Not as the scene loads in play mode, where the game's own screens are being laid out.
+            if (report != null)
+            {
+                WarnOfShapes(scene);
+            }
+
             List<string> problems = new List<string>();
 
             MenuLayoutsCheck.CheckScene(scene, problems);
@@ -40,6 +46,18 @@ namespace RPGFramework.Menu.Editor
             }
 
             throw new BuildFailedException(message);
+        }
+
+        private static void WarnOfShapes(Scene scene)
+        {
+            List<string> warnings = new List<string>();
+
+            MenuLayoutsCheck.CheckSceneShapes(scene, warnings);
+
+            if (warnings.Count > 0)
+            {
+                Debug.LogWarning($"{scene.name}'s menu layouts do not fit every screen:\n  {string.Join("\n  ", warnings)}");
+            }
         }
     }
 }

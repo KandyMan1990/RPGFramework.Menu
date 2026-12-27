@@ -9,6 +9,10 @@ namespace RPGFramework.Menu.SubMenus.UI
     /// </summary>
     internal readonly struct RowPages
     {
+        // How much of a page's last row the list's view may cut off with the row still counted as shown: Unity draws the view
+        // and the rows from whole pixels, so on a small screen a view made for ten rows measures a little less than ten.
+        private const float ROW_TOLERANCE = 0.125f;
+
         private readonly int m_Rows;
         private readonly int m_RowsPerPage;
 
@@ -16,6 +20,14 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
             m_Rows        = rows;
             m_RowsPerPage = rowsPerPage;
+        }
+
+        /// <summary>How many rows of a height are a page of a list whose view is <paramref name="viewHeight" /> high; one at the least.</summary>
+        internal static int CountIn(float viewHeight, float rowHeight)
+        {
+            float shown = math.floor(viewHeight / rowHeight + ROW_TOLERANCE);
+
+            return math.max(1, (int)shown);
         }
 
         /// <summary>How many pages there are; an empty list is one.</summary>
