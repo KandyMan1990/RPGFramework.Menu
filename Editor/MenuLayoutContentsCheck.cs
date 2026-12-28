@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using RPGFramework.Battle.SharedTypes;
 using RPGFramework.Core.Memory;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
@@ -18,7 +19,8 @@ namespace RPGFramework.Menu.Editor
     /// elements each menu's UI finds by name that its layout lacks, the notice an item's or a spell's words need, what its texts cannot show
     /// (<see cref="MenuTextsCheck" />), and an item slot's elements outside the item slot, as a
     /// spell slot's outside the magic slot, an equip slot's outside the equip slot, a piece's outside both of the Equip
-    /// menu's slots and a codex slot's outside the codex slot and the Codex menu. The UI Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
+    /// menu's slots, a codex slot's outside the codex slot and the Codex menu and the victory screens' outside theirs. The UI
+    /// Builder offers each name from a list, but nothing notices one gone since — a menu renamed, a
     /// variable or key removed, a layout given to another menu, an element renamed, the file edited by hand — and in play
     /// each is a menu that throws as it opens, or a choice that does nothing.
     /// </summary>
@@ -63,6 +65,7 @@ namespace RPGFramework.Menu.Editor
                 CheckShopSlotElements(where, instance, problems);
                 CheckWornEquipment(where, menu, instance, problems);
                 CheckShopLines(where, menu, instance, problems);
+                CheckSpoils(where, menu, ui, instance, names, problems);
                 CheckNotice(where, menu, instance, names, problems);
                 MenuTextsCheck.Check(where, instance, names.Texts, problems);
 
@@ -101,6 +104,7 @@ namespace RPGFramework.Menu.Editor
                 CheckCodexSlotElements(where, instance, problems);
                 CheckWornEquipment(where, null, instance, problems);
                 CheckShopLines(where, null, instance, problems);
+                CheckSpoils(where, null, null, instance, names, problems);
             }
 
             if (itemSlot != null)
@@ -374,7 +378,7 @@ namespace RPGFramework.Menu.Editor
                     }
                     else if (number != null && names.HasVariableMap)
                     {
-                        CheckField(where, number.Field, names, problems);
+                        CheckField(where, nameof(PartyMemberNumber), number.Field, names, problems);
                     }
                     else if (statuses != null && string.IsNullOrEmpty(statuses.Sheet) && names.StatusesWithoutIcon.Count > 0)
                     {
@@ -392,7 +396,7 @@ namespace RPGFramework.Menu.Editor
                     }
                     else if (change != null && names.HasVariableMap)
                     {
-                        CheckField(where, change.Field, names, problems);
+                        CheckField(where, nameof(PartyMemberNumberChange), change.Field, names, problems);
                     }
                 }
             }
@@ -647,7 +651,7 @@ namespace RPGFramework.Menu.Editor
 
         /// <summary>
         /// The problems of the shop slot elements in <paramref name="layout" />, which is not the shop slot's: only that
-        /// layout's are handed the goods they show.
+        /// layout's are handed the goods they show, and those in a row of the victory screens'.
         /// </summary>
         internal static void CheckShopSlotElements(string where, VisualElement layout, List<string> problems)
         {
@@ -655,9 +659,9 @@ namespace RPGFramework.Menu.Editor
 
             for (int i = 0; i < elements.Count; i++)
             {
-                if ((elements[i] as IShopWareElement) != null)
+                if ((elements[i] as IShopWareElement) != null && elements[i].GetFirstAncestorOfType<SpoilsGoodsRow>() == null)
                 {
-                    problems.Add($"{where}: a shop slot element, {elements[i].GetType().Name}, is outside the shop slot's layout, which gives it the goods it shows");
+                    problems.Add($"{where}: a shop slot element, {elements[i].GetType().Name}, is outside the shop slot's layout, which gives it the goods it shows, or a {nameof(SpoilsGoodsRow)}, which does too");
                 }
             }
         }
@@ -671,6 +675,69 @@ namespace RPGFramework.Menu.Editor
             if (menu != MenuIds.SHOP && layout.Q<ShopLine>() != null)
             {
                 problems.Add($"{where}: a {nameof(ShopLine)} is in a layout other than the Shop menu's, which alone shows one at its moment");
+            }
+        }
+
+        /// <summary>
+        /// The problems of what shows a battle's spoils in the layout of <paramref name="menu" />, null for a save slot: only
+        /// the victory screens' shows any; there, each is on a page, no page inside another, each names points a battle gives,
+        /// a member's where they are a member's, and a page shows a member once. Shown by <paramref name="ui" />, the
+        /// framework's, it needs a page and a notice.
+        /// </summary>
+        internal static void CheckSpoils(string where, string menu, Type ui, VisualElement layout, LayoutNames names, List<string> problems)
+        {
+            List<VisualElement> elements = layout.Query<VisualElement>().ToList();
+
+            for (int i = 0; i < elements.Count; i++)
+            {
+                VisualElement element = elements[i];
+
+                if (!ShowsSpoils(element))
+                {
+                    continue;
+                }
+
+                bool isPage = (element as SpoilsPage) != null;
+                bool onPage = element.GetFirstAncestorOfType<SpoilsPage>() != null;
+
+                if (menu != MenuIds.SPOILS)
+                {
+                    problems.Add($"{where}: a {element.GetType().Name} is in a layout other than the {MenuIds.SPOILS} menu's, which alone shows what a battle gave");
+                }
+                else if (isPage && onPage)
+                {
+                    problems.Add($"{where}: a {nameof(SpoilsPage)} is inside another, where one is shown at a time");
+                }
+                else if (!isPage && !onPage)
+                {
+                    problems.Add($"{where}: a {element.GetType().Name} is outside a {nameof(SpoilsPage)}, which shows it and counts it");
+                }
+                else
+                {
+                    CheckSpoilsElement(where, element, names, problems);
+                }
+            }
+
+            if (menu != MenuIds.SPOILS)
+            {
+                return;
+            }
+
+            CheckSpoilsMembers(where, layout, problems);
+
+            if (ui != typeof(SpoilsMenuUI))
+            {
+                return;
+            }
+
+            if (layout.Q<SpoilsPage>() == null)
+            {
+                problems.Add($"{where}: it has no {nameof(SpoilsPage)}, so nothing could be shown and nobody could leave");
+            }
+
+            if (layout.Q<MenuNotice>() == null)
+            {
+                problems.Add($"{where}: it has no {nameof(MenuNotice)}, which says what a level brought, a spell learnt: put one last in the layout, outside its pages");
             }
         }
 
@@ -700,6 +767,95 @@ namespace RPGFramework.Menu.Editor
             }
 
             problems.Add($"{where}: a {nameof(PartyMemberEquipment)} is in a layout whose menu loads no equipment database to name the piece through; only the Status and Equip menus do");
+        }
+
+        private static bool ShowsSpoils(VisualElement element)
+        {
+            return (element as SpoilsPage) != null
+                   || (element as SpoilsGained) != null
+                   || (element as SpoilsToNext) != null
+                   || (element as SpoilsRaised) != null
+                   || (element as SpoilsMoney) != null
+                   || (element as SpoilsGoodsRow) != null
+                   || (element as SpoilsGoodsText) != null;
+        }
+
+        private static void CheckSpoilsElement(string where, VisualElement element, LayoutNames names, List<string> problems)
+        {
+            SpoilsGained gained   = element as SpoilsGained;
+            SpoilsToNext toNext   = element as SpoilsToNext;
+            SpoilsRaised raised   = element as SpoilsRaised;
+            bool         ofMember = element.GetFirstAncestorOfType<PartyMember>() != null;
+
+            if (gained != null)
+            {
+                CheckSpoilsPoints(where, nameof(SpoilsGained), gained.Points, ofMember, names, problems);
+            }
+            else if (toNext != null)
+            {
+                CheckSpoilsPoints(where, nameof(SpoilsToNext), toNext.Points, ofMember, names, problems);
+            }
+            else if (raised != null && !ofMember)
+            {
+                problems.Add($"{where}: a {nameof(SpoilsRaised)} is not inside a {nameof(PartyMember)}, whose number it compares");
+            }
+            else if (raised != null && names.HasVariableMap)
+            {
+                CheckField(where, nameof(SpoilsRaised), raised.Field, names, problems);
+            }
+            else if ((element as SpoilsGoodsText) != null && element.GetFirstAncestorOfType<SpoilsGoodsRow>() == null)
+            {
+                problems.Add($"{where}: a {nameof(SpoilsGoodsText)} is outside a {nameof(SpoilsGoodsRow)}, which gives it the goods it describes");
+            }
+        }
+
+        private static void CheckSpoilsPoints(string where, string element, string points, bool ofMember, LayoutNames names, List<string> problems)
+        {
+            if (string.IsNullOrEmpty(points))
+            {
+                problems.Add($"{where}: a {element} names no points");
+            }
+            else if (!names.IsSpoilsPoints(points))
+            {
+                problems.Add($"{where}: a {element} shows the points '{points}', which no enemy database declares");
+            }
+            else if (points == SpoilsPoints.EXPERIENCE && !ofMember)
+            {
+                problems.Add($"{where}: a {element} shows {SpoilsPoints.EXPERIENCE} outside a {nameof(PartyMember)}, but it is always a member's, never the party's");
+            }
+        }
+
+        private static void CheckSpoilsMembers(string where, VisualElement layout, List<string> problems)
+        {
+            List<SpoilsPage> pages = layout.Query<SpoilsPage>().ToList();
+
+            for (int i = 0; i < pages.Count; i++)
+            {
+                List<PartyMember> members = pages[i].Query<PartyMember>().ToList();
+
+                for (int j = 1; j < members.Count; j++)
+                {
+                    if (IsShownBefore(members, j))
+                    {
+                        problems.Add($"{where}: page {i + 1} shows the {nameof(PartyMember)} in place {members[j].Place} twice");
+                    }
+                }
+            }
+        }
+
+        private static bool IsShownBefore(List<PartyMember> members, int member)
+        {
+            PartyMember shown = members[member];
+
+            for (int i = 0; i < member; i++)
+            {
+                if (members[i].Place == shown.Place && members[i].Joined == shown.Joined && members[i].Reserve == shown.Reserve)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool NamesCommand(List<MenuEntry> entries, string command)
@@ -846,11 +1002,11 @@ namespace RPGFramework.Menu.Editor
         }
 
         // A roster of one record is listed as Roster.Level, any other as Roster[0].Level.
-        private static void CheckField(string where, string field, LayoutNames names, List<string> problems)
+        private static void CheckField(string where, string element, string field, LayoutNames names, List<string> problems)
         {
             if (string.IsNullOrEmpty(field))
             {
-                problems.Add($"{where}: a {nameof(PartyMemberNumber)} names no field");
+                problems.Add($"{where}: a {element} names no field");
                 return;
             }
 
@@ -859,7 +1015,7 @@ namespace RPGFramework.Menu.Editor
 
             if (!names.TryGetPersistentWidth(ofFirstRecord, out VariableWidth _) && !names.TryGetPersistentWidth(ofOnlyRecord, out VariableWidth _))
             {
-                problems.Add($"{where}: a {nameof(PartyMemberNumber)} shows {field}, which is no field of the map's {CoreVariables.ROSTER}: name one as scripts do, Level or Stats[2]");
+                problems.Add($"{where}: a {element} shows {field}, which is no field of the map's {CoreVariables.ROSTER}: name one as scripts do, Level or Stats[2]");
             }
         }
 

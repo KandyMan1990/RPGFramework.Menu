@@ -3,10 +3,13 @@ using RPGFramework.Core.Transitions;
 
 namespace RPGFramework.Menu.Tests.Tutorials.Fakes
 {
-    /// <summary>Covers and reveals at once, counting each time the screen clears, or holds a cover until it is let go.</summary>
+    /// <summary>Covers and reveals at once, counting each, or holds a cover until it is let go.</summary>
     internal sealed class FakeTransitions : ITransitionService, IMenuTransitionConfig
     {
         private TaskCompletionSource<bool> m_Held;
+
+        /// <summary>How many times the menus have asked for the screen to be covered.</summary>
+        internal int Covers { get; private set; }
 
         /// <summary>How many times the screen has cleared.</summary>
         internal int Reveals { get; private set; }
@@ -31,7 +34,12 @@ namespace RPGFramework.Menu.Tests.Tutorials.Fakes
 
         ulong IMenuTransitionConfig.Reveal => 0;
 
-        Task ITransitionService.CoverAsync(ulong transition) => m_Held == null ? Task.CompletedTask : m_Held.Task;
+        Task ITransitionService.CoverAsync(ulong transition)
+        {
+            Covers++;
+
+            return m_Held == null ? Task.CompletedTask : m_Held.Task;
+        }
 
         Task<bool> ITransitionService.RevealAsync(ulong transition)
         {

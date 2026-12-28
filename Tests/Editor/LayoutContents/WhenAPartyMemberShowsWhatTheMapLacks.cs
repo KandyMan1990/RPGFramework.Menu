@@ -18,7 +18,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             PartyMember fourth = new PartyMember { Place = 3 };
             PartyMember leader = new PartyMember { Place = 0 };
 
-            leader.Add(new PartyMemberNumber { Field = "Level" });
+            leader.Add(new PartyMemberNumber { Field = "Attack" });
 
             m_Names    = new NamesToCheck();
             m_Problems = m_Names.CheckMembers(fourth, leader, new PartyMemberName());
@@ -41,7 +41,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         public void ThenTheFieldTheRosterLacksIsReported()
         {
             Assert.AreEqual(3, m_Problems.Count);
-            StringAssert.Contains("a PartyMemberNumber shows Level, which is no field of the map's Roster", m_Problems[1]);
+            StringAssert.Contains("a PartyMemberNumber shows Attack, which is no field of the map's Roster", m_Problems[1]);
         }
 
         [Test]

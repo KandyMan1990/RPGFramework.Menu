@@ -3,6 +3,7 @@
     "rootNamespace": "RPGFramework.Menu.Tests",
     "references": [
         "RPGFramework.Audio",
+        "RPGFramework.Battle.SharedTypes",
         "RPGFramework.Core",
         "RPGFramework.Core.Editor",
         "RPGFramework.Core.SharedTypes",

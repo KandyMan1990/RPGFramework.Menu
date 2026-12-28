@@ -29,5 +29,20 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             Assert.AreEqual(1, m_Problems.Count);
             StringAssert.Contains("Shop: a shop slot element, ShopWarePrice, is outside the shop slot's layout", m_Problems[0]);
         }
+
+        [Test]
+        public void ThenOneInARowOfTheVictoryScreensIsNot()
+        {
+            VisualElement  layout   = new VisualElement();
+            SpoilsGoodsRow row      = new SpoilsGoodsRow();
+            List<string>   problems = new List<string>();
+
+            row.Add(new ShopWareName());
+            layout.Add(row);
+
+            MenuLayoutContentsCheck.CheckShopSlotElements("Spoils", layout, problems);
+
+            Assert.IsEmpty(problems);
+        }
     }
 }

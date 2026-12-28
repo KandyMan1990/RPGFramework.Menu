@@ -18,7 +18,8 @@ namespace RPGFramework.Menu.Tutorials
             MenuIds.SAVE,
             MenuIds.CONFIG,
             MenuIds.CONTROLS,
-            MenuIds.LANGUAGE
+            MenuIds.LANGUAGE,
+            MenuIds.SPOILS
         };
 
         internal static bool IsRefused(string menu) => Array.IndexOf(m_Refused, menu) >= 0;

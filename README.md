@@ -18,6 +18,7 @@ it is the same line. The Input System, Unity.Mathematics and Burst come with Uni
 
 ```json
 "com.rpgframework.audio": "https://github.com/KandyMan1990/RPGFramework.Audio.git#v8.2.0",
+"com.rpgframework.battle.sharedtypes": "https://github.com/KandyMan1990/RPGFramework.Battle.SharedTypes.git#v0.3.1",
 "com.rpgframework.core": "https://github.com/KandyMan1990/RPGFramework.Core.git#v0.12.0",
 "com.rpgframework.core.sharedtypes": "https://github.com/KandyMan1990/RPGFramework.Core.SharedTypes.git#v0.4.0",
 "com.rpgframework.di": "https://github.com/KandyMan1990/RPGFramework.DI.git#v7.1.0",
@@ -360,7 +361,8 @@ showing a field your `Roster` lacks, or a member's element outside any `PartyMem
 battle has no icon, as it would show nothing for that one; a `PartyMemberNumberChange`
 outside a `ChosenMember` or the Shop menu's `PartyMember`s, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
 Database; an item slot's, a spell's, an equip slot's, a piece's or a shop slot's element outside its own slot; a `ShopLine`
-outside the Shop menu's layout; and an element a menu's UI finds by name (`[LayoutElement]`)
+outside the Shop menu's layout; an element of the victory screens outside their layout or its pages, naming points no enemy gives, or, where
+their UI is the framework's, that layout without a page or a `MenuNotice`; and an element a menu's UI finds by name (`[LayoutElement]`)
 that its layout lacks, holds as another type, or binds otherwise. A menu's UI is the class implementing the UI's
 interface its menu's class names; yours, if you bind one in the framework's place. The menu scene is checked the same
 way as it loads in play mode, logging what is wrong, and a player build fails on it: the provider is found wherever your
@@ -472,11 +474,11 @@ running:
 - **Each menu is a pair**: a menu for what it does and a menu UI for how it looks, the UI built from the
   `VisualTreeAsset` the **Menu UI Provider** asset holds under the menu's name (Create > RPG Framework > Menu > Menu UI
   Provider): its inspector lists every declared menu — `Begin`, `Config`, `Language`, `Controls`, `Party`, `Save`,
-  `Load`, `Status`, `Item`, `Magic`, `Equip`, `Shop`, `PartySelect`, `NameEntry` and `Codex` for the framework's, Save
+  `Load`, `Status`, `Item`, `Magic`, `Equip`, `Shop`, `PartySelect`, `NameEntry`, `Codex` and `Spoils` for the framework's, Save
   and Load sharing the sample's save slots layout,
   and any of your own. The package ships no layouts of its own: the sample's are the starting point. **A menu needs a layout only where something opens it**: an entry of
   another menu's layout, or the framework itself, which opens `Begin` and `Language` from the title, `Party` and
-  `Save` from the field, `PartySelect` and `NameEntry`, which may be opened alone, and `Shop` where your Shop Database holds a shop. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
+  `Save` from the field, `PartySelect` and `NameEntry`, which may be opened alone, `Shop` where your Shop Database holds a shop, and `Spoils` where an enemy of yours gives something. A game without a Status, Item, Magic or Equip menu leaves out its layout and its entry. A layout keeps the names of the elements
   its UI looks for — Config's `MusicVolumeBtn`, `SaveTitleLabel` — of the type it looks for, Config's rows entries, and
   its text's keys are its own; its entries need no names. The provider's inspector says which are missing.
 - **The cursor moves the same way by key, pad or pointer**, between each menu's buttons, with the cursor sound, and
@@ -749,6 +751,64 @@ running:
     The layout needs a `TextField` named `NameField` in an element named `TypingPanel`, which the sample's styles lay
     over the whole menu, so the pointer reaches nothing beneath.
   - **A `ChosenMember`**, if you place one, shows who is being named: their portrait.
+- **The victory screens** (`Spoils`): what a battle gave, before the player is back where it began. No entry opens them: the
+  battle leaves what it gave in **`IBattleSpoilsStore`** (RPGFramework.Battle.SharedTypes' README), and your game's module
+  router opens them where there is something in it, as the default router does. So a game whose battles give nothing needs no
+  layout for them.
+  - **The layout holds pages**, each a **`SpoilsPage`**, shown one at a time in their order; a game wanting one screen makes
+    one page. The sample's is one, of panels: the party with what each gained, the money, and the items. On a page go:
+
+    | Element | Shows |
+    | --- | --- |
+    | `SpoilsGained` | the points of the kind its `points` names that are still to count: a member's inside a `PartyMember`, the party's own anywhere else |
+    | `SpoilsToNext` | how many more of them they need for their next level, falling as they count |
+    | `SpoilsRaised` | how much a level has added to a field of theirs, `+2`, beside a `PartyMemberNumber` of the same field |
+    | `SpoilsMoney` | the money still to count |
+    | `SpoilsGoodsRow` | one kind of goods won, through the shop slot's elements (`ShopWareIcon`, `ShopWareName`, `ShopWareCount`) and **`SpoilsGoodsText`**, their description |
+
+  - **A press starts the page's count, another finishes it**, and the next goes on: to more goods where the page has fewer
+    rows than were won, to the next page, and at last back. Cancel does nothing, as there is nowhere to go back to.
+  - **Members gain as it counts**, so their level, and whatever your `IGrowthProvider` raises (RPGFramework.Core's README,
+    *Experience and levels*), change before the player's eyes. What it says of a level, a spell learnt, shows in the layout's
+    `MenuNotice` once the count ends, one after another, so the layout needs one.
+  - **The goods are the party's as the screens open**, in full whatever is shown. Any a slot has no room for are lost, and
+    their row says so.
+  - **What no page shows is given all the same**, at once, so a game that would rather not show its money leaves it out.
+  - **Words that show only sometimes** are labels your stylesheet shows by a class, as the sample's *Level up!* and *No items
+    found* are in `Menus.uss`:
+
+    | Class | On | When |
+    | --- | --- | --- |
+    | `rpg-grew` | a `PartyMember` | they have gained a level from what was counted |
+    | `rpg-won-none` | a `PartyMember` or a `SpoilsPage` | nothing it shows was won |
+    | `rpg-no-goods` | a `SpoilsPage` | it lists goods and none were won |
+    | `rpg-no-room` | a `SpoilsGoodsRow` | the party could not take them all |
+    | `rpg-page-out` | a `SpoilsPage` | it has yet to come in: until it is shown, and the first until the screen is revealed too |
+
+  - **How a page comes in is your stylesheet's**, by a transition from what `rpg-page-out` gives it. The sample gives it nothing,
+    so its page is there as the router's reveal clears the screen. A page fading in, or two panels sliding in from either side,
+    which suit one opened over a battle still in sight, are:
+
+    ```css
+    .my-page { transition-property: opacity; transition-duration: 0.3s; }
+    .my-page.rpg-page-out { opacity: 0; }
+
+    .my-panel { transition-property: translate; transition-duration: 0.5s; }
+    .rpg-page-out .my-left-panel { translate: -150% 0; }
+    .rpg-page-out .my-right-panel { translate: 150% 0; }
+    ```
+
+    Far enough to be off the widest screen you support: a percentage is of the panel's own size. The class is only ever there
+    in the running game, so the UI Builder shows the page as it is once in.
+  - **A page with nothing to show is shown to say so**, unless it is marked `skip-when-empty="true"`, as a page of ability
+    points few battles give might be.
+  - **How long a count takes and what it sounds like** is a **Spoils Config** (Create > RPG Framework > Menu > Spoils Config),
+    in the Menu Module's own field: the seconds a point, so that a few are soon counted, and the longest any number takes,
+    either `0` for at once; a sound looping as it counts, one for a level gained and one as goods are shown. **The one a menu
+    module starts with makes no sound**, so make your own to hear any.
+  - **Over the battle**: the router can leave the arena under them and in sight as they open (RPGFramework.ModuleRouter's
+    README). What shows of it is your layout's, panels on nothing or a frame filling the screen. The menu scene's camera draws
+    before any other, its depth below theirs, so the arena paints over its background.
 - **Codex**: a journal, a quest log, a bestiary, tutorials — each a category of your Codex Database (RPGFramework.Core's README,
   *The codex*), its entries listed as scripts and battles make them known. The sample's party menu opens it.
   - **Each category is an entry**, a **`CodexMenuEntry`** with `command="List"`, its `category` picked from your Codex

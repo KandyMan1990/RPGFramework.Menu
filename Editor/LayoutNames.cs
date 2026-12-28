@@ -15,7 +15,8 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// What a menu's layouts may name, as the project declares it: the menus, the UI each is shown by and the commands
     /// each carries out, the variable map's variables, the keys the sheets recorded at their last pull and what their text
-    /// says, the item database's kinds, the codex's categories, the quality levels and the statuses' icons.
+    /// says, the item database's kinds, the codex's categories, the quality levels, the statuses' icons and the points a
+    /// battle gives.
     /// </summary>
     internal sealed class LayoutNames
     {
@@ -32,6 +33,7 @@ namespace RPGFramework.Menu.Editor
         private readonly bool                  m_ItemsHaveNotices;
         private readonly bool                  m_SpellsHaveNotices;
         private readonly IReadOnlyList<string> m_StatusesWithoutIcon;
+        private readonly IReadOnlyList<string> m_SpoilsPoints;
 
         /// <param name="menus">The declared menus.</param>
         /// <param name="uis">The class of each menu's UI, in the same order; null for one that cannot be told.</param>
@@ -45,6 +47,7 @@ namespace RPGFramework.Menu.Editor
         /// <param name="itemsHaveNotices">Whether any item has something for the Item menu to say.</param>
         /// <param name="spellsHaveNotices">Whether any spell has something for the Magic menu to say.</param>
         /// <param name="statusesWithoutIcon">The statuses a menu could show that have no icon.</param>
+        /// <param name="spoilsPoints">The points a battle of the project's can give.</param>
         internal LayoutNames(DeclaredMenu[]           menus,
                              Type[]                   uis,
                              DeclaredMenuCommand[]    commands,
@@ -56,7 +59,8 @@ namespace RPGFramework.Menu.Editor
                              IMenuTextValidator       texts,
                              bool                     itemsHaveNotices,
                              bool                     spellsHaveNotices,
-                             IReadOnlyList<string>    statusesWithoutIcon)
+                             IReadOnlyList<string>    statusesWithoutIcon,
+                             IReadOnlyList<string>    spoilsPoints)
         {
             m_Menus             = menus;
             m_UIs               = uis;
@@ -72,6 +76,7 @@ namespace RPGFramework.Menu.Editor
             m_SpellsHaveNotices = spellsHaveNotices;
 
             m_StatusesWithoutIcon = statusesWithoutIcon;
+            m_SpoilsPoints        = spoilsPoints;
 
             for (int i = 0; i < maps.Length; i++)
             {
@@ -97,7 +102,19 @@ namespace RPGFramework.Menu.Editor
             IStatusNames             statuses = new StatusNames();
             IReadOnlyList<string>    codex    = ((ICodexNames)new CodexNames()).Categories;
 
-            return new LayoutNames(menus, uis, commands, maps, sheets, items.Kinds, codex, QualitySettings.names, new MenuTextValidator(), items.HasNotices, spells.HasNotices, statuses.LastingWithoutIcon);
+            return new LayoutNames(menus,
+                                   uis,
+                                   commands,
+                                   maps,
+                                   sheets,
+                                   items.Kinds,
+                                   codex,
+                                   QualitySettings.names,
+                                   new MenuTextValidator(),
+                                   items.HasNotices,
+                                   spells.HasNotices,
+                                   statuses.LastingWithoutIcon,
+                                   SpoilsNames.FindPoints());
         }
 
         /// <summary>What the project's texts say, checked by their keys.</summary>
@@ -224,6 +241,8 @@ namespace RPGFramework.Menu.Editor
         internal bool IsCodexCategory(string category) => Contains(m_CodexCategories, category);
 
         internal bool IsQualityLevel(string level) => Contains(m_QualityLevels, level);
+
+        internal bool IsSpoilsPoints(string points) => Contains(m_SpoilsPoints, points);
 
         private static bool Contains(IReadOnlyList<string> names, string name)
         {

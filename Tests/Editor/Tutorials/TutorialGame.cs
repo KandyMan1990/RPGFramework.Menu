@@ -139,10 +139,16 @@ namespace RPGFramework.Menu.Tests.Tutorials
             Enter(new MenuArgs(MenuIds.Tutorial, TUTORIAL));
         }
 
+        /// <summary>Opens the party menu, no tutorial playing.</summary>
+        internal void OpenThePartyMenu()
+        {
+            Enter(new MenuArgs(MenuIds.Party));
+        }
+
         /// <summary>Opens the party menu, which starts the tutorial with a member chosen; the log starts from there.</summary>
         internal void PlayFromThePartyMenu(int member)
         {
-            Enter(new MenuArgs(MenuIds.Party));
+            OpenThePartyMenu();
 
             m_Log.Clear();
             m_ChosenMember.Set(member);

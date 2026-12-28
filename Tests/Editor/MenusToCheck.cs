@@ -40,6 +40,7 @@ namespace RPGFramework.Menu.Tests
             new DeclaredMenu(MenuIds.PARTY_SELECT, typeof(IPartySelectMenu)),
             new DeclaredMenu(MenuIds.SAVE, typeof(ISaveMenu)),
             new DeclaredMenu(MenuIds.SHOP, typeof(IShopMenu), MenuArgumentType.Shop),
+            new DeclaredMenu(MenuIds.SPOILS, typeof(ISpoilsMenu)),
             new DeclaredMenu(MenuIds.STATUS, typeof(IStatusMenu))
         };
 

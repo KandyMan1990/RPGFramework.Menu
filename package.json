@@ -5,6 +5,7 @@
   "description": "Menu system for the RPG Framework",
   "dependencies": {
     "com.rpgframework.audio": "8.2.0",
+    "com.rpgframework.battle.sharedtypes": "0.3.1",
     "com.rpgframework.core": "0.12.0",
     "com.rpgframework.core.sharedtypes": "0.4.0",
     "com.rpgframework.di": "7.1.0",

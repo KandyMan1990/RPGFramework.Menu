@@ -11,8 +11,10 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// Whether a Menu UI Provider holds a layout for every declared menu something opens, under the name it is declared
     /// by, and nothing else: a menu the framework opens itself, one an entry of its layouts opens
-    /// (<see cref="OpenedMenus" />), one another module opens, or the Shop menu where the project has a shop. The names are strings in code and in the asset, so nothing else would notice one
-    /// wrong: the menu would throw only as it opened. What the layouts name is <see cref="MenuLayoutContentsCheck" />'s, checked beside it.
+    /// (<see cref="OpenedMenus" />), one another module opens, the Shop menu where the project has a shop, or the victory
+    /// screens where an enemy gives something. The names are strings in code and in the asset, so nothing else would notice
+    /// one wrong: the menu would throw only as it opened. What the layouts name is <see cref="MenuLayoutContentsCheck" />'s,
+    /// checked beside it.
     /// </summary>
     internal static class MenuLayoutsCheck
     {
@@ -70,7 +72,7 @@ namespace RPGFramework.Menu.Editor
         /// <param name="provider">The provider checked.</param>
         /// <param name="declared">The declared menus.</param>
         /// <param name="shops">The shops of the project's shop database.</param>
-        /// <param name="elsewhere">The menus another module opens by name.</param>
+        /// <param name="elsewhere">The menus another module opens, by name.</param>
         /// <param name="problems">Where each problem is added.</param>
         internal static void Check(MenuUIProvider        provider,
                                    DeclaredMenu[]        declared,

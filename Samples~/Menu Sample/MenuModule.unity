@@ -182,7 +182,7 @@ Camera:
   field of view: 60
   orthographic: 0
   orthographic size: 5
-  m_Depth: -1
+  m_Depth: -2
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 0
@@ -331,6 +331,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb3c141b351d846e78b9c0a23eed4fbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RPGFramework.Menu::RPGFramework.Menu.MenuModuleMonoBehaviour
+  m_SpoilsConfig: {fileID: 11400000, guid: ddf67e6629974ecbb4cb1eadab040006, type: 2}
 --- !u!1931382934 &1883422323
 PanelRenderer:
   m_ObjectHideFlags: 0

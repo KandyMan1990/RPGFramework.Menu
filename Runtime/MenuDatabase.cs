@@ -38,6 +38,7 @@ namespace RPGFramework.Menu
                           { MenuIds.PartySelect, typeof(IPartySelectMenu) },
                           { MenuIds.NameEntry, typeof(INameEntryMenu) },
                           { MenuIds.Codex, typeof(ICodexMenu) },
+                          { MenuIds.Spoils, typeof(ISpoilsMenu) },
                           { MenuIds.Tutorial, typeof(ITutorialMenu) }
                       };
         }

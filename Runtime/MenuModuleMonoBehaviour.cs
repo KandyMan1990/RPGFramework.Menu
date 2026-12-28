@@ -1,6 +1,7 @@
 using RPGFramework.Core;
 using RPGFramework.DI;
 using RPGFramework.Menu.SharedTypes;
+using RPGFramework.Menu.Spoils;
 using RPGFramework.Menu.SubMenus;
 using RPGFramework.Menu.SubMenus.UI;
 using RPGFramework.Menu.Tutorials;
@@ -16,8 +17,17 @@ namespace RPGFramework.Menu
     [RequireComponent(typeof(PanelRenderer))]
     internal sealed class MenuModuleMonoBehaviour : MonoBehaviour, IModuleBindings
     {
+        [SerializeField]
+        [Tooltip("How the victory screens count, and their sounds")]
+        private SpoilsConfig m_SpoilsConfig;
+
 #if UNITY_EDITOR
         private IDIResolver m_Resolver;
+
+        private void Reset()
+        {
+            m_SpoilsConfig = SpoilsConfig.LoadDefault();
+        }
 
         /// <summary>Authoring only. Whether a menu is on screen with the player's input, for a tutorial to be played over.</summary>
         internal bool CanRehearse
@@ -51,6 +61,8 @@ namespace RPGFramework.Menu
             m_Resolver = sceneContainer as IDIResolver;
 #endif
 
+            sceneContainer.BindSingletonFromInstance(m_SpoilsConfig);
+
             sceneContainer.BindTransientIfNotRegistered<IBeginMenu, BeginMenu>();
             sceneContainer.BindTransientIfNotRegistered<IBeginMenuUI, BeginMenuUI>();
             sceneContainer.BindTransientIfNotRegistered<IConfigMenu, ConfigMenu>();
@@ -80,6 +92,8 @@ namespace RPGFramework.Menu
             sceneContainer.BindTransientIfNotRegistered<IShopMenuUI, ShopMenuUI>();
             sceneContainer.BindTransientIfNotRegistered<ICodexMenu, CodexMenu>();
             sceneContainer.BindTransientIfNotRegistered<ICodexMenuUI, CodexMenuUI>();
+            sceneContainer.BindTransientIfNotRegistered<ISpoilsMenu, SpoilsMenu>();
+            sceneContainer.BindTransientIfNotRegistered<ISpoilsMenuUI, SpoilsMenuUI>();
 
             sceneContainer.BindTransientIfNotRegistered<ITutorialMenu, TutorialMenu>();
             sceneContainer.BindTransientIfNotRegistered<ITutorialWords, TutorialWords>();

@@ -813,6 +813,158 @@
 }
 
 /*
+ * The victory screens: their pages one over another, one shown at a time; on a page the members with what they gained, the
+ * money and the goods. The words for a level gained, nothing won and no room for them all each show where it is so.
+ */
+.rpg-spoils-pages {
+    flex-grow: 1;
+    margin: 0 8% 4% 8%;
+}
+
+.rpg-spoils-page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    font-size: 40px;
+}
+
+.rpg-spoils-line {
+    flex-direction: row;
+    align-items: center;
+}
+
+.rpg-spoils-party {
+    flex-grow: 1;
+    justify-content: space-around;
+}
+
+.rpg-spoils-member {
+    flex-direction: row;
+    align-items: center;
+}
+
+.rpg-spoils-growth {
+    flex-grow: 1;
+}
+
+.rpg-spoils-name {
+    flex-grow: 1;
+}
+
+.rpg-ui-label.rpg-spoils-caption {
+    margin-left: 24px;
+    margin-right: 12px;
+    font-size: 32px;
+}
+
+.rpg-spoils-points .rpg-spoils-caption {
+    margin-left: 0;
+}
+
+.rpg-ui-label.rpg-spoils-number {
+    min-width: 96px;
+    margin-right: 24px;
+}
+
+.rpg-ui-label.rpg-spoils-raised {
+    min-width: 72px;
+    color: rgb(255, 221, 0);
+}
+
+.rpg-ui-label.rpg-spoils-level-up,
+.rpg-ui-label.rpg-spoils-none,
+.rpg-ui-label.rpg-spoils-no-goods,
+.rpg-ui-label.rpg-spoils-no-room {
+    display: none;
+}
+
+.rpg-ui-label.rpg-spoils-level-up {
+    color: rgb(255, 221, 0);
+}
+
+.rpg-grew .rpg-spoils-level-up,
+.rpg-won-none .rpg-spoils-none,
+.rpg-no-goods .rpg-spoils-no-goods,
+.rpg-no-room .rpg-spoils-no-room {
+    display: flex;
+}
+
+.rpg-won-none .rpg-spoils-points,
+.rpg-no-goods .rpg-spoils-heading {
+    display: none;
+}
+
+.rpg-spoils-heading {
+    font-size: 32px;
+}
+
+.rpg-spoils-row {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+}
+
+.rpg-ui-label.rpg-spoils-no-room {
+    font-size: 24px;
+}
+
+.rpg-spoils-row .rpg-spoils-number,
+.rpg-spoils-found .rpg-spoils-number,
+.rpg-spoils-money .rpg-spoils-number {
+    margin-right: 0;
+    -unity-text-align: middle-right;
+}
+
+.rpg-spoils-money .rpg-spoils-caption {
+    flex-grow: 1;
+    margin-left: 0;
+}
+
+/* Several panels with nothing between them, so that a battle left underneath shows through. */
+.rpg-menu.rpg-spoils-panels {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.rpg-spoils-panel {
+    padding: 24px 48px;
+    background-color: rgb(54, 8, 68);
+    border-color: rgba(209, 209, 209, 0.87);
+    border-width: 4px;
+    border-radius: 40px;
+}
+
+.rpg-ui-label.rpg-spoils-title {
+    align-self: center;
+    width: 40%;
+    margin-bottom: 24px;
+    padding: 8px;
+    font-size: 64px;
+    -unity-text-align: middle-center;
+}
+
+.rpg-spoils-panels .rpg-spoils-pages {
+    margin: 0;
+}
+
+.rpg-spoils-beside {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: stretch;
+    font-size: 36px;
+}
+
+.rpg-spoils-beside .rpg-spoils-party {
+    margin-right: 24px;
+}
+
+.rpg-spoils-won {
+    width: 38%;
+}
+
+/*
  * A notice: over the whole menu, so the pointer reaches nothing beneath, its box in the middle, as tall as its text. The last
  * element of a menu's layout.
  */

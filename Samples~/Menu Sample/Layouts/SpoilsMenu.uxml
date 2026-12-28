@@ -1,0 +1,336 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.rpgframework.core/Runtime/UI%20Toolkit/UIShared.uss?fileID=7433441132597879392&amp;guid=94d472c2b9a84d747912b7c0d4c5d053&amp;type=3#UIShared"/>
+    <Style src="Menus.uss"/>
+    <ui:VisualElement name="SpoilsMenu" class="rpg-menu rpg-spoils-panels">
+        <ui:VisualElement name="Pages" class="rpg-spoils-pages">
+            <RPGFramework.Menu.UI.SpoilsPage class="rpg-spoils-page">
+                <ui:Label text="Spoils" name="TitleLabel" class="rpg-ui-label rpg-spoils-panel rpg-spoils-title">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/Title"/>
+                    </Bindings>
+                </ui:Label>
+                <ui:VisualElement name="Panels" class="rpg-spoils-beside">
+                    <ui:VisualElement name="Party" class="rpg-spoils-panel rpg-spoils-party">
+                        <RPGFramework.Menu.UI.PartyMember place="0" class="rpg-spoils-member">
+                            <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                            <ui:VisualElement class="rpg-spoils-growth">
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-spoils-name"/>
+                                    <ui:Label text="Level up!" class="rpg-ui-label rpg-spoils-level-up">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/LevelUp"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:Label text="Lv" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Level"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Level" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="rpg-spoils-line rpg-spoils-points">
+                                    <ui:Label text="Gained" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/Gained"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsGained points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                    <ui:Label text="Next level" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NextLevel"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsToNext points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:Label text="No experience" class="rpg-ui-label rpg-spoils-none">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoExperience"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <ui:Label text="Attack" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Attack" class="rpg-ui-label rpg-spoils-raised"/>
+                                    <ui:Label text="Defence" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Defence" class="rpg-ui-label rpg-spoils-raised"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </RPGFramework.Menu.UI.PartyMember>
+                        <RPGFramework.Menu.UI.PartyMember place="1" class="rpg-spoils-member">
+                            <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                            <ui:VisualElement class="rpg-spoils-growth">
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-spoils-name"/>
+                                    <ui:Label text="Level up!" class="rpg-ui-label rpg-spoils-level-up">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/LevelUp"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:Label text="Lv" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Level"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Level" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="rpg-spoils-line rpg-spoils-points">
+                                    <ui:Label text="Gained" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/Gained"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsGained points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                    <ui:Label text="Next level" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NextLevel"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsToNext points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:Label text="No experience" class="rpg-ui-label rpg-spoils-none">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoExperience"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <ui:Label text="Attack" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Attack" class="rpg-ui-label rpg-spoils-raised"/>
+                                    <ui:Label text="Defence" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Defence" class="rpg-ui-label rpg-spoils-raised"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </RPGFramework.Menu.UI.PartyMember>
+                        <RPGFramework.Menu.UI.PartyMember place="2" class="rpg-spoils-member">
+                            <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                            <ui:VisualElement class="rpg-spoils-growth">
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-spoils-name"/>
+                                    <ui:Label text="Level up!" class="rpg-ui-label rpg-spoils-level-up">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/LevelUp"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:Label text="Lv" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Level"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Level" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="rpg-spoils-line rpg-spoils-points">
+                                    <ui:Label text="Gained" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/Gained"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsGained points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                    <ui:Label text="Next level" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NextLevel"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsToNext points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:Label text="No experience" class="rpg-ui-label rpg-spoils-none">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoExperience"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <ui:Label text="Attack" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Attack" class="rpg-ui-label rpg-spoils-raised"/>
+                                    <ui:Label text="Defence" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Defence" class="rpg-ui-label rpg-spoils-raised"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </RPGFramework.Menu.UI.PartyMember>
+                        <RPGFramework.Menu.UI.PartyMember place="3" class="rpg-spoils-member">
+                            <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                            <ui:VisualElement class="rpg-spoils-growth">
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-spoils-name"/>
+                                    <ui:Label text="Level up!" class="rpg-ui-label rpg-spoils-level-up">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/LevelUp"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:Label text="Lv" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Level"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Level" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="rpg-spoils-line rpg-spoils-points">
+                                    <ui:Label text="Gained" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/Gained"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsGained points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                    <ui:Label text="Next level" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NextLevel"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.SpoilsToNext points="Experience" class="rpg-ui-label rpg-spoils-number"/>
+                                </ui:VisualElement>
+                                <ui:Label text="No experience" class="rpg-ui-label rpg-spoils-none">
+                                    <Bindings>
+                                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoExperience"/>
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:VisualElement class="rpg-spoils-line">
+                                    <ui:Label text="Attack" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Attack"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Attack" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Attack" class="rpg-ui-label rpg-spoils-raised"/>
+                                    <ui:Label text="Defence" class="rpg-ui-label rpg-spoils-caption">
+                                        <Bindings>
+                                            <RPGFramework.Localisation.StaticLocalisedText property="text" key="Generic/Defence"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <RPGFramework.Menu.UI.PartyMemberNumber field="Defence" class="rpg-ui-label rpg-spoils-number"/>
+                                    <RPGFramework.Menu.UI.SpoilsRaised field="Defence" class="rpg-ui-label rpg-spoils-raised"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </RPGFramework.Menu.UI.PartyMember>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Won" class="rpg-spoils-panel rpg-spoils-won">
+                        <ui:VisualElement name="Money" class="rpg-spoils-line rpg-spoils-money">
+                            <ui:Label text="Money" class="rpg-ui-label rpg-spoils-caption">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/Money"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.SpoilsMoney class="rpg-ui-label rpg-spoils-number"/>
+                        </ui:VisualElement>
+                        <ui:Label text="Items found" class="rpg-ui-label rpg-spoils-heading">
+                            <Bindings>
+                                <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/Items"/>
+                            </Bindings>
+                        </ui:Label>
+                        <ui:Label text="No items found" class="rpg-ui-label rpg-spoils-no-goods">
+                            <Bindings>
+                                <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoItems"/>
+                            </Bindings>
+                        </ui:Label>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                        <RPGFramework.Menu.UI.SpoilsGoodsRow class="rpg-spoils-row">
+                            <RPGFramework.Menu.UI.ShopWareIcon class="rpg-shop-icon"/>
+                            <RPGFramework.Menu.UI.ShopWareName class="rpg-ui-label rpg-spoils-name"/>
+                            <ui:Label text="No room for all of them" class="rpg-ui-label rpg-spoils-no-room">
+                                <Bindings>
+                                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SpoilsMenu/NoRoom"/>
+                                </Bindings>
+                            </ui:Label>
+                            <RPGFramework.Menu.UI.ShopWareCount class="rpg-ui-label rpg-spoils-number"/>
+                        </RPGFramework.Menu.UI.SpoilsGoodsRow>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </RPGFramework.Menu.UI.SpoilsPage>
+        </ui:VisualElement>
+        <RPGFramework.Menu.UI.MenuNotice name="Notice"/>
+    </ui:VisualElement>
+</ui:UXML>

@@ -5,6 +5,7 @@
         "RPGFramework.Core",
         "RPGFramework.DI",
         "RPGFramework.Audio",
+        "RPGFramework.Battle.SharedTypes",
         "RPGFramework.Hashing",
         "RPGFramework.Localisation",
         "RPGFramework.Core.SharedTypes",

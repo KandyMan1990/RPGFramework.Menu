@@ -227,13 +227,25 @@ namespace RPGFramework.Menu
             LeaveModule(outcome);
         }
 
+        // Core covers what is on screen, then exits this module, which closes its menus. None is opened while a tutorial plays,
+        // as no tutorial opens a menu that leaves so.
+        void IMenuModule.LeaveShown(byte outcome)
+        {
+            TakeInput();
+            LeaveModule(outcome);
+        }
+
         private async Task BeginChangeAsync()
         {
             m_Changes++;
 
             TakeInput();
 
-            await CoverAsync();
+            // One made within another finds the screen covered already, or, as the module enters, is Core's to cover.
+            if (m_Changes == 1)
+            {
+                await CoverAsync();
+            }
         }
 
         private async Task EndChangeAsync()

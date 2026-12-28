@@ -28,7 +28,11 @@ namespace RPGFramework.Menu.Tests.Shops
             m_Room     = room;
             m_Goods    = new Dictionary<ulong, IGoodsDefinition>();
             m_Carried  = new List<ulong>();
+            Given      = 0;
         }
+
+        /// <summary>How many of its goods the party has been given.</summary>
+        internal int Given { get; private set; }
 
         /// <summary>Holds goods of this name, at these prices.</summary>
         internal void Hold(ulong goods, uint price, uint sellPrice)
@@ -62,7 +66,7 @@ namespace RPGFramework.Menu.Tests.Shops
 
         int IGoodsProvider.GetRoom(ulong goods, int record) => m_Room[record == NO_MEMBER ? 0 : record];
 
-        void IGoodsProvider.Add(ulong goods, int record, int count) => throw new NotSupportedException();
+        void IGoodsProvider.Add(ulong goods, int record, int count) => Given += count;
 
         ulong[] IGoodsProvider.GetCarried() => m_Carried.ToArray();
     }

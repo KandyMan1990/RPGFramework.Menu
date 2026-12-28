@@ -98,8 +98,13 @@ namespace RPGFramework.Menu.SubMenus.UI
         // The element the cursor was on as a notice took it, which it goes back to; null for none.
         private VisualElement m_NoticeFrom;
 
+        private bool m_TakesInput;
+
         /// <summary>The element a choice of party members was opened from, while one is open; null otherwise.</summary>
         protected VisualElement ChoosingFrom => m_ChoosingFrom;
+
+        /// <summary>Whether the menu takes input: not while it fades, nor during a change of menu or module.</summary>
+        protected bool TakesInput => m_TakesInput;
 
         protected MenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService)
         {
@@ -115,6 +120,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Notice              = null;
             m_ChoosingFrom        = null;
             m_NoticeFrom          = null;
+            m_TakesInput          = false;
         }
 
         async Task IMenuUI.OnEnterAsync(VisualElement parent, ulong menuId, Dictionary<string, object> args)
@@ -369,7 +375,19 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private void SetInputEnabled(bool enabled)
         {
+            m_TakesInput = enabled;
+
             m_Selection.SetInputEnabled(enabled);
+
+            if (enabled)
+            {
+                OnInputEnabled();
+            }
+        }
+
+        /// <summary>The menu has begun taking input: once its screen is revealed, and again whenever it had stopped.</summary>
+        private protected virtual void OnInputEnabled()
+        {
         }
 
         protected virtual Task OnEnterAsync(Dictionary<string, object> args)
@@ -404,8 +422,8 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         /// <summary>
-        /// Entries the UI makes in code, put into its layout before the layout's entries are found, as the title adds the
-        /// debug room's.
+        /// What the UI changes in its layout in code before the layout's entries are found or any of it is styled: entries it
+        /// makes, as the title adds the debug room's, or those it takes out.
         /// </summary>
         protected virtual void AddEntries()
         {

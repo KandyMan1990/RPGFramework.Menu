@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RPGFramework.Battle.SharedTypes;
 using RPGFramework.Core.Memory;
 using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.Editor;
@@ -16,7 +17,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
     /// A project's names as the Menu Sample's are: the framework's menus, the title's commands and the Item menu's Use, a
     /// new variable map holding the variables the framework requires, the party menu's sheet holding one help key, an
     /// item database declaring two kinds, a Codex Database declaring one category, one quality level, texts with nothing
-    /// wrong, and an icon for every status unless one is named. No menu's UI is known unless one is named, so only what a test asks for is checked of a layout's elements.
+    /// wrong, enemies giving experience and one other kind of points, and an icon for every status unless one is named. No menu's UI is known unless one is named, so only what a test asks for is checked of a layout's elements.
     /// </summary>
     internal sealed class NamesToCheck
     {
@@ -29,6 +30,8 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         internal const string BESTIARY = "Bestiary";
 
         internal const string QUALITY = "Quality";
+
+        internal const string ABILITY_POINTS = "AbilityPoints";
 
         private readonly VariableMapAsset       m_Map;
         private readonly LocalisationSheetAsset m_Sheet;
@@ -85,7 +88,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             };
 
             m_Texts = new FakeMenuTexts();
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices, statusesWithoutIcon);
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices, statusesWithoutIcon, new[] { SpoilsPoints.EXPERIENCE, ABILITY_POINTS });
         }
 
         internal LayoutNames Names => m_Names;
@@ -161,6 +164,16 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             List<string> problems = new List<string>();
 
             MenuLayoutContentsCheck.CheckNotice("Layout", menu, LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
+        /// <summary>The problems of what shows a battle's spoils in the layout of <paramref name="menu" /> holding <paramref name="elements" />.</summary>
+        internal List<string> CheckSpoils(string menu, params VisualElement[] elements)
+        {
+            List<string> problems = new List<string>();
+
+            MenuLayoutContentsCheck.CheckSpoils("Layout", menu, typeof(SpoilsMenuUI), LayoutOf(elements), m_Names, problems);
 
             return problems;
         }

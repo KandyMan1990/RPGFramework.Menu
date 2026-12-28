@@ -47,4 +47,13 @@ namespace RPGFramework.Menu.UI
     internal sealed class DeclaredQualityLevelAttribute : PropertyAttribute
     {
     }
+
+    /// <summary>
+    /// Marks a <c>string</c> as the name of points a battle gives, which the UI Builder offers from those the project's enemy
+    /// databases declare. Left out of a player build: only the editor reads it.
+    /// </summary>
+    [Conditional("UNITY_EDITOR")]
+    internal sealed class DeclaredSpoilsPointsAttribute : PropertyAttribute
+    {
+    }
 }

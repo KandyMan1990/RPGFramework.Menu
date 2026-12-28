@@ -11,6 +11,7 @@ using RPGFramework.Core.Store;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
+using RPGFramework.Menu.Spoils;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -152,8 +153,8 @@ namespace RPGFramework.Menu
     }
 
     /// <summary>
-    /// An element of the shop slot's layout showing something of the goods its row holds: the framework's icon, name, price
-    /// and count, or a game's own.
+    /// An element showing something of the goods its row holds: the framework's icon, name, price and count, or a game's own,
+    /// in the shop slot's layout or a <see cref="UI.SpoilsGoodsRow" /> of the victory screens'.
     /// </summary>
     public interface IShopWareElement
     {
@@ -401,6 +402,15 @@ namespace RPGFramework.Menu
     /// <summary>The Load menu: the saves to begin a playthrough from, from the title.</summary>
     [MenuName(MenuIds.LOAD)]
     public interface ILoadMenu : IMenu
+    {
+    }
+
+    /// <summary>
+    /// The victory screens: what a battle gave, a page at a time as the layout holds them, its points and money given as they
+    /// count and its goods as the screens open. The router opens it, on what the battle left in <c>IBattleSpoilsStore</c>.
+    /// </summary>
+    [MenuName(MenuIds.SPOILS)]
+    public interface ISpoilsMenu : IMenu
     {
     }
 
@@ -664,6 +674,49 @@ namespace RPGFramework.Menu
 
         /// <summary>Shows the member in roster record <paramref name="record" /> of the playthrough; -1 for none.</summary>
         void ShowMember(SavePreview playthrough, int record);
+    }
+
+    /// <summary>
+    /// The victory screens' UI: its layout's <see cref="UI.SpoilsPage" />s, one shown at a time, each showing whatever of the
+    /// battle's points, money and goods its elements name.
+    /// </summary>
+    public interface ISpoilsMenuUI : IMenuUI
+    {
+        /// <summary>Raised as the player presses Confirm, or clicks the page.</summary>
+        event Action OnPressed;
+
+        /// <summary>How many pages the layout holds.</summary>
+        int PageCount { get; }
+
+        /// <summary>The sheets the goods' text and the game's own are in, loaded with the layout's; set before the UI enters.</summary>
+        void SetSheets(string[] sheetNames);
+
+        /// <summary>Shows the members as the playthrough has them before anything is counted, and what is to count.</summary>
+        void ShowBefore(SavePreview playthrough, ISpoilsTally tally);
+
+        /// <summary>Shows the members as the playthrough has them now, and what is left to count.</summary>
+        void ShowNow(SavePreview playthrough);
+
+        /// <summary>
+        /// Whether a page shows points of a kind still to count, for the member in a roster record or, at -1, for the party;
+        /// asked once the members are shown.
+        /// </summary>
+        bool ShowsPoints(int page, ulong points, int record);
+
+        /// <summary>Whether a page shows the money still to count.</summary>
+        bool ShowsMoney(int page);
+
+        /// <summary>How many goods a page lists at once; 0 for one that lists none.</summary>
+        int GetRows(int page);
+
+        /// <summary>Whether a page is passed over where nothing it shows was won.</summary>
+        bool IsSkippedWhenEmpty(int page);
+
+        /// <summary>
+        /// Shows a page and no other, listing the goods from <paramref name="first" /> on in as many rows as it has, and saying
+        /// so where nothing on it was won.
+        /// </summary>
+        void ShowPage(int page, IReadOnlyList<SpoilsRow> goods, int first, bool empty);
     }
 
     /// <summary>

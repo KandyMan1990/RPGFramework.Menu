@@ -141,4 +141,14 @@ namespace RPGFramework.Menu.Editor
             return NameDropdown.Create(property, names, name => name);
         }
     }
+
+    /// <summary>The points an element of the victory screens shows, picked from those the project's battles can give.</summary>
+    [CustomPropertyDrawer(typeof(DeclaredSpoilsPointsAttribute))]
+    internal sealed class DeclaredSpoilsPointsDrawer : PropertyDrawer
+    {
+        public override VisualElement CreatePropertyGUI(SerializedProperty property)
+        {
+            return NameDropdown.Create(property, SpoilsNames.FindPoints().ToArray(), name => name);
+        }
+    }
 }
