@@ -28,21 +28,21 @@ namespace RPGFramework.Menu.UI
             m_Elements = new PartyMemberElements(this);
         }
 
-        internal void Show(SavePreview values, int record, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void Show(SavePreview values, int record, ICharacterDatabase characters, IStatusDatabase statuses, ILocalisationService localisation)
         {
-            m_Elements.Show(values, null, record, characters, localisation);
+            m_Elements.Show(values, null, record, characters, statuses, localisation);
         }
 
         /// <summary>Shows a character, in roster record <paramref name="record" />: -1 for one no record holds.</summary>
-        internal void Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation)
+        internal void Show(SavePreview values, int record, CharacterDefinition character, IStatusDatabase statuses, ILocalisationService localisation)
         {
-            m_Elements.Show(values, null, record, character, localisation);
+            m_Elements.Show(values, null, record, character, statuses, localisation);
         }
 
         /// <summary>Shows the member as they are, and as <paramref name="trial" /> has them: null for no change tried.</summary>
-        internal void Show(SavePreview values, SavePreview trial, int record, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void Show(SavePreview values, SavePreview trial, int record, ICharacterDatabase characters, IStatusDatabase statuses, ILocalisationService localisation)
         {
-            m_Elements.Show(values, trial, record, characters, localisation);
+            m_Elements.Show(values, trial, record, characters, statuses, localisation);
         }
     }
 }

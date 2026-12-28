@@ -2,6 +2,13 @@
 /* How the menus' layouts look. The create menu, Assets > Create > RPG Framework > Menu > Layouts, finds this file
    by its first line. */
 
+/* The colours of a member low on HP, with a status, or knocked out. */
+:root {
+    --low-hp: rgb(255, 200, 80);
+    --has-status: rgb(122, 190, 255);
+    --knocked-out: rgb(128, 128, 128);
+}
+
 /* Every menu's panel. */
 /* A menu's frame: the size it has on a 16:9 screen, in the middle of any other. For one laid out from the screen's edges, give
    it width and height auto, flex-grow 1 and margins of its own. */
@@ -155,6 +162,55 @@
     margin-left: 12px;
 }
 
+/*
+ * A member's statuses: an icon each, its name beside it where the layout names a sheet, going on to another line past the
+ * width they are given.
+ */
+.rpg-member-statuses {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.rpg-member-status {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 8px;
+}
+
+.rpg-member-status-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.rpg-member-status-name {
+    margin-left: 8px;
+    margin-right: 16px;
+}
+
+/* Three to a line, two lines no higher than the portrait; as wide with none, so a column of numbers beside it stays one. */
+.rpg-party-statuses {
+    flex-shrink: 0;
+    width: 144px;
+    margin-left: 24px;
+}
+
+/*
+ * A member low on HP, with a status, or knocked out: the later rule wins, so reorder them, colour the numbers alone, dim the
+ * portrait or take one out. They come before every menu's own colours, which win over them.
+ */
+.rpg-low-hp .rpg-ui-label {
+    color: var(--low-hp);
+}
+
+.rpg-has-status .rpg-ui-label {
+    color: var(--has-status);
+}
+
+.rpg-knocked-out .rpg-ui-label {
+    color: var(--knocked-out);
+}
+
 /* A save slot's portraits of the party, beside its other values. */
 .rpg-save-slot .rpg-party-portrait {
     width: 64px;
@@ -193,6 +249,12 @@
 
 .rpg-status-number {
     margin-left: 12px;
+}
+
+/* About three to a line, and the same size with no status as with one, so the rest keeps its place. */
+.rpg-status-statuses {
+    width: 660px;
+    min-height: 56px;
 }
 
 /*
@@ -287,6 +349,17 @@
     flex-grow: 0;
 }
 
+.rpg-item-member .rpg-member-status,
+.rpg-magic-member .rpg-member-status {
+    margin-bottom: 8px;
+}
+
+.rpg-item-member .rpg-member-status-icon,
+.rpg-magic-member .rpg-member-status-icon {
+    width: 32px;
+    height: 32px;
+}
+
 /*
  * An item slot, a spell's place, a member's equip slot or a piece of equipment: one row of a list, greyed while the
  * menu cannot use its item or the member cast its spell, an item's lit while rearranging moves it.
@@ -328,6 +401,10 @@
     margin-left: 8%;
     margin-right: 8%;
     font-size: 48px;
+}
+
+.rpg-magic-caster .rpg-member-statuses {
+    margin-right: 24px;
 }
 
 .rpg-magic-caster .rpg-party-portrait,

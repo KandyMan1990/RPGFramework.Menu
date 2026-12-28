@@ -15,8 +15,8 @@ namespace RPGFramework.Menu.Tests.LayoutContents
     /// <summary>
     /// A project's names as the Menu Sample's are: the framework's menus, the title's commands and the Item menu's Use, a
     /// new variable map holding the variables the framework requires, the party menu's sheet holding one help key, an
-    /// item database declaring two kinds, a Codex Database declaring one category, one quality level, and texts with nothing
-    /// wrong. No menu's UI is known unless one is named, so only what a test asks for is checked of a layout's elements.
+    /// item database declaring two kinds, a Codex Database declaring one category, one quality level, texts with nothing
+    /// wrong, and an icon for every status unless one is named. No menu's UI is known unless one is named, so only what a test asks for is checked of a layout's elements.
     /// </summary>
     internal sealed class NamesToCheck
     {
@@ -41,17 +41,22 @@ namespace RPGFramework.Menu.Tests.LayoutContents
 
         /// <param name="menu">A menu whose UI is known.</param>
         /// <param name="ui">The class of its UI.</param>
-        internal NamesToCheck(string menu, Type ui) : this(menu, ui, false, false)
+        internal NamesToCheck(string menu, Type ui) : this(menu, ui, false, false, new string[0])
         {
         }
 
         /// <param name="itemsHaveNotices">Whether an item has something for the Item menu to say.</param>
         /// <param name="spellsHaveNotices">Whether a spell has something for the Magic menu to say.</param>
-        internal NamesToCheck(bool itemsHaveNotices, bool spellsHaveNotices) : this(null, null, itemsHaveNotices, spellsHaveNotices)
+        internal NamesToCheck(bool itemsHaveNotices, bool spellsHaveNotices) : this(null, null, itemsHaveNotices, spellsHaveNotices, new string[0])
         {
         }
 
-        private NamesToCheck(string menu, Type ui, bool itemsHaveNotices, bool spellsHaveNotices)
+        /// <param name="statusesWithoutIcon">The statuses that have no icon.</param>
+        internal NamesToCheck(string[] statusesWithoutIcon) : this(null, null, false, false, statusesWithoutIcon)
+        {
+        }
+
+        private NamesToCheck(string menu, Type ui, bool itemsHaveNotices, bool spellsHaveNotices, string[] statusesWithoutIcon)
         {
             Type[] uis = new Type[MenusToCheck.Framework.Length];
 
@@ -80,7 +85,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             };
 
             m_Texts = new FakeMenuTexts();
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices);
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices, statusesWithoutIcon);
         }
 
         internal LayoutNames Names => m_Names;

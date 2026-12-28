@@ -75,6 +75,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private VisualElement m_NoBtn;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IStatusDatabase    m_Statuses;
         private readonly IPartyStore        m_Party;
 
         private IEquipmentStore          m_Worn;
@@ -106,6 +107,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                            ILocalisationService localisationService,
                            IMarkupService       markupService,
                            ICharacterDatabase   characters,
+                           IStatusDatabase      statuses,
                            IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Member        = null;
@@ -117,6 +119,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_YesBtn        = null;
             m_NoBtn         = null;
             m_Characters    = characters;
+            m_Statuses      = statuses;
             m_Party         = party;
             m_Worn          = null;
             m_Carried       = null;
@@ -172,7 +175,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
             m_Trial = trial;
 
-            m_Member.Show(m_Playthrough, m_Trial, m_Record, m_Characters, m_LocalisationService);
+            m_Member.Show(m_Playthrough, m_Trial, m_Record, m_Characters, m_Statuses, m_LocalisationService);
         }
 
         void IEquipMenuUI.ListPieces(bool[] listed)
@@ -271,11 +274,11 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
             if (m_Playthrough != null)
             {
-                m_Member.Show(m_Playthrough, m_Trial, m_Record, m_Characters, m_LocalisationService);
+                m_Member.Show(m_Playthrough, m_Trial, m_Record, m_Characters, m_Statuses, m_LocalisationService);
 
                 for (int i = 0; i < m_Members.Length; i++)
                 {
-                    m_Members[i].Show(m_Playthrough, m_Party, m_Characters, m_LocalisationService);
+                    m_Members[i].Show(m_Playthrough, m_Party, m_Characters, m_Statuses, m_LocalisationService);
                 }
             }
 

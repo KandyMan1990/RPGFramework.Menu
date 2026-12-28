@@ -15,7 +15,7 @@ namespace RPGFramework.Menu.Editor
     /// <summary>
     /// What a menu's layouts may name, as the project declares it: the menus, the UI each is shown by and the commands
     /// each carries out, the variable map's variables, the keys the sheets recorded at their last pull and what their text
-    /// says, the item database's kinds, the codex's categories and the quality levels.
+    /// says, the item database's kinds, the codex's categories, the quality levels and the statuses' icons.
     /// </summary>
     internal sealed class LayoutNames
     {
@@ -31,6 +31,7 @@ namespace RPGFramework.Menu.Editor
         private readonly IMenuTextValidator    m_Texts;
         private readonly bool                  m_ItemsHaveNotices;
         private readonly bool                  m_SpellsHaveNotices;
+        private readonly IReadOnlyList<string> m_StatusesWithoutIcon;
 
         /// <param name="menus">The declared menus.</param>
         /// <param name="uis">The class of each menu's UI, in the same order; null for one that cannot be told.</param>
@@ -43,6 +44,7 @@ namespace RPGFramework.Menu.Editor
         /// <param name="texts">The project's text, by its keys.</param>
         /// <param name="itemsHaveNotices">Whether any item has something for the Item menu to say.</param>
         /// <param name="spellsHaveNotices">Whether any spell has something for the Magic menu to say.</param>
+        /// <param name="statusesWithoutIcon">The statuses a menu could show that have no icon.</param>
         internal LayoutNames(DeclaredMenu[]           menus,
                              Type[]                   uis,
                              DeclaredMenuCommand[]    commands,
@@ -53,7 +55,8 @@ namespace RPGFramework.Menu.Editor
                              IReadOnlyList<string>    qualityLevels,
                              IMenuTextValidator       texts,
                              bool                     itemsHaveNotices,
-                             bool                     spellsHaveNotices)
+                             bool                     spellsHaveNotices,
+                             IReadOnlyList<string>    statusesWithoutIcon)
         {
             m_Menus             = menus;
             m_UIs               = uis;
@@ -67,6 +70,8 @@ namespace RPGFramework.Menu.Editor
             m_Texts             = texts;
             m_ItemsHaveNotices  = itemsHaveNotices;
             m_SpellsHaveNotices = spellsHaveNotices;
+
+            m_StatusesWithoutIcon = statusesWithoutIcon;
 
             for (int i = 0; i < maps.Length; i++)
             {
@@ -89,9 +94,10 @@ namespace RPGFramework.Menu.Editor
             LocalisationSheetAsset[] sheets   = Load<LocalisationSheetAsset>();
             IItemNames               items    = new ItemNames();
             ISpellNames              spells   = new SpellNames();
+            IStatusNames             statuses = new StatusNames();
             IReadOnlyList<string>    codex    = ((ICodexNames)new CodexNames()).Categories;
 
-            return new LayoutNames(menus, uis, commands, maps, sheets, items.Kinds, codex, QualitySettings.names, new MenuTextValidator(), items.HasNotices, spells.HasNotices);
+            return new LayoutNames(menus, uis, commands, maps, sheets, items.Kinds, codex, QualitySettings.names, new MenuTextValidator(), items.HasNotices, spells.HasNotices, statuses.LastingWithoutIcon);
         }
 
         /// <summary>What the project's texts say, checked by their keys.</summary>
@@ -105,6 +111,9 @@ namespace RPGFramework.Menu.Editor
         {
             return menu == MenuIds.ITEM && m_ItemsHaveNotices || menu == MenuIds.MAGIC && m_SpellsHaveNotices;
         }
+
+        /// <summary>The statuses a menu could show that have no icon, sorted.</summary>
+        internal IReadOnlyList<string> StatusesWithoutIcon => m_StatusesWithoutIcon;
 
         /// <summary>Whether the project has a variable map, without which none can be checked.</summary>
         internal bool HasVariableMap => m_Maps.Length > 0;

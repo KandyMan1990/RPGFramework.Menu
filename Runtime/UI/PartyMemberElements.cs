@@ -9,7 +9,8 @@ namespace RPGFramework.Menu.UI
     /// <summary>
     /// The <see cref="IPartyMemberElement" />s inside an element that shows one member — a <see cref="PartyMember" />'s
     /// slot, or a <see cref="ChosenMember" />'s — each handed the member's record and definition, and the
-    /// <see cref="IPartyMemberChangeElement" />s, each handed a change tried as well.
+    /// <see cref="IPartyMemberChangeElement" />s, each handed a change tried as well. The element itself is given the
+    /// <see cref="MemberCondition" />'s style classes.
     /// </summary>
     internal sealed class PartyMemberElements
     {
@@ -29,7 +30,7 @@ namespace RPGFramework.Menu.UI
         /// Shows roster record <paramref name="record" /> of <paramref name="values" />, -1 for none, and as
         /// <paramref name="trial" /> has them: null for no change tried.
         /// </summary>
-        internal void Show(SavePreview values, SavePreview trial, int record, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void Show(SavePreview values, SavePreview trial, int record, ICharacterDatabase characters, IStatusDatabase statuses, ILocalisationService localisation)
         {
             CharacterDefinition character = null;
 
@@ -40,19 +41,21 @@ namespace RPGFramework.Menu.UI
                 characters.TryGetDefinition(characterName, out character);
             }
 
-            Show(values, trial, record, character, localisation);
+            Show(values, trial, record, character, statuses, localisation);
         }
 
         /// <summary>
         /// Shows <paramref name="character" /> in roster record <paramref name="record" />, -1 for a character no record
         /// holds.
         /// </summary>
-        internal void Show(SavePreview values, SavePreview trial, int record, CharacterDefinition character, ILocalisationService localisation)
+        internal void Show(SavePreview values, SavePreview trial, int record, CharacterDefinition character, IStatusDatabase statuses, ILocalisationService localisation)
         {
             if (m_Elements == null)
             {
-                FindElements();
+                FindElements(statuses);
             }
+
+            MemberCondition.Show(m_Holder, values, record, statuses);
 
             for (int i = 0; i < m_Elements.Length; i++)
             {
@@ -66,7 +69,7 @@ namespace RPGFramework.Menu.UI
         }
 
         // The layout is fixed once made, so its elements are found once; counting them first would take the same walk.
-        private void FindElements()
+        private void FindElements(IStatusDatabase statuses)
         {
             List<VisualElement>             descendants = m_Holder.Query<VisualElement>().ToList();
             List<IPartyMemberElement>       elements    = new List<IPartyMemberElement>();
@@ -76,6 +79,12 @@ namespace RPGFramework.Menu.UI
             {
                 IPartyMemberElement       element = descendants[i] as IPartyMemberElement;
                 IPartyMemberChangeElement change  = descendants[i] as IPartyMemberChangeElement;
+                PartyMemberStatuses       shown   = descendants[i] as PartyMemberStatuses;
+
+                if (shown != null)
+                {
+                    shown.Statuses = statuses;
+                }
 
                 if (element != null)
                 {

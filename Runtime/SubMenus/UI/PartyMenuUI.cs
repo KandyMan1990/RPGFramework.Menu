@@ -26,6 +26,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private Label m_MoneyLabel;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IStatusDatabase    m_Statuses;
         private readonly IPartyStore        m_Party;
 
         private SavePreview m_SavePreview;
@@ -34,9 +35,11 @@ namespace RPGFramework.Menu.SubMenus.UI
                            ILocalisationService localisationService,
                            IMarkupService       markupService,
                            ICharacterDatabase   characters,
+                           IStatusDatabase      statuses,
                            IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Characters  = characters;
+            m_Statuses    = statuses;
             m_Party       = party;
             m_SavePreview = null;
             m_MoneyLabel  = null;
@@ -58,7 +61,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             for (int i = 0; i < m_Members.Length; i++)
             {
-                m_Members[i].Show(m_SavePreview, m_Party, m_Characters, m_LocalisationService);
+                m_Members[i].Show(m_SavePreview, m_Party, m_Characters, m_Statuses, m_LocalisationService);
             }
 
             if (m_MoneyLabel != null)

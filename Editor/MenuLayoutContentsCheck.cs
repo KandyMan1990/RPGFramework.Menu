@@ -331,7 +331,8 @@ namespace RPGFramework.Menu.Editor
         /// one the map's party holds, each place among those who have joined one its roster holds, or of the reserve one it
         /// could leave out of the party, counting one or the other, never both, each element inside a
         /// party member or the member a menu shows, neither inside the other, each number a change would make where a menu
-        /// shows one, and each field a number shows one of the roster's records.
+        /// shows one, each field a number shows one of the roster's records, and statuses shown by their icons alone each
+        /// with one.
         /// </summary>
         internal static void CheckMembers(string where, string menu, VisualElement layout, LayoutNames names, List<string> problems)
         {
@@ -342,6 +343,8 @@ namespace RPGFramework.Menu.Editor
                 VisualElement     element = elements[i];
                 PartyMember       member  = element as PartyMember;
                 PartyMemberNumber number  = element as PartyMemberNumber;
+
+                PartyMemberStatuses statuses = element as PartyMemberStatuses;
 
                 if (member != null)
                 {
@@ -372,6 +375,10 @@ namespace RPGFramework.Menu.Editor
                     else if (number != null && names.HasVariableMap)
                     {
                         CheckField(where, number.Field, names, problems);
+                    }
+                    else if (statuses != null && string.IsNullOrEmpty(statuses.Sheet) && names.StatusesWithoutIcon.Count > 0)
+                    {
+                        problems.Add($"{where}: a {nameof(PartyMemberStatuses)} names no sheet, so it shows icons alone, and the Status Database gives {string.Join(", ", names.StatusesWithoutIcon)} none");
                     }
                 }
                 else if ((element as IPartyMemberChangeElement) != null)

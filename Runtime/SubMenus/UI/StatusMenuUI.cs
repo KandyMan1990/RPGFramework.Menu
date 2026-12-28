@@ -17,6 +17,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private ChosenMember m_Member;
 
         private readonly ICharacterDatabase       m_Characters;
+        private readonly IStatusDatabase          m_Statuses;
         private readonly IEquipmentDatabaseLoader m_EquipmentLoader;
 
         private SavePreview m_Playthrough;
@@ -29,10 +30,12 @@ namespace RPGFramework.Menu.SubMenus.UI
                             ILocalisationService     localisationService,
                             IMarkupService           markupService,
                             ICharacterDatabase       characters,
+                            IStatusDatabase          statuses,
                             IEquipmentDatabaseLoader equipmentLoader) : base(uiProvider, localisationService, markupService)
         {
             m_Member          = null;
             m_Characters      = characters;
+            m_Statuses        = statuses;
             m_EquipmentLoader = equipmentLoader;
             m_Playthrough     = null;
             m_Record          = -1;
@@ -76,7 +79,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         {
             if (m_Playthrough != null)
             {
-                m_Member.Show(m_Playthrough, m_Record, m_Characters, m_LocalisationService);
+                m_Member.Show(m_Playthrough, m_Record, m_Characters, m_Statuses, m_LocalisationService);
             }
         }
 

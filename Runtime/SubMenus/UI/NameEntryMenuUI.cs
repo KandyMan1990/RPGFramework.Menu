@@ -87,8 +87,14 @@ namespace RPGFramework.Menu.SubMenus.UI
         private int           m_Column;
         private VisualElement m_LastEntry;
 
-        public NameEntryMenuUI(IMenuUIProvider uiProvider, ILocalisationService localisationService, IMarkupService markupService) : base(uiProvider, localisationService, markupService)
+        private readonly IStatusDatabase m_Statuses;
+
+        public NameEntryMenuUI(IMenuUIProvider      uiProvider,
+                               ILocalisationService localisationService,
+                               IMarkupService       markupService,
+                               IStatusDatabase      statuses) : base(uiProvider, localisationService, markupService)
         {
+            m_Statuses      = statuses;
             m_Name          = null;
             m_Letters       = null;
             m_TypingPanel   = null;
@@ -197,7 +203,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         protected override void LocaliseUI()
         {
-            m_Member?.Show(m_Playthrough, m_Record, m_Character, m_LocalisationService);
+            m_Member?.Show(m_Playthrough, m_Record, m_Character, m_Statuses, m_LocalisationService);
         }
 
         protected override VisualElement GetDefaultFocusedElement() => m_Pages.Length > 0 ? LastLetter() : m_LastEntry;

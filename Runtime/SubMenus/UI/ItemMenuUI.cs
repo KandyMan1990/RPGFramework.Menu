@@ -36,6 +36,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private Label m_Pages;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IStatusDatabase    m_Statuses;
         private readonly IPartyStore        m_Party;
 
         private IInventoryStore      m_Inventory;
@@ -60,12 +61,14 @@ namespace RPGFramework.Menu.SubMenus.UI
                           ILocalisationService localisationService,
                           IMarkupService       markupService,
                           ICharacterDatabase   characters,
+                          IStatusDatabase      statuses,
                           IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Items        = null;
             m_Page         = null;
             m_Pages        = null;
             m_Characters   = characters;
+            m_Statuses     = statuses;
             m_Party        = party;
             m_Inventory    = null;
             m_Database     = null;
@@ -189,7 +192,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             {
                 for (int i = 0; i < m_Members.Length; i++)
                 {
-                    m_Members[i].Show(m_Playthrough, m_Party, m_Characters, m_LocalisationService);
+                    m_Members[i].Show(m_Playthrough, m_Party, m_Characters, m_Statuses, m_LocalisationService);
                 }
             }
 

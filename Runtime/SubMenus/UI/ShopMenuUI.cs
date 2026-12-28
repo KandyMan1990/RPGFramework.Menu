@@ -83,6 +83,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private Label m_Total;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IStatusDatabase    m_Statuses;
         private readonly IPartyStore        m_Party;
 
         private MenuEntry[] m_Commands;
@@ -111,6 +112,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                           ILocalisationService localisationService,
                           IMarkupService       markupService,
                           ICharacterDatabase   characters,
+                          IStatusDatabase      statuses,
                           IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_ShopName        = null;
@@ -122,6 +124,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_Quantity        = null;
             m_Total           = null;
             m_Characters      = characters;
+            m_Statuses        = statuses;
             m_Party           = party;
             m_Commands        = Array.Empty<MenuEntry>();
             m_Lines           = Array.Empty<ShopLine>();
@@ -427,7 +430,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private void ShowMember(int index)
         {
-            m_Members[index].Show(m_Playthrough, m_Trials[index], m_Party, m_Characters, m_LocalisationService);
+            m_Members[index].Show(m_Playthrough, m_Trials[index], m_Party, m_Characters, m_Statuses, m_LocalisationService);
         }
 
         // A row past the list hides what it holds, keeping its height.

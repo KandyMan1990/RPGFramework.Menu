@@ -57,13 +57,13 @@ namespace RPGFramework.Menu.UI
         /// Shows its member of <paramref name="values" />, a save's or the playthrough's, counted through the party's
         /// slots and the roster's records as <paramref name="party" /> sizes them.
         /// </summary>
-        internal void Show(SavePreview values, IPartyStore party, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void Show(SavePreview values, IPartyStore party, ICharacterDatabase characters, IStatusDatabase statuses, ILocalisationService localisation)
         {
-            Show(values, null, party, characters, localisation);
+            Show(values, null, party, characters, statuses, localisation);
         }
 
         /// <summary>Shows its member as they are, and as <paramref name="trial" /> has them: null for no change tried.</summary>
-        internal void Show(SavePreview values, SavePreview trial, IPartyStore party, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void Show(SavePreview values, SavePreview trial, IPartyStore party, ICharacterDatabase characters, IStatusDatabase statuses, ILocalisationService localisation)
         {
             int record = Joined ? JoinedRecord(values, party, false) : Reserve ? JoinedRecord(values, party, true) : SlotRecord(values, Place);
 
@@ -71,20 +71,20 @@ namespace RPGFramework.Menu.UI
             Character        = CharacterIn(values, record);
             style.visibility = record < 0 ? Visibility.Hidden : Visibility.Visible;
 
-            m_Elements.Show(values, trial, record, characters, localisation);
+            m_Elements.Show(values, trial, record, characters, statuses, localisation);
         }
 
         /// <summary>
         /// Shows roster record <paramref name="record" /> of <paramref name="values" />, whatever its place says, and stays
         /// shown with no one, -1, as party select shows its places in an order of its own.
         /// </summary>
-        internal void ShowRecord(SavePreview values, int record, ICharacterDatabase characters, ILocalisationService localisation)
+        internal void ShowRecord(SavePreview values, int record, ICharacterDatabase characters, IStatusDatabase statuses, ILocalisationService localisation)
         {
             Record           = record;
             Character        = CharacterIn(values, record);
             style.visibility = Visibility.Visible;
 
-            m_Elements.Show(values, null, record, characters, localisation);
+            m_Elements.Show(values, null, record, characters, statuses, localisation);
         }
 
         private static ulong CharacterIn(SavePreview values, int record)

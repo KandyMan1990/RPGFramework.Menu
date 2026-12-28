@@ -30,6 +30,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private event Action<int> m_OnPlaceChosen;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IStatusDatabase    m_Statuses;
         private readonly IPartyStore        m_Party;
 
         // The layout's members by place: the party's slots, then the reserve's places.
@@ -43,9 +44,11 @@ namespace RPGFramework.Menu.SubMenus.UI
                                  ILocalisationService localisationService,
                                  IMarkupService       markupService,
                                  ICharacterDatabase   characters,
+                                 IStatusDatabase      statuses,
                                  IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Characters    = characters;
+            m_Statuses      = statuses;
             m_Party         = party;
             m_Places        = Array.Empty<PartyMember>();
             m_ReservePlaces = 0;
@@ -115,7 +118,7 @@ namespace RPGFramework.Menu.SubMenus.UI
                 PartyMember member = m_Places[place];
                 int         record = m_Records[place];
 
-                member.ShowRecord(m_Playthrough, record, m_Characters, m_LocalisationService);
+                member.ShowRecord(m_Playthrough, record, m_Characters, m_Statuses, m_LocalisationService);
                 member.EnableInClassList(EMPTY_CLASS, record < 0);
                 member.EnableInClassList(LOCKED_CLASS, record >= 0 && m_Playthrough.Read<byte>(PartyPaths.Locked(record)) != 0);
                 member.EnableInClassList(MARKED_CLASS, place == m_Picked);

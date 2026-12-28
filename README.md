@@ -55,7 +55,7 @@ make it your own:
    binding (RPGFramework.Localisation), and each menu loads the sheets its keys are in as it opens. They name the sample's
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
    `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `PartySelectMenu`, `NameEntryMenu`,
-   `CodexMenu`, `Locations` and `Characters` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
+   `CodexMenu`, `Locations`, `Characters` and `Statuses` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
    sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
    **Every menu is one size, 1728 by 1003 units, in the middle of the screen**, its rule `.rpg-menu`, so a layout that is
@@ -356,7 +356,8 @@ showing a slot or a reserve place twice, holding a `joined` member, or with fewe
 records less one; name entry's layout, where its UI is the framework's, with neither a `LetterPage` nor an entry naming
 `Type`, with a page that names no letters or that does not name `ShowPage`, without an entry naming `Confirm`, or with a longest name that at three bytes
 a letter does not fit your `ChosenNames`; a menu's layout showing some `joined` members but fewer than the roster's records, a `PartyMemberNumber`
-showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; a `PartyMemberNumberChange`
+showing a field your `Roster` lacks, or a member's element outside any `PartyMember`; a `PartyMemberStatuses` with no `sheet` while a status that outlasts a
+battle has no icon, as it would show nothing for that one; a `PartyMemberNumberChange`
 outside a `ChosenMember` or the Shop menu's `PartyMember`s, or a `PartyMemberEquipment` in a save slot or a menu that does not load your Equipment
 Database; an item slot's, a spell's, an equip slot's, a piece's or a shop slot's element outside its own slot; a `ShopLine`
 outside the Shop menu's layout; and an element a menu's UI finds by name (`[LayoutElement]`)
@@ -557,8 +558,8 @@ running:
   they do nothing. Cancel goes back to the party menu.
   - **The member shown is a `ChosenMember` named `Member`**, which holds the same elements a `PartyMember` does —
     `PartyMemberPortrait`, `PartyMemberName`, `PartyMemberNumber` and any of your own — each showing the member it is
-    on, so the layout names `Level`, not a record. The sample's shows the portrait, the name, `Level`, and `Hp` over
-    `MaxHp`, the Starter's own fields.
+    on, so the layout names `Level`, not a record. The sample's shows the portrait, the name, `Level`, `Hp` over
+    `MaxHp`, and their statuses by icon and name.
   - **For several pages, or tabs**, bind `IStatusMenu` to a menu of your own, as any menu is replaced.
 - **Item**: the party's items, from the party menu's Item entry: a row for each slot of Core's inventory, in pages,
   beside the party. It opens on the list, on its first row, as if Use had been chosen.
@@ -838,7 +839,9 @@ running:
   for them, and **`PartyMemberNumber`**
   any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. **`PartyMemberEquipment`** shows
   the name of what they wear in its `equip-slot`, naming the sheet your pieces' names are in, as `Equipment`, in the
-  Status and Equip menus, which load your Equipment Database. Inside a `ChosenMember`, or the Shop menu's
+  Status and Equip menus, which load your Equipment Database. **`PartyMemberStatuses`** shows an icon for each status they
+  have, in your Status Database's order, with its name beside it once `sheet` names the sheet the names are in, as `Statuses`;
+  nothing for someone well. Inside a `ChosenMember`, or the Shop menu's
   `PartyMember`s, **`PartyMemberNumberChange`** shows a field as the piece tried on would make it, and is classed `rpg-raised` or `rpg-lowered` when
   that differs from now — lit in `Menus.uss`; beside a `PartyMemberNumber` of the same field it shows the change. An element of your own, such as a
   bar of HP against its maximum, implements `IPartyMemberElement` — on UI Toolkit's own `ProgressBar`, for a bar:
@@ -860,3 +863,14 @@ running:
 
   A level your game works out rather than saves cannot be read from a save, so write the leader's into a field of its
   own as you save. The sample's slot shows the party's portraits and the leader's name.
+- **A member is coloured by how they are**, in every menu and save slot showing one, as `PartyMember` and `ChosenMember` give
+  themselves a style class for each of these that holds:
+
+  | Class | When | In `Menus.uss` |
+  | --- | --- | --- |
+  | `rpg-low-hp` | their HP is below a quarter of its maximum | yellow |
+  | `rpg-has-status` | they have a status | blue |
+  | `rpg-knocked-out` | their HP is 0 | grey |
+
+  The later rule wins where two hold. Reorder the rules, colour the numbers alone, dim the portrait, or delete them. HP is read
+  from the `Roster`'s `Hp` and `MaxHp`, so a game that works its maximum out as it is asked has no low HP to show.

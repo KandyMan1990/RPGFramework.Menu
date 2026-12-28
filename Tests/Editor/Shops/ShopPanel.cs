@@ -33,7 +33,7 @@ namespace RPGFramework.Menu.Tests.Shops
             layouts.ShopSlot = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ROW_LAYOUT);
 
             m_Window = EditorWindow.GetWindow<PanelWindow>();
-            m_UI     = new ShopMenuUI(layouts, new FakeLocalisation(), new FakeMarkup(), null, nobody);
+            m_UI     = new ShopMenuUI(layouts, new FakeLocalisation(), new FakeMarkup(), null, null, nobody);
 
             m_UI.SetShop(0, new string[0], wares.Length);
 

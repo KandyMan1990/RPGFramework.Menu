@@ -86,15 +86,18 @@ namespace RPGFramework.Menu.SubMenus.UI
         protected override VisualElement GetDefaultFocusedElement() => m_Rows.Length > 0 ? m_Rows[0] : null;
 
         private readonly ICharacterDatabase m_Characters;
+        private readonly IStatusDatabase    m_Statuses;
         private readonly IPartyStore        m_Party;
 
         public SaveSlotMenuUI(IMenuUIProvider      uiProvider,
                               ILocalisationService localisationService,
                               IMarkupService       markupService,
                               ICharacterDatabase   characters,
+                              IStatusDatabase      statuses,
                               IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
             m_Characters   = characters;
+            m_Statuses     = statuses;
             m_Party        = party;
             m_Rows         = Array.Empty<VisualElement>();
             m_SlotElements = Array.Empty<ISaveSlotElement[]>();
@@ -148,7 +151,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 for (int j = 0; j < members.Length; j++)
                 {
-                    members[j].Show(m_Slots[i], m_Party, m_Characters, m_LocalisationService);
+                    members[j].Show(m_Slots[i], m_Party, m_Characters, m_Statuses, m_LocalisationService);
                 }
             }
         }
