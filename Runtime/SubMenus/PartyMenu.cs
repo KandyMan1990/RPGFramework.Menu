@@ -8,7 +8,6 @@ using RPGFramework.Core.PlayerLoop;
 using RPGFramework.Core.SaveData;
 using RPGFramework.Core.Store;
 using RPGFramework.Core.UI;
-using UnityEngine;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 
@@ -111,7 +110,7 @@ namespace RPGFramework.Menu.SubMenus
 
         void IUpdatable.Update()
         {
-            ShowClock(Time.unscaledDeltaTime);
+            ShowClock(FrameTime.Unscaled);
         }
 
         // A countdown at zero has stopped, so its colon stays lit.

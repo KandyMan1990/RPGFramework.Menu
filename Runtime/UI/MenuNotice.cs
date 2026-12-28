@@ -1,4 +1,5 @@
 using System;
+using RPGFramework.Core.PlayerLoop;
 using RPGFramework.Core.UI;
 using UnityEngine.UIElements;
 
@@ -18,10 +19,11 @@ namespace RPGFramework.Menu.UI
         private const string LABEL_CLASS     = "rpg-ui-label";
         private const string TEXT_CLASS      = "rpg-notice-text";
         private const float  DEFAULT_SECONDS = 10f;
-        private const float  MILLISECONDS    = 1000f;
 
         private readonly MarkupLabel                 m_Text;
         private readonly IVisualElementScheduledItem m_Timer;
+
+        private float m_SecondsLeft;
 
         /// <summary>The player pressed Confirm or clicked.</summary>
         internal event Action Confirmed;
@@ -34,7 +36,7 @@ namespace RPGFramework.Menu.UI
             VisualElement box = new VisualElement();
 
             m_Text  = new MarkupLabel();
-            m_Timer = schedule.Execute(() => TimedOut?.Invoke());
+            m_Timer = schedule.Execute(Tick).Every(0);
             Seconds = DEFAULT_SECONDS;
 
             m_Timer.Pause();
@@ -72,7 +74,9 @@ namespace RPGFramework.Menu.UI
 
             if (Seconds > 0f)
             {
-                m_Timer.ExecuteLater((long)(Seconds * MILLISECONDS));
+                m_SecondsLeft = Seconds;
+
+                m_Timer.Resume();
             }
         }
 
@@ -81,6 +85,18 @@ namespace RPGFramework.Menu.UI
             m_Timer.Pause();
 
             style.display = DisplayStyle.None;
+        }
+
+        private void Tick()
+        {
+            m_SecondsLeft -= FrameTime.Unscaled;
+
+            if (m_SecondsLeft <= 0f)
+            {
+                m_Timer.Pause();
+
+                TimedOut?.Invoke();
+            }
         }
     }
 }

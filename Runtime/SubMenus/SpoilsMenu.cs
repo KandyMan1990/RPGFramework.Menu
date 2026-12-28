@@ -16,7 +16,6 @@ using RPGFramework.Core.Store;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.Spoils;
-using UnityEngine;
 
 namespace RPGFramework.Menu.SubMenus
 {
@@ -145,7 +144,7 @@ namespace RPGFramework.Menu.SubMenus
         {
             if (m_Count != null)
             {
-                m_Count.Tick(Time.unscaledDeltaTime);
+                m_Count.Tick(FrameTime.Unscaled);
 
                 GiveCounted();
             }

@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using RPGFramework.Core.PlayerLoop;
 using UnityEngine;
 
 namespace RPGFramework.Menu.Tutorials
@@ -15,7 +16,7 @@ namespace RPGFramework.Menu.Tutorials
             {
                 await Awaitable.NextFrameAsync(close);
 
-                left -= Time.unscaledDeltaTime;
+                left -= FrameTime.Unscaled;
             }
             while (left > 0f);
         }
