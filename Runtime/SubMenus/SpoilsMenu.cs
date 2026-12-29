@@ -111,12 +111,12 @@ namespace RPGFramework.Menu.SubMenus
 
             m_Goods = m_Won.Give();
 
-            List<string> sheetNames = new List<string>();
+            List<ulong> sheets = new List<ulong>();
 
-            m_Won.AddSheetNames(sheetNames);
-            GoodsWon.AddNames(sheetNames, m_Growth.SheetNames);
+            m_Won.AddSheets(sheets);
+            GoodsWon.AddEach(sheets, m_Growth.Sheets);
 
-            m_MenuUI.SetSheets(sheetNames.ToArray());
+            m_MenuUI.SetSheets(sheets.ToArray());
 
             await base.OnEnterAsync(args);
         }

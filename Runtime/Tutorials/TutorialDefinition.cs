@@ -18,8 +18,8 @@ namespace RPGFramework.Menu.Tutorials
         /// <summary>The save it plays on, a save file's bytes.</summary>
         internal byte[] Save { get; }
 
-        /// <summary>The sheets its words need.</summary>
-        internal string[] SheetNames { get; }
+        /// <summary>The sheets its words need, by their names' hashes.</summary>
+        internal ulong[] Sheets { get; }
 
         internal TutorialStep[] Steps { get; }
 
@@ -28,14 +28,14 @@ namespace RPGFramework.Menu.Tutorials
         internal ITutorialRehearsal Rehearsal { get; set; }
 #endif
 
-        internal TutorialDefinition(ulong tutorial, ulong menu, ulong argument, ulong codexEntry, byte[] save, string[] sheetNames, TutorialStep[] steps)
+        internal TutorialDefinition(ulong tutorial, ulong menu, ulong argument, ulong codexEntry, byte[] save, ulong[] sheets, TutorialStep[] steps)
         {
             Tutorial   = tutorial;
             Menu       = menu;
             Argument   = argument;
             CodexEntry = codexEntry;
             Save       = save;
-            SheetNames = sheetNames;
+            Sheets     = sheets;
             Steps      = steps;
 
 #if UNITY_EDITOR

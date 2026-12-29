@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using RPGFramework.Core;
+using RPGFramework.Core.Databases;
 using RPGFramework.Core.Input;
 using RPGFramework.Core.SharedTypes;
 using RPGFramework.Core.Transitions;
@@ -19,15 +20,16 @@ namespace RPGFramework.Menu
 {
     internal sealed class MenuModule : IMenuModule, ITutorialStage
     {
-        private readonly ICoreModule           m_CoreModule;
-        private readonly IDIResolver           m_DIResolver;
-        private readonly ITransitionService    m_Transitions;
-        private readonly IMenuTransitionConfig m_TransitionConfig;
-        private readonly IMenuArgsStore        m_MenuArgsStore;
-        private readonly IMenuDatabase         m_MenuDatabase;
-        private readonly IModuleScene          m_ModuleScene;
-        private readonly IMenuModule           m_MenuModule;
-        private readonly Stack<IMenu>          m_Menus;
+        private readonly ICoreModule              m_CoreModule;
+        private readonly IDIResolver              m_DIResolver;
+        private readonly ITransitionService       m_Transitions;
+        private readonly IMenuTransitionConfig    m_TransitionConfig;
+        private readonly IMenuArgsStore           m_MenuArgsStore;
+        private readonly IMenuDatabase            m_MenuDatabase;
+        private readonly IModuleScene             m_ModuleScene;
+        private readonly ICharacterPortraitLoader m_Portraits;
+        private readonly IMenuModule              m_MenuModule;
+        private readonly Stack<IMenu>             m_Menus;
 
         private byte          m_RequestedOutcome;
         private InputAdapter  m_InputAdapter;
@@ -43,13 +45,14 @@ namespace RPGFramework.Menu
         private bool m_WaitsForThePlayer;
 #endif
 
-        public MenuModule(ICoreModule           coreModule,
-                          IDIResolver           diResolver,
-                          ITransitionService    transitions,
-                          IMenuTransitionConfig transitionConfig,
-                          IMenuArgsStore        menuArgsStore,
-                          IMenuDatabase         menuDatabase,
-                          IModuleScene          moduleScene)
+        public MenuModule(ICoreModule              coreModule,
+                          IDIResolver              diResolver,
+                          ITransitionService       transitions,
+                          IMenuTransitionConfig    transitionConfig,
+                          IMenuArgsStore           menuArgsStore,
+                          IMenuDatabase            menuDatabase,
+                          IModuleScene             moduleScene,
+                          ICharacterPortraitLoader portraits)
         {
             m_CoreModule       = coreModule;
             m_DIResolver       = diResolver;
@@ -58,6 +61,7 @@ namespace RPGFramework.Menu
             m_MenuArgsStore    = menuArgsStore;
             m_MenuDatabase     = menuDatabase;
             m_ModuleScene      = moduleScene;
+            m_Portraits        = portraits;
             m_MenuModule       = this;
             m_Menus            = new Stack<IMenu>();
             m_Changes          = 0;
@@ -86,6 +90,8 @@ namespace RPGFramework.Menu
             MenuDatabaseCheck.Log(m_MenuDatabase, m_DIResolver.Resolve<IMenuUIProvider>());
 #endif
 
+            await m_Portraits.LoadAsync();
+
             MenuArgs args = m_MenuArgsStore.Args;
 
             m_Changes++;
@@ -100,6 +106,8 @@ namespace RPGFramework.Menu
             TakeInput();
 
             await ExitAllAsync();
+
+            m_Portraits.Release();
         }
 
         Task IModule.OnSuspendAsync()

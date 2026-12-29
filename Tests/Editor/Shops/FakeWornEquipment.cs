@@ -26,7 +26,7 @@ namespace RPGFramework.Menu.Tests.Shops
 
         IReadOnlyList<EquipSlotDefinition> IEquipmentDatabase.Slots => m_Slots;
 
-        string[] IEquipmentDatabase.SheetNames => throw new NotSupportedException();
+        ulong[] IEquipmentDatabase.Sheets => throw new NotSupportedException();
 
         bool IEquipmentDatabase.TryGetDefinition(ulong piece, out EquipmentDefinition definition) => throw new NotSupportedException();
 

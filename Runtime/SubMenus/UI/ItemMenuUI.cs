@@ -169,11 +169,11 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         // A slot's layout is cloned per slot once the UI is hooked up, after the sheets load, so one is cloned to find its
         // sheets, beside those the database's names and descriptions are in.
-        protected override string[] GetSheetNames()
+        protected override ulong[] GetSheets()
         {
             TemplateContainer slot = m_UIProvider.ItemSlot.Instantiate();
 
-            return JoinSheetNames(new LocalisedTexts(m_UIInstance, slot).SheetNames, m_Database.SheetNames);
+            return JoinSheets(new LocalisedTexts(m_UIInstance, slot).Sheets, m_Database.Sheets);
         }
 
         protected override void HookupUI()

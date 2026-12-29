@@ -353,7 +353,7 @@ namespace RPGFramework.Menu.Tutorials
                     }
 #endif
                     await WaitForPaceAsync();
-                    await m_Words.ShowAsync(step, m_Tutorial.SheetNames, m_Container, m_Close.Token);
+                    await m_Words.ShowAsync(step, m_Tutorial.Sheets, m_Container, m_Close.Token);
                     break;
 
                 case TutorialStepKind.GoTo:

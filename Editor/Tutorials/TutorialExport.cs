@@ -200,7 +200,7 @@ namespace RPGFramework.Menu.Editor
         {
             for (int i = 0; i < tutorial.Sheets.Count; i++)
             {
-                if (!TutorialNamesHeld.Holds(held.Sheets, tutorial.Sheets[i]))
+                if (!held.HasSheet(tutorial.Sheets[i]))
                 {
                     problems.Add($"{tutorial.Name} lists the sheet '{tutorial.Sheets[i]}', which the project does not have");
                 }
@@ -353,7 +353,7 @@ namespace RPGFramework.Menu.Editor
 
             for (int i = 0; i < tutorial.Sheets.Count; i++)
             {
-                writer.Write(tutorial.Sheets[i] ?? string.Empty);
+                writer.Write(HashOf(tutorial.Sheets[i]));
             }
 
             writer.Write((ushort)tutorial.Steps.Count);

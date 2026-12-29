@@ -86,7 +86,7 @@ namespace RPGFramework.Menu.Tests.Tutorials
         [Test]
         public void ThenItsSheetsAreThoseItLists()
         {
-            CollectionAssert.AreEqual(new[] { TutorialToCheck.SHEET }, m_Tutorial.SheetNames);
+            CollectionAssert.AreEqual(new[] { Fnv1a64.Hash(TutorialToCheck.SHEET) }, m_Tutorial.Sheets);
         }
 
         [Test]

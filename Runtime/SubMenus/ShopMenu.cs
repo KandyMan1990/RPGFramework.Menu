@@ -151,7 +151,7 @@ namespace RPGFramework.Menu.SubMenus
             await LoadGoods();
             await LoadFitting();
 
-            m_MenuUI.SetShop(m_Shop.NameKey, SheetNames(), LongestList());
+            m_MenuUI.SetShop(m_Shop.NameKey, GoodsSheets(), LongestList());
 
             await base.OnEnterAsync(args);
         }
@@ -653,24 +653,24 @@ namespace RPGFramework.Menu.SubMenus
         }
 
         // Each sheet the goods' text is in, once.
-        private string[] SheetNames()
+        private ulong[] GoodsSheets()
         {
-            List<string> names = new List<string>();
+            List<ulong> found = new List<ulong>();
 
             for (int i = 0; i < m_Loaded.Length; i++)
             {
-                string[] sheetNames = m_Loaded[i].SheetNames;
+                ulong[] sheets = m_Loaded[i].Sheets;
 
-                for (int j = 0; j < sheetNames.Length; j++)
+                for (int j = 0; j < sheets.Length; j++)
                 {
-                    if (!names.Contains(sheetNames[j]))
+                    if (!found.Contains(sheets[j]))
                     {
-                        names.Add(sheetNames[j]);
+                        found.Add(sheets[j]);
                     }
                 }
             }
 
-            return names.ToArray();
+            return found.ToArray();
         }
 
         private int LongestList()

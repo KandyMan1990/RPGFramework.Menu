@@ -37,7 +37,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         bool INameEntryMenuUI.CanType => NameField.CanType;
 
-        string INameEntryMenuUI.DefaultName => string.IsNullOrEmpty(m_Character.NameKey) ? string.Empty : m_LocalisationService.Get(m_Character.NameKey);
+        string INameEntryMenuUI.DefaultName => m_Character.NameKey == 0 ? string.Empty : m_LocalisationService.Get(m_Character.NameKey);
 
         int INameEntryMenuUI.LongestName => m_Name.Longest;
 
@@ -158,23 +158,23 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // Each page's letters are read as the UI is hooked up, and the character's own name as the menu starts from it.
-        protected override string[] GetSheetNames()
+        protected override ulong[] GetSheets()
         {
-            List<LetterPage> pages = m_UIInstance.Query<LetterPage>().ToList();
-            bool             named = !string.IsNullOrEmpty(m_Character.NameKey);
-            string[]         names = new string[pages.Count + (named ? 1 : 0)];
+            List<LetterPage> pages  = m_UIInstance.Query<LetterPage>().ToList();
+            bool             named  = m_Character.NameKey != 0;
+            ulong[]          sheets = new ulong[pages.Count + (named ? 1 : 0)];
 
             for (int i = 0; i < pages.Count; i++)
             {
-                names[i] = SheetOf(pages[i].Letters);
+                sheets[i] = SheetOf(pages[i].Letters);
             }
 
             if (named)
             {
-                names[pages.Count] = SheetOf(m_Character.NameKey);
+                sheets[pages.Count] = m_Character.NameSheet;
             }
 
-            return JoinSheetNames(base.GetSheetNames(), names);
+            return JoinSheets(base.GetSheets(), sheets);
         }
 
         protected override void HookupUI()

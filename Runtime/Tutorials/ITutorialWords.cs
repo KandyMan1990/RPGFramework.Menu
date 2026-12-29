@@ -16,10 +16,10 @@ namespace RPGFramework.Menu.Tutorials
         /// window has closed, or once <paramref name="close" /> is cancelled and it has.
         /// </summary>
         /// <param name="words">The step.</param>
-        /// <param name="sheetNames">The sheets its words need, loaded while they show but for any a menu has loaded.</param>
+        /// <param name="sheets">The sheets its words need, by their names' hashes, loaded while they show but for any a menu has loaded.</param>
         /// <param name="container">What the window is shown in, over everything already there.</param>
         /// <param name="close">Closes the window, read or not.</param>
-        Task ShowAsync(TutorialStep words, string[] sheetNames, VisualElement container, CancellationToken close);
+        Task ShowAsync(TutorialStep words, ulong[] sheets, VisualElement container, CancellationToken close);
 
         /// <summary>The player's press: finishes the typing, where the game lets it, or goes on.</summary>
         void Press();

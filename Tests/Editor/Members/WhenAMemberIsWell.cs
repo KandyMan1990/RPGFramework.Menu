@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using RPGFramework.Hashing;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine.UIElements;
@@ -35,7 +36,7 @@ namespace RPGFramework.Menu.Tests.Members
         [Test]
         public void ThenTheSheetIsNamedForTheMenuToLoad()
         {
-            Assert.AreEqual(new[] { SHEET }, new LocalisedTexts(m_Member).SheetNames);
+            Assert.AreEqual(new[] { Fnv1a64.Hash(SHEET) }, new LocalisedTexts(m_Member).Sheets);
         }
 
         [Test]

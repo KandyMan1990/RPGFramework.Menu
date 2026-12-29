@@ -36,12 +36,12 @@ namespace RPGFramework.Menu.Tests.Tutorials.Fakes
         }
 
         /// <summary>The sheets the words last shown needed.</summary>
-        internal string[] SheetNames { get; private set; }
+        internal ulong[] Sheets { get; private set; }
 
-        async Task ITutorialWords.ShowAsync(TutorialStep words, string[] sheetNames, VisualElement container, CancellationToken close)
+        async Task ITutorialWords.ShowAsync(TutorialStep words, ulong[] sheets, VisualElement container, CancellationToken close)
         {
-            m_Read     = new TaskCompletionSource<bool>();
-            SheetNames = sheetNames;
+            m_Read = new TaskCompletionSource<bool>();
+            Sheets = sheets;
 
             m_Log.Add($"words {words.Name}");
 

@@ -2,11 +2,9 @@ using System;
 using System.Collections.Generic;
 using RPGFramework.Battle.SharedTypes;
 using RPGFramework.Core.Memory;
-using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.Editor;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SubMenus.UI;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
@@ -15,7 +13,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
 {
     /// <summary>
     /// A project's names as the Menu Sample's are: the framework's menus, the title's commands and the Item menu's Use, a
-    /// new variable map holding the variables the framework requires, the party menu's sheet holding one help key, an
+    /// new variable map holding the variables the framework requires, one help key of the party menu's, an
     /// item database declaring two kinds, a Codex Database declaring one category, one quality level, texts with nothing
     /// wrong, enemies giving experience and one other kind of points, and an icon for every status unless one is named. No menu's UI is known unless one is named, so only what a test asks for is checked of a layout's elements.
     /// </summary>
@@ -33,10 +31,9 @@ namespace RPGFramework.Menu.Tests.LayoutContents
 
         internal const string ABILITY_POINTS = "AbilityPoints";
 
-        private readonly VariableMapAsset       m_Map;
-        private readonly LocalisationSheetAsset m_Sheet;
-        private readonly FakeMenuTexts          m_Texts;
-        private readonly LayoutNames            m_Names;
+        private readonly VariableMapAsset m_Map;
+        private readonly FakeMenuTexts    m_Texts;
+        private readonly LayoutNames      m_Names;
 
         internal NamesToCheck() : this(null, null)
         {
@@ -68,17 +65,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
                 uis[i] = MenusToCheck.Framework[i].Name == menu ? ui : null;
             }
 
-            m_Map   = ScriptableObject.CreateInstance<VariableMapAsset>();
-            m_Sheet = ScriptableObject.CreateInstance<LocalisationSheetAsset>();
-
-            m_Sheet.name = "PartyMenu";
-
-            SerializedObject   serialized = new SerializedObject(m_Sheet);
-            SerializedProperty keys       = serialized.FindProperty("m_Keys");
-
-            keys.arraySize = 1;
-            keys.GetArrayElementAtIndex(0).stringValue = HELP;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            m_Map = ScriptableObject.CreateInstance<VariableMapAsset>();
 
             DeclaredMenuCommand[] commands =
             {
@@ -87,8 +74,8 @@ namespace RPGFramework.Menu.Tests.LayoutContents
                 new DeclaredMenuCommand(nameof(IItemMenu.Use), MenuIds.ITEM)
             };
 
-            m_Texts = new FakeMenuTexts();
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { m_Sheet }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices, statusesWithoutIcon, new[] { SpoilsPoints.EXPERIENCE, ABILITY_POINTS });
+            m_Texts = new FakeMenuTexts(HELP);
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices, statusesWithoutIcon, new[] { SpoilsPoints.EXPERIENCE, ABILITY_POINTS });
         }
 
         internal LayoutNames Names => m_Names;
@@ -201,7 +188,6 @@ namespace RPGFramework.Menu.Tests.LayoutContents
         internal void Destroy()
         {
             Object.DestroyImmediate(m_Map);
-            Object.DestroyImmediate(m_Sheet);
         }
 
         private static VisualElement LayoutOf(VisualElement[] elements)

@@ -4,7 +4,6 @@ using RPGFramework.Core.Editor;
 using RPGFramework.Core.Editor.Dialogue;
 using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.SharedTypes;
-using UnityEditor;
 
 namespace RPGFramework.Menu.Editor
 {
@@ -24,11 +23,10 @@ namespace RPGFramework.Menu.Editor
 
         internal IReadOnlyList<string> Scenarios { get; }
 
-        internal IReadOnlyList<string> Sheets { get; }
-
         internal IMenuTextValidator Texts { get; }
 
         private readonly Func<MenuArgumentType, IReadOnlyList<string>> m_Arguments;
+        private readonly Func<string, bool>                            m_HasSheet;
 
         /// <param name="menus">The declared menus.</param>
         /// <param name="arguments">The names a menu can be opened on, for each kind of argument that is one.</param>
@@ -36,7 +34,7 @@ namespace RPGFramework.Menu.Editor
         /// <param name="buttons">The buttons a tutorial can press.</param>
         /// <param name="codexEntries">The codex's entries, by name.</param>
         /// <param name="scenarios">The project's scenarios, by name.</param>
-        /// <param name="sheets">The project's localisation sheets, by name.</param>
+        /// <param name="hasSheet">Whether the project has a localisation sheet by a name.</param>
         /// <param name="texts">The project's text, by its keys.</param>
         internal TutorialNamesHeld(IMenuNames                                     menus,
                                    Func<MenuArgumentType, IReadOnlyList<string>> arguments,
@@ -44,7 +42,7 @@ namespace RPGFramework.Menu.Editor
                                    IReadOnlyList<string>                          buttons,
                                    IReadOnlyList<string>                          codexEntries,
                                    IReadOnlyList<string>                          scenarios,
-                                   IReadOnlyList<string>                          sheets,
+                                   Func<string, bool>                             hasSheet,
                                    IMenuTextValidator                             texts)
         {
             Menus        = menus;
@@ -53,13 +51,14 @@ namespace RPGFramework.Menu.Editor
             Buttons      = buttons;
             CodexEntries = codexEntries;
             Scenarios    = scenarios;
-            Sheets       = sheets;
+            m_HasSheet   = hasSheet;
             Texts        = texts;
         }
 
         internal static TutorialNamesHeld FindInProject()
         {
-            IScenarioLibrary scenarios = new ScenarioLibrary();
+            IScenarioLibrary   scenarios = new ScenarioLibrary();
+            ILocalisationFiles files     = new LocalisationFiles();
 
             return new TutorialNamesHeld(new DeclaredMenuNames(),
                                          ArgumentsInProject,
@@ -67,7 +66,7 @@ namespace RPGFramework.Menu.Editor
                                          TutorialButtonNames.FindInProject(),
                                          ((ICodexNames)new CodexNames()).Entries,
                                          scenarios.FindNames(),
-                                         SheetsInProject(),
+                                         files.HasSheet,
                                          new MenuTextValidator());
         }
 
@@ -77,6 +76,8 @@ namespace RPGFramework.Menu.Editor
 
             return Holds(names, name);
         }
+
+        internal bool HasSheet(string name) => m_HasSheet(name);
 
         internal static bool Holds(IReadOnlyList<string> names, string name)
         {
@@ -117,19 +118,6 @@ namespace RPGFramework.Menu.Editor
             }
 
             return pages;
-        }
-
-        private static string[] SheetsInProject()
-        {
-            string[] guids  = AssetDatabase.FindAssets("t:" + nameof(LocalisationSheetAsset));
-            string[] sheets = new string[guids.Length];
-
-            for (int i = 0; i < guids.Length; i++)
-            {
-                sheets[i] = AssetDatabase.LoadAssetAtPath<LocalisationSheetAsset>(AssetDatabase.GUIDToAssetPath(guids[i])).SheetName;
-            }
-
-            return sheets;
         }
     }
 }

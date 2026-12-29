@@ -130,8 +130,8 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // A slot's layout is cloned per save once the slots are known, after the sheets load.
-        protected override string[] GetSheetNames() =>
-            new LocalisedTexts(m_UIInstance, m_UIProvider.SaveSlot.Instantiate()).SheetNames;
+        protected override ulong[] GetSheets() =>
+            new LocalisedTexts(m_UIInstance, m_UIProvider.SaveSlot.Instantiate()).Sheets;
 
         protected override void LocaliseUI()
         {

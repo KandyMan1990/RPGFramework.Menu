@@ -25,13 +25,21 @@ namespace RPGFramework.Menu.Tests
 
         Task ILocalisationService.LoadNewLocalisationDataAsync(string[] sheetNames) => Task.CompletedTask;
 
+        Task ILocalisationService.LoadNewLocalisationDataAsync(ulong[] sheets) => Task.CompletedTask;
+
         bool ILocalisationService.IsLoaded(string sheetName) => true;
+
+        bool ILocalisationService.IsLoaded(ulong sheet) => true;
 
         void ILocalisationService.UnloadLocalisationData(string sheetName)
         {
         }
 
         void ILocalisationService.UnloadLocalisationData(string[] sheetNames)
+        {
+        }
+
+        void ILocalisationService.UnloadLocalisationData(ulong[] sheets)
         {
         }
 

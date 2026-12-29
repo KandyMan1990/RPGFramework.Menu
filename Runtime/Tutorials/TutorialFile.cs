@@ -51,17 +51,17 @@ namespace RPGFramework.Menu.Tutorials
 
         private static TutorialDefinition ReadTutorial(BinaryReader reader)
         {
-            ulong    tutorial   = reader.ReadUInt64();
-            ulong    menu       = reader.ReadUInt64();
-            ulong    argument   = reader.ReadUInt64();
-            ulong    codexEntry = reader.ReadUInt64();
-            int      saveLength = reader.ReadInt32();
-            byte[]   save       = reader.ReadBytes(saveLength);
-            string[] sheetNames = new string[reader.ReadUInt16()];
+            ulong   tutorial   = reader.ReadUInt64();
+            ulong   menu       = reader.ReadUInt64();
+            ulong   argument   = reader.ReadUInt64();
+            ulong   codexEntry = reader.ReadUInt64();
+            int     saveLength = reader.ReadInt32();
+            byte[]  save       = reader.ReadBytes(saveLength);
+            ulong[] sheets     = new ulong[reader.ReadUInt16()];
 
-            for (int i = 0; i < sheetNames.Length; i++)
+            for (int i = 0; i < sheets.Length; i++)
             {
-                sheetNames[i] = reader.ReadString();
+                sheets[i] = reader.ReadUInt64();
             }
 
             TutorialStep[] steps = new TutorialStep[reader.ReadUInt16()];
@@ -71,7 +71,7 @@ namespace RPGFramework.Menu.Tutorials
                 steps[i] = ReadStep(reader);
             }
 
-            return new TutorialDefinition(tutorial, menu, argument, codexEntry, save, sheetNames, steps);
+            return new TutorialDefinition(tutorial, menu, argument, codexEntry, save, sheets, steps);
         }
 
         private static TutorialStep ReadStep(BinaryReader reader)

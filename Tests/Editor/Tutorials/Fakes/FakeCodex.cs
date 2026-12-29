@@ -23,7 +23,7 @@ namespace RPGFramework.Menu.Tests.Tutorials.Fakes
             return Task.FromResult<ICodexDatabase>(this);
         }
 
-        string[] ICodexDatabase.SheetNames => Array.Empty<string>();
+        ulong[] ICodexDatabase.Sheets => Array.Empty<ulong>();
 
         IReadOnlyList<CodexEntryDefinition> ICodexDatabase.Entries => Array.Empty<CodexEntryDefinition>();
 

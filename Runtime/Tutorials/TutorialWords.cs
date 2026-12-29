@@ -54,18 +54,18 @@ namespace RPGFramework.Menu.Tutorials
         }
 
         // The sheets are held only while the words show, as the next press may open a menu that loads one of them.
-        async Task ITutorialWords.ShowAsync(TutorialStep words, string[] sheetNames, VisualElement container, CancellationToken close)
+        async Task ITutorialWords.ShowAsync(TutorialStep words, ulong[] sheets, VisualElement container, CancellationToken close)
         {
-            string[] sheets = FindNotLoaded(sheetNames);
+            ulong[] loaded = FindNotLoaded(sheets);
 
-            await m_Localisation.LoadNewLocalisationDataAsync(sheets);
+            await m_Localisation.LoadNewLocalisationDataAsync(loaded);
 
             if (!close.IsCancellationRequested)
             {
                 await RunWindowAsync(words, container, close);
             }
 
-            m_Localisation.UnloadLocalisationData(sheets);
+            m_Localisation.UnloadLocalisationData(loaded);
         }
 
         private async Task RunWindowAsync(TutorialStep words, VisualElement container, CancellationToken close)
@@ -137,30 +137,30 @@ namespace RPGFramework.Menu.Tutorials
             frame.style.top  = inside.center.y - FRAME_HEIGHT / 2f;
         }
 
-        private string[] FindNotLoaded(string[] sheetNames)
+        private ulong[] FindNotLoaded(ulong[] sheets)
         {
             int count = 0;
 
-            for (int i = 0; i < sheetNames.Length; i++)
+            for (int i = 0; i < sheets.Length; i++)
             {
-                if (!m_Localisation.IsLoaded(sheetNames[i]))
+                if (!m_Localisation.IsLoaded(sheets[i]))
                 {
                     count++;
                 }
             }
 
-            string[] sheets = new string[count];
-            int      next   = 0;
+            ulong[] notLoaded = new ulong[count];
+            int     next      = 0;
 
-            for (int i = 0; i < sheetNames.Length; i++)
+            for (int i = 0; i < sheets.Length; i++)
             {
-                if (!m_Localisation.IsLoaded(sheetNames[i]))
+                if (!m_Localisation.IsLoaded(sheets[i]))
                 {
-                    sheets[next++] = sheetNames[i];
+                    notLoaded[next++] = sheets[i];
                 }
             }
 
-            return sheets;
+            return notLoaded;
         }
     }
 }

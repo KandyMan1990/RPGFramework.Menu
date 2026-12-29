@@ -44,22 +44,22 @@ namespace RPGFramework.Menu.Spoils
             }
         }
 
-        /// <summary>Adds the sheets the goods' text is in to <paramref name="names" />, each once.</summary>
-        internal void AddSheetNames(List<string> names)
+        /// <summary>Adds the sheets the goods' text is in to <paramref name="sheets" />, each once.</summary>
+        internal void AddSheets(List<ulong> sheets)
         {
             for (int i = 0; i < m_Providers.Length; i++)
             {
-                AddNames(names, m_Providers[i].SheetNames);
+                AddEach(sheets, m_Providers[i].Sheets);
             }
         }
 
-        internal static void AddNames(List<string> names, string[] added)
+        internal static void AddEach(List<ulong> sheets, ulong[] added)
         {
             for (int i = 0; i < added.Length; i++)
             {
-                if (!names.Contains(added[i]))
+                if (!sheets.Contains(added[i]))
                 {
-                    names.Add(added[i]);
+                    sheets.Add(added[i]);
                 }
             }
         }

@@ -57,7 +57,7 @@ make it your own:
    sheets — `Generic`, `BeginMenu`, `ConfigMenu`, `PartyMenu`, `SaveMenu`, `StatusMenu`, `ItemMenu`, `Items`,
    `MagicMenu`, `Spells`, `EquipMenu`, `Equipment`, `ShopMenu`, `Shops`, `PartySelectMenu`, `NameEntryMenu`,
    `CodexMenu`, `Locations`, `Characters` and `Statuses` — so with text of your own, choose each label's key in the UI Builder, from a list of the keys your
-   sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds. **`Menus.uss`** holds how they
+   sheets hold, and add or leave out any text you like. A player build refuses a layout naming a key none of your sheets holds, or, before you have any sheets, one the installed text does not hold. **`Menus.uss`** holds how they
    look — the panel, its colours and borders, each menu's sizes — so restyling every menu is one file.
    **Every menu is one size, 1728 by 1003 units, in the middle of the screen**, its rule `.rpg-menu`, so a layout that is
    right on a 16:9 screen is right on any. For menus laid out from the screen's edges, change that rule to
@@ -68,9 +68,9 @@ make it your own:
    splash screen sets `new MenuArgs(MenuIds.Begin)` before it finishes, as the Starter's does, and the field names the
    party menu.
 4. **Add the scene to your game's module and scene databases**, under `MenuConstants.MODULE_ID`.
-5. **Bind your Character Database** (RPGFramework.Core) as `ICharacterDatabase` in your global installer: the party menu,
+5. **Export your Character Database** (RPGFramework.Core) from its inspector: the party menu,
    the Status, Item, Magic, Equip and Shop menus, party select, name entry and the save slots show each member's name and
-   portrait from it.
+   portrait from it. The menu module keeps the portraits in memory only while it is open.
 6. **Export your Item Database** (RPGFramework.Core) from its inspector: the Item menu reads it, and its kinds' icons,
    from `StreamingAssets/Items.bin` as it opens, and lets it go as it closes.
 7. **For magic, export your Spell Database and bind your `ISpellProvider`** (RPGFramework.Core, its README's

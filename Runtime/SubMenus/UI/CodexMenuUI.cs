@@ -214,10 +214,10 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         // A row's layout is cloned per row once the UI is hooked up, after the sheets load, so one is cloned to find its
         // sheets, beside those the codex's titles and names are in, the page's two helps and the line that plays a tutorial.
-        protected override string[] GetSheetNames()
+        protected override ulong[] GetSheets()
         {
             TemplateContainer slot   = m_UIProvider.CodexSlot.Instantiate();
-            string[]          sheets = JoinSheetNames(new LocalisedTexts(m_UIInstance, slot).SheetNames, m_Codex.SheetNames);
+            ulong[]           sheets = JoinSheets(new LocalisedTexts(m_UIInstance, slot).Sheets, m_Codex.Sheets);
             CodexText         text   = m_UIInstance.Q<CodexText>();
 
             if (text == null)
@@ -231,9 +231,9 @@ namespace RPGFramework.Menu.SubMenus.UI
             return WithSheetOf(sheets, text.ShowMeHow);
         }
 
-        private static string[] WithSheetOf(string[] sheets, string key)
+        private static ulong[] WithSheetOf(ulong[] sheets, string key)
         {
-            return string.IsNullOrEmpty(key) ? sheets : JoinSheetNames(sheets, new[] { SheetOf(key) });
+            return string.IsNullOrEmpty(key) ? sheets : JoinSheets(sheets, new[] { SheetOf(key) });
         }
 
         protected override void HookupUI()

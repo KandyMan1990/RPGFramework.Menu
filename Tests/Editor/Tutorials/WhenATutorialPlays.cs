@@ -71,7 +71,7 @@ namespace RPGFramework.Menu.Tests.Tutorials
         [Test]
         public void ThenItsWordsNeedItsSheets()
         {
-            CollectionAssert.AreEqual(new[] { TutorialGame.SHEET }, m_Game.SheetNames);
+            CollectionAssert.AreEqual(new[] { Fnv1a64.Hash(TutorialGame.SHEET) }, m_Game.Sheets);
         }
 
         [Test]

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using RPGFramework.Core.Editor;
 using RPGFramework.Core.Editor.Dialogue;
 using RPGFramework.Core.Memory;
-using RPGFramework.Localisation.Editor;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using UnityEditor;
@@ -25,7 +24,6 @@ namespace RPGFramework.Menu.Editor
         private readonly DeclaredMenuCommand[] m_Commands;
         private readonly VariableMapAsset[]    m_Maps;
         private readonly IPersistentValues[]   m_PersistentValues;
-        private readonly string[]              m_Keys;
         private readonly IReadOnlyList<string> m_ItemKinds;
         private readonly IReadOnlyList<string> m_CodexCategories;
         private readonly IReadOnlyList<string> m_QualityLevels;
@@ -39,7 +37,6 @@ namespace RPGFramework.Menu.Editor
         /// <param name="uis">The class of each menu's UI, in the same order; null for one that cannot be told.</param>
         /// <param name="commands">The commands the menus declare.</param>
         /// <param name="maps">The project's variable maps.</param>
-        /// <param name="sheets">The project's localisation sheets.</param>
         /// <param name="itemKinds">The kinds the project's item database declares.</param>
         /// <param name="codexCategories">The categories the project's Codex Database declares.</param>
         /// <param name="qualityLevels">The project's quality levels, every platform's.</param>
@@ -48,26 +45,24 @@ namespace RPGFramework.Menu.Editor
         /// <param name="spellsHaveNotices">Whether any spell has something for the Magic menu to say.</param>
         /// <param name="statusesWithoutIcon">The statuses a menu could show that have no icon.</param>
         /// <param name="spoilsPoints">The points a battle of the project's can give.</param>
-        internal LayoutNames(DeclaredMenu[]           menus,
-                             Type[]                   uis,
-                             DeclaredMenuCommand[]    commands,
-                             VariableMapAsset[]       maps,
-                             LocalisationSheetAsset[] sheets,
-                             IReadOnlyList<string>    itemKinds,
-                             IReadOnlyList<string>    codexCategories,
-                             IReadOnlyList<string>    qualityLevels,
-                             IMenuTextValidator       texts,
-                             bool                     itemsHaveNotices,
-                             bool                     spellsHaveNotices,
-                             IReadOnlyList<string>    statusesWithoutIcon,
-                             IReadOnlyList<string>    spoilsPoints)
+        internal LayoutNames(DeclaredMenu[]        menus,
+                             Type[]                uis,
+                             DeclaredMenuCommand[] commands,
+                             VariableMapAsset[]    maps,
+                             IReadOnlyList<string> itemKinds,
+                             IReadOnlyList<string> codexCategories,
+                             IReadOnlyList<string> qualityLevels,
+                             IMenuTextValidator    texts,
+                             bool                  itemsHaveNotices,
+                             bool                  spellsHaveNotices,
+                             IReadOnlyList<string> statusesWithoutIcon,
+                             IReadOnlyList<string> spoilsPoints)
         {
             m_Menus             = menus;
             m_UIs               = uis;
             m_Commands          = commands;
             m_Maps              = maps;
             m_PersistentValues  = new IPersistentValues[maps.Length];
-            m_Keys              = KeysOf(sheets);
             m_ItemKinds         = itemKinds;
             m_CodexCategories   = codexCategories;
             m_QualityLevels     = qualityLevels;
@@ -94,19 +89,17 @@ namespace RPGFramework.Menu.Editor
                 uis[i] = MenuUITypes.Find(menus[i].Menu);
             }
 
-            DeclaredMenuCommand[]    commands = DeclaredMenuCommands.FindAll();
-            VariableMapAsset[]       maps     = Load<VariableMapAsset>();
-            LocalisationSheetAsset[] sheets   = Load<LocalisationSheetAsset>();
-            IItemNames               items    = new ItemNames();
-            ISpellNames              spells   = new SpellNames();
-            IStatusNames             statuses = new StatusNames();
-            IReadOnlyList<string>    codex    = ((ICodexNames)new CodexNames()).Categories;
+            DeclaredMenuCommand[] commands = DeclaredMenuCommands.FindAll();
+            VariableMapAsset[]    maps     = Load<VariableMapAsset>();
+            IItemNames            items    = new ItemNames();
+            ISpellNames           spells   = new SpellNames();
+            IStatusNames          statuses = new StatusNames();
+            IReadOnlyList<string> codex    = ((ICodexNames)new CodexNames()).Categories;
 
             return new LayoutNames(menus,
                                    uis,
                                    commands,
                                    maps,
-                                   sheets,
                                    items.Kinds,
                                    codex,
                                    QualitySettings.names,
@@ -234,7 +227,7 @@ namespace RPGFramework.Menu.Editor
             return false;
         }
 
-        internal bool HasKey(string key) => Array.IndexOf(m_Keys, key) >= 0;
+        internal bool HasKey(string key) => m_Texts.Holds(key);
 
         internal bool IsItemKind(string kind) => Contains(m_ItemKinds, kind);
 
@@ -255,29 +248,6 @@ namespace RPGFramework.Menu.Editor
             }
 
             return false;
-        }
-
-        private static string[] KeysOf(LocalisationSheetAsset[] sheets)
-        {
-            int count = 0;
-
-            for (int i = 0; i < sheets.Length; i++)
-            {
-                count += sheets[i].Keys.Count;
-            }
-
-            string[] keys = new string[count];
-            int      next = 0;
-
-            for (int i = 0; i < sheets.Length; i++)
-            {
-                for (int j = 0; j < sheets[i].Keys.Count; j++)
-                {
-                    keys[next++] = sheets[i].Keys[j];
-                }
-            }
-
-            return keys;
         }
 
         private static T[] Load<T>() where T : Object

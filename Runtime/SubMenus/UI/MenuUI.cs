@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using RPGFramework.Core.UI;
+using RPGFramework.Hashing;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
 using UnityEngine;
@@ -86,7 +87,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         /// <summary>The layout's party members, in its order, found as its entries are.</summary>
         protected PartyMember[] m_Members;
 
-        private string[]     m_SheetNames;
+        private ulong[]      m_Sheets;
         private MenuEntry[]  m_Entries;
         private MenuChoice[] m_Choices;
         private MarkupLabel  m_HelpLine;
@@ -113,7 +114,7 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_MarkupService       = markupService;
             m_Selection           = null;
             m_Members             = Array.Empty<PartyMember>();
-            m_SheetNames          = Array.Empty<string>();
+            m_Sheets              = Array.Empty<ulong>();
             m_Entries             = Array.Empty<MenuEntry>();
             m_Choices             = Array.Empty<MenuChoice>();
             m_HelpLine            = null;
@@ -138,9 +139,9 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             ShowUI(false);
 
-            m_SheetNames = WithHelpSheets(GetSheetNames());
+            m_Sheets = WithHelpSheets(GetSheets());
 
-            await m_LocalisationService.LoadNewLocalisationDataAsync(m_SheetNames);
+            await m_LocalisationService.LoadNewLocalisationDataAsync(m_Sheets);
 
             await OnEnterAsync(args);
 
@@ -167,14 +168,14 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             ShowUI(!hideUI);
 
-            m_LocalisationService.UnloadLocalisationData(m_SheetNames);
+            m_LocalisationService.UnloadLocalisationData(m_Sheets);
 
             await OnSuspendAsync(hideUI);
         }
 
         async Task IMenuUI.OnResumeAsync()
         {
-            await m_LocalisationService.LoadNewLocalisationDataAsync(m_SheetNames);
+            await m_LocalisationService.LoadNewLocalisationDataAsync(m_Sheets);
 
             Localise();
 
@@ -412,7 +413,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         protected virtual Task OnExitAsync()
         {
-            m_LocalisationService.UnloadLocalisationData(m_SheetNames);
+            m_LocalisationService.UnloadLocalisationData(m_Sheets);
 
             return Task.CompletedTask;
         }
@@ -447,33 +448,33 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         /// <summary>
-        /// The sheets the menu loads while it is on top: those its layout's localised texts name.
+        /// The sheets the menu loads while it is on top, by their names' hashes: those its layout's localised texts name.
         /// </summary>
-        protected virtual string[] GetSheetNames() => new LocalisedTexts(m_UIInstance).SheetNames;
+        protected virtual ulong[] GetSheets() => new LocalisedTexts(m_UIInstance).Sheets;
 
-        /// <summary>The sheets in either list, each named once.</summary>
-        private protected static string[] JoinSheetNames(string[] first, string[] second)
+        /// <summary>The sheets in either list, each once.</summary>
+        private protected static ulong[] JoinSheets(ulong[] first, ulong[] second)
         {
-            string[] names = new string[first.Length + second.Length];
-            int      count = first.Length;
+            ulong[] sheets = new ulong[first.Length + second.Length];
+            int     count  = first.Length;
 
-            Array.Copy(first, names, count);
+            Array.Copy(first, sheets, count);
 
             for (int i = 0; i < second.Length; i++)
             {
-                if (Array.IndexOf(names, second[i], 0, count) < 0)
+                if (Array.IndexOf(sheets, second[i], 0, count) < 0)
                 {
-                    names[count++] = second[i];
+                    sheets[count++] = second[i];
                 }
             }
 
-            Array.Resize(ref names, count);
+            Array.Resize(ref sheets, count);
 
-            return names;
+            return sheets;
         }
 
-        /// <summary>The sheet a key, <c>Sheet/Key</c>, is in.</summary>
-        private protected static string SheetOf(string key) => key.Substring(0, key.IndexOf('/'));
+        /// <summary>The hash of the name of the sheet a key, <c>Sheet/Key</c>, is in.</summary>
+        private protected static ulong SheetOf(string key) => Fnv1a64.Hash(key.AsSpan(0, key.IndexOf('/')));
 
         /// <summary>The elements of a row's layout that are each a <typeparamref name="T" />, in its order.</summary>
         private protected static T[] FindElements<T>(VisualElement layout) where T : class
@@ -641,12 +642,12 @@ namespace RPGFramework.Menu.SubMenus.UI
         }
 
         // The sheets the entries' help is in, beside the layout's own.
-        private string[] WithHelpSheets(string[] sheetNames)
+        private ulong[] WithHelpSheets(ulong[] sheets)
         {
-            string[] names = new string[sheetNames.Length + m_Entries.Length];
-            int      count = sheetNames.Length;
+            ulong[] found = new ulong[sheets.Length + m_Entries.Length];
+            int     count = sheets.Length;
 
-            Array.Copy(sheetNames, names, count);
+            Array.Copy(sheets, found, count);
 
             for (int i = 0; i < m_Entries.Length; i++)
             {
@@ -657,16 +658,16 @@ namespace RPGFramework.Menu.SubMenus.UI
                     continue;
                 }
 
-                string sheet = SheetOf(help);
+                ulong sheet = SheetOf(help);
 
-                if (Array.IndexOf(names, sheet, 0, count) < 0)
+                if (Array.IndexOf(found, sheet, 0, count) < 0)
                 {
-                    names[count++] = sheet;
+                    found[count++] = sheet;
                 }
             }
 
-            string[] withHelp = new string[count];
-            Array.Copy(names, withHelp, count);
+            ulong[] withHelp = new ulong[count];
+            Array.Copy(found, withHelp, count);
 
             return withHelp;
         }

@@ -1,6 +1,5 @@
 using RPGFramework.Core.Databases;
 using RPGFramework.Core.SaveData;
-using RPGFramework.Hashing;
 using RPGFramework.Localisation;
 using UnityEngine.UIElements;
 
@@ -40,7 +39,7 @@ namespace RPGFramework.Menu.UI
 
         void IPartyMemberElement.Show(SavePreview values, int record, CharacterDefinition character, ILocalisationService localisation)
         {
-            m_Text.Hash = character == null || string.IsNullOrEmpty(character.NameKey) ? 0UL : Fnv1a64.Hash(character.NameKey);
+            m_Text.Hash = character == null ? 0UL : character.NameKey;
 
             ShowChosen(record < 0 || character == null ? null : values.ReadChosenName(values.Read<ulong>(PartyPaths.Character(record))));
         }

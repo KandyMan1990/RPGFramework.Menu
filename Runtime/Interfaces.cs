@@ -688,8 +688,8 @@ namespace RPGFramework.Menu
         /// <summary>How many pages the layout holds.</summary>
         int PageCount { get; }
 
-        /// <summary>The sheets the goods' text and the game's own are in, loaded with the layout's; set before the UI enters.</summary>
-        void SetSheets(string[] sheetNames);
+        /// <summary>The sheets the goods' text and the game's own are in, by their names' hashes, loaded with the layout's; set before the UI enters.</summary>
+        void SetSheets(ulong[] sheets);
 
         /// <summary>Shows the members as the playthrough has them before anything is counted, and what is to count.</summary>
         void ShowBefore(SavePreview playthrough, ISpoilsTally tally);
@@ -1064,10 +1064,10 @@ namespace RPGFramework.Menu
         int FocusedRow { get; }
 
         /// <summary>
-        /// The shop's name as its key's hash, the sheets its goods' text is in, and how many rows its longest list has now;
-        /// set before the UI enters.
+        /// The shop's name as its key's hash, the sheets its goods' text is in, by their names' hashes, and how many rows its
+        /// longest list has now; set before the UI enters.
         /// </summary>
-        void SetShop(ulong nameKey, string[] sheetNames, int rows);
+        void SetShop(ulong nameKey, ulong[] sheets, int rows);
 
         /// <summary>
         /// Lists these rows, greying each not offered. It shows the page the cursor is on, or the row how many of which, or

@@ -35,7 +35,7 @@ namespace RPGFramework.Menu.Tests.Shops
             m_Window = EditorWindow.GetWindow<PanelWindow>();
             m_UI     = new ShopMenuUI(layouts, new FakeLocalisation(), new FakeMarkup(), null, null, nobody);
 
-            m_UI.SetShop(0, new string[0], wares.Length);
+            m_UI.SetShop(0, new ulong[0], wares.Length);
 
             // It goes on to its fade a frame at a time, with nothing left to do.
             Task entering = m_UI.OnEnterAsync(m_Window.rootVisualElement, MenuIds.Shop);

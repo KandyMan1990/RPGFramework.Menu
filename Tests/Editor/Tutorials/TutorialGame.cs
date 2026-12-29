@@ -7,6 +7,7 @@ using RPGFramework.Core;
 using RPGFramework.Core.Input;
 using RPGFramework.Core.SharedTypes;
 using RPGFramework.DI;
+using RPGFramework.Hashing;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SharedTypes.Stores;
@@ -87,7 +88,7 @@ namespace RPGFramework.Menu.Tests.Tutorials
             IDIContainer      bindings  = container;
             FakeModuleScene   scene     = new FakeModuleScene(GiveInput(), m_Window.rootVisualElement);
 
-            m_MenuModule = new MenuModule(m_Core, container, m_Transitions, m_Transitions, m_Args, new FakeMenuDatabase(), scene);
+            m_MenuModule = new MenuModule(m_Core, container, m_Transitions, m_Transitions, m_Args, new FakeMenuDatabase(), scene, new FakePortraits());
             m_Menus      = m_MenuModule;
             m_Module     = m_MenuModule;
 
@@ -122,7 +123,7 @@ namespace RPGFramework.Menu.Tests.Tutorials
         internal IChosenMemberStore ChosenMember => m_ChosenMember;
 
         /// <summary>The sheets the words last shown needed.</summary>
-        internal string[] SheetNames => m_Words.SheetNames;
+        internal ulong[] Sheets => m_Words.Sheets;
 
         /// <summary>The author lets go of the words showing with their window there.</summary>
         internal void DropWords(Vector2Int position)
@@ -232,7 +233,7 @@ namespace RPGFramework.Menu.Tests.Tutorials
 
         private ITutorialMenu MakeTutorialMenu(ulong codexEntry, ITutorialRehearsal rehearsal, TutorialStep[] steps)
         {
-            TutorialDefinition tutorial = new TutorialDefinition(TUTORIAL, MenuIds.Item, ARGUMENT, codexEntry, new byte[3], new[] { SHEET }, steps);
+            TutorialDefinition tutorial = new TutorialDefinition(TUTORIAL, MenuIds.Item, ARGUMENT, codexEntry, new byte[3], new[] { Fnv1a64.Hash(SHEET) }, steps);
 
             tutorial.Rehearsal = rehearsal;
 

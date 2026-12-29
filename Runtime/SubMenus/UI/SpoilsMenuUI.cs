@@ -35,7 +35,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private SpoilsMoney[]    m_Money;
         private SpoilsRowPlace[] m_Rows;
 
-        private string[]                 m_GoodsSheetNames;
+        private ulong[]                  m_GoodsSheets;
         private ISpoilsTally             m_Tally;
         private SavePreview              m_Before;
         private SavePreview              m_Now;
@@ -50,29 +50,29 @@ namespace RPGFramework.Menu.SubMenus.UI
                             IStatusDatabase      statuses,
                             IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
-            m_Characters      = characters;
-            m_Statuses        = statuses;
-            m_Party           = party;
-            m_Pages           = Array.Empty<SpoilsPage>();
-            m_Gained          = Array.Empty<SpoilsGained>();
-            m_ToNext          = Array.Empty<SpoilsToNext>();
-            m_Raised          = Array.Empty<SpoilsRaised>();
-            m_Money           = Array.Empty<SpoilsMoney>();
-            m_Rows            = Array.Empty<SpoilsRowPlace>();
-            m_GoodsSheetNames = Array.Empty<string>();
-            m_Tally           = null;
-            m_Before          = null;
-            m_Now             = null;
-            m_Goods           = Array.Empty<SpoilsRow>();
-            m_Page            = 0;
-            m_FirstGoods      = 0;
+            m_Characters  = characters;
+            m_Statuses    = statuses;
+            m_Party       = party;
+            m_Pages       = Array.Empty<SpoilsPage>();
+            m_Gained      = Array.Empty<SpoilsGained>();
+            m_ToNext      = Array.Empty<SpoilsToNext>();
+            m_Raised      = Array.Empty<SpoilsRaised>();
+            m_Money       = Array.Empty<SpoilsMoney>();
+            m_Rows        = Array.Empty<SpoilsRowPlace>();
+            m_GoodsSheets = Array.Empty<ulong>();
+            m_Tally       = null;
+            m_Before      = null;
+            m_Now         = null;
+            m_Goods       = Array.Empty<SpoilsRow>();
+            m_Page        = 0;
+            m_FirstGoods  = 0;
         }
 
         int ISpoilsMenuUI.PageCount => m_Pages.Length;
 
-        void ISpoilsMenuUI.SetSheets(string[] sheetNames)
+        void ISpoilsMenuUI.SetSheets(ulong[] sheets)
         {
-            m_GoodsSheetNames = sheetNames;
+            m_GoodsSheets = sheets;
         }
 
         void ISpoilsMenuUI.ShowBefore(SavePreview playthrough, ISpoilsTally tally)
@@ -149,7 +149,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         protected override VisualElement GetDefaultFocusedElement() => m_Pages[m_Page];
 
-        protected override string[] GetSheetNames() => JoinSheetNames(base.GetSheetNames(), m_GoodsSheetNames);
+        protected override ulong[] GetSheets() => JoinSheets(base.GetSheets(), m_GoodsSheets);
 
         // Before the layout is first styled, so that a page starts out rather than moving there.
         protected override void AddEntries()

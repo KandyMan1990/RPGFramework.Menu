@@ -179,7 +179,7 @@ namespace RPGFramework.Menu.Tests.Tutorials
                                          new[] { CoreActions.CONFIRM, CoreActions.CANCEL },
                                          new[] { ENTRY },
                                          new[] { FakeScenarios.NAME },
-                                         new[] { SHEET, "Items" },
+                                         sheet => sheet == SHEET || sheet == "Items",
                                          m_Texts);
         }
 

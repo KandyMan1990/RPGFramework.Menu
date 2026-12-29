@@ -101,7 +101,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private SavePreview[] m_Trials;
 
         private ulong                  m_NameKey;
-        private string[]               m_GoodsSheetNames;
+        private ulong[]                m_GoodsSheets;
         private int                    m_FirstRows;
         private uint                   m_Money;
 
@@ -115,41 +115,41 @@ namespace RPGFramework.Menu.SubMenus.UI
                           IStatusDatabase      statuses,
                           IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
-            m_ShopName        = null;
-            m_MoneyLabel      = null;
-            m_Wares           = null;
-            m_Page            = null;
-            m_Pages           = null;
-            m_QuantityPanel   = null;
-            m_Quantity        = null;
-            m_Total           = null;
-            m_Characters      = characters;
-            m_Statuses        = statuses;
-            m_Party           = party;
-            m_Commands        = Array.Empty<MenuEntry>();
-            m_Lines           = Array.Empty<ShopLine>();
-            m_Rows            = new List<Row>();
-            m_PagedRows       = null;
-            m_Listed          = Array.Empty<ShopRow>();
-            m_Playthrough     = null;
-            m_ShowsChanges    = false;
-            m_Trials          = Array.Empty<SavePreview>();
-            m_NameKey         = 0;
-            m_GoodsSheetNames = Array.Empty<string>();
-            m_FirstRows       = 0;
-            m_Money           = 0;
-            m_AskedRow        = -1;
+            m_ShopName      = null;
+            m_MoneyLabel    = null;
+            m_Wares         = null;
+            m_Page          = null;
+            m_Pages         = null;
+            m_QuantityPanel = null;
+            m_Quantity      = null;
+            m_Total         = null;
+            m_Characters    = characters;
+            m_Statuses      = statuses;
+            m_Party         = party;
+            m_Commands      = Array.Empty<MenuEntry>();
+            m_Lines         = Array.Empty<ShopLine>();
+            m_Rows          = new List<Row>();
+            m_PagedRows     = null;
+            m_Listed        = Array.Empty<ShopRow>();
+            m_Playthrough   = null;
+            m_ShowsChanges  = false;
+            m_Trials        = Array.Empty<SavePreview>();
+            m_NameKey       = 0;
+            m_GoodsSheets   = Array.Empty<ulong>();
+            m_FirstRows     = 0;
+            m_Money         = 0;
+            m_AskedRow      = -1;
         }
 
         int IShopMenuUI.FocusedRow => m_PagedRows.FocusedRow;
 
         bool IShopMenuUI.ShowsChanges => m_ShowsChanges;
 
-        void IShopMenuUI.SetShop(ulong nameKey, string[] sheetNames, int rows)
+        void IShopMenuUI.SetShop(ulong nameKey, ulong[] sheets, int rows)
         {
-            m_NameKey         = nameKey;
-            m_GoodsSheetNames = sheetNames;
-            m_FirstRows       = rows;
+            m_NameKey     = nameKey;
+            m_GoodsSheets = sheets;
+            m_FirstRows   = rows;
         }
 
         void IShopMenuUI.ShowRows(IReadOnlyList<ShopRow> rows)
@@ -279,11 +279,11 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         // A row's layout is cloned per row once the UI is hooked up, after the sheets load, so one is cloned to find its
         // sheets, beside those the goods' names and descriptions are in.
-        protected override string[] GetSheetNames()
+        protected override ulong[] GetSheets()
         {
             TemplateContainer row = m_UIProvider.ShopSlot.Instantiate();
 
-            return JoinSheetNames(new LocalisedTexts(m_UIInstance, row).SheetNames, m_GoodsSheetNames);
+            return JoinSheets(new LocalisedTexts(m_UIInstance, row).Sheets, m_GoodsSheets);
         }
 
         protected override void HookupUI()

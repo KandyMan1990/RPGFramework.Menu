@@ -31,7 +31,7 @@ namespace RPGFramework.Menu.Tests.Spoils
 
         uint IExperienceService.GetToNext(int record) => A_LEVEL - ExperienceOf(record) % A_LEVEL;
 
-        string[] IGrowthProvider.SheetNames => new string[0];
+        ulong[] IGrowthProvider.Sheets => new ulong[0];
 
         ulong[] IGrowthProvider.OnLevelGained(int record, int level) => new ulong[0];
 

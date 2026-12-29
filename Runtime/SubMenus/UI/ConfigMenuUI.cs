@@ -174,20 +174,20 @@ namespace RPGFramework.Menu.SubMenus.UI
             return null;
         }
 
-        protected override string[] GetSheetNames()
+        protected override ulong[] GetSheets()
         {
             ValueEntry[] entries = { m_FullScreenEntry, m_ResolutionEntry, m_FrameRateEntry, m_GraphicsEntry };
-            string[]     names   = base.GetSheetNames();
+            ulong[]      sheets  = base.GetSheets();
 
             for (int i = 0; i < entries.Length; i++)
             {
                 if (entries[i] != null)
                 {
-                    names = JoinSheetNames(names, Array.ConvertAll(entries[i].ValueKeys, SheetOf));
+                    sheets = JoinSheets(sheets, Array.ConvertAll(entries[i].ValueKeys, SheetOf));
                 }
             }
 
-            return names;
+            return sheets;
         }
 
         protected override void HookupUI()
