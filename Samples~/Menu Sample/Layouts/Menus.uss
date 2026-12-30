@@ -325,9 +325,11 @@
     flex-grow: 1;
 }
 
+/* Wide enough for 99,999 / 99,999. The height is the lists' beside it, so more members than fit scroll. */
 .rpg-item-party,
 .rpg-magic-party {
-    width: 30%;
+    width: 40%;
+    height: 640px;
     margin-left: 4%;
 }
 
@@ -347,6 +349,12 @@
 .rpg-item-member .rpg-party-name,
 .rpg-magic-member .rpg-party-name {
     flex-grow: 0;
+}
+
+.rpg-item-member .rpg-status-caption,
+.rpg-magic-member .rpg-status-caption,
+.rpg-magic-caster .rpg-status-caption {
+    width: auto;
 }
 
 .rpg-item-member .rpg-member-status,
@@ -401,6 +409,11 @@
     margin-left: 8%;
     margin-right: 8%;
     font-size: 48px;
+}
+
+.rpg-magic-caster .rpg-status-row {
+    margin-left: 40px;
+    margin-bottom: 0;
 }
 
 .rpg-magic-caster .rpg-member-statuses {
