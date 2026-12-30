@@ -14,15 +14,17 @@ namespace RPGFramework.Menu.SubMenus.UI
     {
         private const float UNAVAILABLE_OPACITY = 0.5f;
 
-        private const string SAVE_TITLE_LABEL         = "SaveTitleLabel";
-        private const string LOAD_TITLE_LABEL         = "LoadTitleLabel";
-        private const string SLOTS_SCROLL_VIEW        = "SlotsScrollView";
-        private const string NEW_SAVE_BUTTON          = "NewSaveBtn";
-        private const string QUESTION_PANEL           = "QuestionPanel";
-        private const string OVERWRITE_QUESTION_LABEL = "OverwriteQuestionLabel";
-        private const string DELETE_QUESTION_LABEL    = "DeleteQuestionLabel";
-        private const string YES_BUTTON               = "YesBtn";
-        private const string NO_BUTTON                = "NoBtn";
+        private const string SAVE_TITLE_LABEL                = "SaveTitleLabel";
+        private const string LOAD_TITLE_LABEL                = "LoadTitleLabel";
+        private const string SLOTS_SCROLL_VIEW               = "SlotsScrollView";
+        private const string NEW_SAVE_BUTTON                 = "NewSaveBtn";
+        private const string QUESTION_PANEL                  = "QuestionPanel";
+        private const string OVERWRITE_QUESTION_LABEL        = "OverwriteQuestionLabel";
+        private const string DELETE_QUESTION_LABEL           = "DeleteQuestionLabel";
+        private const string TRY_AGAIN_QUESTION_LABEL        = "TryAgainQuestionLabel";
+        private const string DELETE_TRY_AGAIN_QUESTION_LABEL = "DeleteTryAgainQuestionLabel";
+        private const string YES_BUTTON                      = "YesBtn";
+        private const string NO_BUTTON                       = "NoBtn";
 
         event Action<int> ISaveSlotMenuUI.OnSlotChosen
         {
@@ -71,6 +73,12 @@ namespace RPGFramework.Menu.SubMenus.UI
         [LayoutElement(DELETE_QUESTION_LABEL)]
         private Label m_DeleteQuestionLabel;
 
+        [LayoutElement(TRY_AGAIN_QUESTION_LABEL)]
+        private Label m_TryAgainQuestionLabel;
+
+        [LayoutElement(DELETE_TRY_AGAIN_QUESTION_LABEL)]
+        private Label m_DeleteTryAgainQuestionLabel;
+
         [LayoutElement(YES_BUTTON)]
         private VisualElement m_YesBtn;
 
@@ -107,15 +115,17 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         protected override void HookupUI()
         {
-            m_SaveTitleLabel         = m_UIInstance.Q<Label>(SAVE_TITLE_LABEL);
-            m_LoadTitleLabel         = m_UIInstance.Q<Label>(LOAD_TITLE_LABEL);
-            m_SlotsScrollView        = m_UIInstance.Q<ScrollView>(SLOTS_SCROLL_VIEW);
-            m_NewSaveRow             = m_UIInstance.Q(NEW_SAVE_BUTTON);
-            m_QuestionPanel          = m_UIInstance.Q(QUESTION_PANEL);
-            m_OverwriteQuestionLabel = m_UIInstance.Q<Label>(OVERWRITE_QUESTION_LABEL);
-            m_DeleteQuestionLabel    = m_UIInstance.Q<Label>(DELETE_QUESTION_LABEL);
-            m_YesBtn                 = m_UIInstance.Q(YES_BUTTON);
-            m_NoBtn                  = m_UIInstance.Q(NO_BUTTON);
+            m_SaveTitleLabel              = m_UIInstance.Q<Label>(SAVE_TITLE_LABEL);
+            m_LoadTitleLabel              = m_UIInstance.Q<Label>(LOAD_TITLE_LABEL);
+            m_SlotsScrollView             = m_UIInstance.Q<ScrollView>(SLOTS_SCROLL_VIEW);
+            m_NewSaveRow                  = m_UIInstance.Q(NEW_SAVE_BUTTON);
+            m_QuestionPanel               = m_UIInstance.Q(QUESTION_PANEL);
+            m_OverwriteQuestionLabel      = m_UIInstance.Q<Label>(OVERWRITE_QUESTION_LABEL);
+            m_DeleteQuestionLabel         = m_UIInstance.Q<Label>(DELETE_QUESTION_LABEL);
+            m_TryAgainQuestionLabel       = m_UIInstance.Q<Label>(TRY_AGAIN_QUESTION_LABEL);
+            m_DeleteTryAgainQuestionLabel = m_UIInstance.Q<Label>(DELETE_TRY_AGAIN_QUESTION_LABEL);
+            m_YesBtn                      = m_UIInstance.Q(YES_BUTTON);
+            m_NoBtn                       = m_UIInstance.Q(NO_BUTTON);
 
             m_QuestionPanel.style.display = DisplayStyle.None;
 
@@ -218,6 +228,16 @@ namespace RPGFramework.Menu.SubMenus.UI
             Ask(m_DeleteQuestionLabel);
         }
 
+        void ISaveSlotMenuUI.AskToSaveAgain()
+        {
+            Ask(m_TryAgainQuestionLabel);
+        }
+
+        void ISaveSlotMenuUI.AskToDeleteAgain()
+        {
+            Ask(m_DeleteTryAgainQuestionLabel);
+        }
+
         void ISaveSlotMenuUI.CloseQuestion()
         {
             CloseQuestion();
@@ -225,10 +245,18 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         private void Ask(Label question)
         {
-            m_RowAskedAbout = (VisualElement)m_UIInstance.focusController.focusedElement;
+            VisualElement focused = (VisualElement)m_UIInstance.focusController.focusedElement;
+
+            // Asked from the answer to the last question, the cursor has yet to leave it, so the row is still that one's.
+            if (focused != m_YesBtn && focused != m_NoBtn)
+            {
+                m_RowAskedAbout = focused;
+            }
 
             ShowIf(m_OverwriteQuestionLabel, question == m_OverwriteQuestionLabel);
             ShowIf(m_DeleteQuestionLabel, question == m_DeleteQuestionLabel);
+            ShowIf(m_TryAgainQuestionLabel, question == m_TryAgainQuestionLabel);
+            ShowIf(m_DeleteTryAgainQuestionLabel, question == m_DeleteTryAgainQuestionLabel);
 
             m_QuestionPanel.style.display = DisplayStyle.Flex;
 
@@ -240,7 +268,6 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_QuestionPanel.style.display = DisplayStyle.None;
 
             m_RowAskedAbout?.Focus();
-            m_RowAskedAbout = null;
         }
 
         private static void ShowIf(VisualElement element, bool shown)

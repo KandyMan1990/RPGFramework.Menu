@@ -34,7 +34,13 @@ namespace RPGFramework.Menu.SubMenus
 
         protected override void OnNewSaveChosen()
         {
-            Save(m_SaveDataService.GetUnusedSaveFileName());
+            if (!m_SaveDataService.TryGetUnusedSaveFileName(out string file))
+            {
+                PlaySound(m_SystemSounds.Error);
+                return;
+            }
+
+            Save(file);
         }
 
         protected override void OnSlotChosen(int index)
@@ -42,14 +48,18 @@ namespace RPGFramework.Menu.SubMenus
             AskToOverwrite(index);
         }
 
-        protected override void OnOverwriteConfirmed(string file)
+        protected override void OnSaveConfirmed(string file)
         {
             Save(file);
         }
 
         private void Save(string file)
         {
-            m_SaveDataService.CommitSave(file);
+            if (!m_SaveDataService.TryCommitSave(file))
+            {
+                AskToSaveAgain(file);
+                return;
+            }
 
             PlaySound(m_SystemSounds.SaveGame);
 

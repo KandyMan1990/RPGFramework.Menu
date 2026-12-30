@@ -805,6 +805,12 @@
     font-size: 48px;
 }
 
+/* A question longer than the panel takes a second line. */
+#SaveMenu #QuestionPanel > .rpg-ui-label {
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
 #SaveMenu #QuestionButtons,
 #EquipMenu #QuestionButtons {
     flex-direction: row;

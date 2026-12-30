@@ -84,9 +84,7 @@ namespace RPGFramework.Menu.SubMenus
         {
             PlaySound(m_SystemSounds.NewGame);
 
-            string filename = m_SaveDataService.GetUnusedSaveFileName();
-
-            m_SaveDataService.BeginSave(filename);
+            m_SaveDataService.BeginNewGame();
 
             m_PlayTimeStore.StartCounting();
 
@@ -156,7 +154,7 @@ namespace RPGFramework.Menu.SubMenus
         {
             PlaySound(m_SystemSounds.Confirm);
 
-            m_SaveDataService.BeginSave(m_SaveDataService.GetUnusedSaveFileName());
+            m_SaveDataService.BeginNewGame();
 
             m_MenuModule.RequestModuleChange(DebugMenuOutcomes.DEBUG_ROOM);
             m_MenuModule.PopMenu().FireAndForget();

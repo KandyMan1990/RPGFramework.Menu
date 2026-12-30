@@ -499,7 +499,7 @@ running:
 
 - **Begin**: the title screen. Its choices are entries in its layout, so you can add your own — Credits, a menu of
   yours — or leave Quit out, as a console game has none.
-  - **New Game** (`command="NewGame"`) begins a save in memory, writing nothing until the player saves, and starts at once in the module
+  - **New Game** (`command="NewGame"`) begins a new game in memory, writing nothing until the player saves, and starts at once in the module
     your variable map names as the start.
   - **Load Game** opens the Load menu, and is greyed while there is no save to load. The cursor starts on it when there
     is one (`default-focus`), and on New Game when there is not.
@@ -507,7 +507,7 @@ running:
     comes back to the title. Its label is `Generic/Settings` in the sample's layout, as the Party menu's is.
   - On the very first launch, before the player has chosen a language, it shows the Language menu first, starting on
     the device's language or the nearest the game ships. Afterwards it applies the language the player chose.
-  - **Debug Room**, between Settings and Quit, only where `ENABLE_RPG_FRAMEWORK_DEBUG` is defined, begins a save in
+  - **Debug Room**, between Settings and Quit, only where `ENABLE_RPG_FRAMEWORK_DEBUG` is defined, begins a game in
     memory as New Game does and opens the Debug Room package's room through `DebugMenuOutcomes.DEBUG_ROOM`. The
     entry is added in code, before Quit's or after the last, so your layout needs nothing for it.
   - **Quit** (`command="Quit"`) plays the cancel sound out and quits.
@@ -879,6 +879,12 @@ running:
   new slot. **Autosaves are in Load alone**, by date among the player's saves, and can be deleted there; Save leaves them
   out, as the game writes over them itself. Overwriting or deleting a save asks first, with No selected. A save made by a newer version of the game, or
   a damaged one, is listed and marked, and can't be loaded.
+  - **A save or a delete that fails**, on a full disk say, plays the error sound and asks whether to try again, for as long
+    as the player likes, the old save and the list as they were. Your layout holds each question, in a label of its own:
+    `OverwriteQuestionLabel`, `DeleteQuestionLabel`, `TryAgainQuestionLabel` and `DeleteTryAgainQuestionLabel`. The last two
+    are long, so the sample's stylesheet wraps them.
+  - **There are 256 slots.** With every one used, New Save plays the error sound; the player can still save over one or
+    delete one.
   - **Each slot has a layout of its own**, the **Save Slot** on your Menu UI Provider. The sample's shows the
     location, the play time, the money and its name, whether it is an autosave, and when it was saved.
   - **Show any saved value by naming its variable** in the layout, as your variable map lists it: `Money`, `Items[3]`,

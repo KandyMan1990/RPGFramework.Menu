@@ -17,7 +17,9 @@ namespace RPGFramework.Menu.SubMenus
         {
             None,
             Overwrite,
-            Delete
+            Delete,
+            SaveAgain,
+            DeleteAgain
         }
 
         protected override bool m_HidePreviousUIOnSuspend => true;
@@ -92,7 +94,7 @@ namespace RPGFramework.Menu.SubMenus
         {
         }
 
-        protected virtual void OnOverwriteConfirmed(string file)
+        protected virtual void OnSaveConfirmed(string file)
         {
         }
 
@@ -103,6 +105,16 @@ namespace RPGFramework.Menu.SubMenus
 
             PlaySound(m_SystemSounds.Confirm);
             m_MenuUI.AskToOverwrite();
+        }
+
+        /// <summary>Asks whether to try again a save that could not be written.</summary>
+        protected void AskToSaveAgain(string file)
+        {
+            m_Question     = Question.SaveAgain;
+            m_QuestionFile = file;
+
+            PlaySound(m_SystemSounds.Error);
+            m_MenuUI.AskToSaveAgain();
         }
 
         /// <summary>
@@ -219,13 +231,13 @@ namespace RPGFramework.Menu.SubMenus
                 return;
             }
 
-            if (question == Question.Delete)
+            if (question == Question.Delete || question == Question.DeleteAgain)
             {
                 Delete(file);
                 return;
             }
 
-            OnOverwriteConfirmed(file);
+            OnSaveConfirmed(file);
         }
 
         private void Delete(string file)
@@ -236,7 +248,15 @@ namespace RPGFramework.Menu.SubMenus
                                : index   > 0              ? m_Files[index - 1]
                                                             : null;
 
-            m_SaveDataService.DeleteSave(file);
+            if (!m_SaveDataService.TryDeleteSave(file))
+            {
+                m_Question     = Question.DeleteAgain;
+                m_QuestionFile = file;
+
+                PlaySound(m_SystemSounds.Error);
+                m_MenuUI.AskToDeleteAgain();
+                return;
+            }
 
             PlaySound(m_SystemSounds.Confirm);
 

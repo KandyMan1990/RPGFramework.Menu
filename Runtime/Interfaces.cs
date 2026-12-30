@@ -1153,6 +1153,12 @@ namespace RPGFramework.Menu
         /// <summary>Asks whether to delete the focused save.</summary>
         void AskToDelete();
 
+        /// <summary>Asks whether to try again a save that could not be written.</summary>
+        void AskToSaveAgain();
+
+        /// <summary>Asks whether to try again to delete a save that could not be deleted.</summary>
+        void AskToDeleteAgain();
+
         /// <summary>Closes the question, focus going back to the row it asked about.</summary>
         void CloseQuestion();
     }

@@ -32,6 +32,16 @@
                     <RPGFramework.Localisation.StaticLocalisedText property="text" key="SaveMenu/Delete_Question"/>
                 </Bindings>
             </ui:Label>
+            <ui:Label text="The game could not be saved. Try again?" name="TryAgainQuestionLabel" class="rpg-ui-label">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SaveMenu/Try_Again_Question"/>
+                </Bindings>
+            </ui:Label>
+            <ui:Label text="The save could not be deleted. Try again?" name="DeleteTryAgainQuestionLabel" class="rpg-ui-label">
+                <Bindings>
+                    <RPGFramework.Localisation.StaticLocalisedText property="text" key="SaveMenu/Delete_Try_Again_Question"/>
+                </Bindings>
+            </ui:Label>
             <ui:VisualElement name="QuestionButtons">
                 <ui:Label name="YesBtn" text="Yes" class="rpg-ui-label">
                     <Bindings>
