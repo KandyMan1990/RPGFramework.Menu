@@ -41,5 +41,11 @@ namespace RPGFramework.Menu.Tests.Shops
         bool IEquipService.CanRemoveAll(IEquipmentDatabase equipment, int record) => throw new NotSupportedException();
 
         bool IEquipService.RemoveAll(IEquipmentDatabase equipment, int record) => throw new NotSupportedException();
+
+        void IEquipService.TakeOffEverything(int record) => throw new NotSupportedException();
+
+        int IEquipService.CountWorn(ulong piece) => throw new NotSupportedException();
+
+        void IEquipService.TakeAway(ulong piece, int count) => throw new NotSupportedException();
     }
 }
