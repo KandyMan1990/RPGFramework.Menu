@@ -56,6 +56,7 @@ namespace RPGFramework.Menu.Editor
                 CheckMembers(where, menu, instance, names, problems);
                 CheckJoinedCount(where, instance, names, problems);
                 CheckPartySelect(where, ui, instance, names, problems);
+                CheckOrder(where, menu, instance, names, problems);
                 CheckNameEntry(where, ui, instance, names, problems);
                 CheckCodexCategories(where, ui, instance, problems);
                 CheckCodexTextKeys(where, instance, names, problems);
@@ -523,6 +524,51 @@ namespace RPGFramework.Menu.Editor
             {
                 problems.Add($"{where}: it has {reserves} reserve places, fewer than the {outOfParty} the map's {CoreVariables.ROSTER} could leave out of the party, so a member past the last could never be chosen");
             }
+        }
+
+        /// <summary>
+        /// The party menu's layout with an entry for Order, which has the player choose from the party's own slots: a member
+        /// for each, as whoever is in one not shown could never be moved.
+        /// </summary>
+        internal static void CheckOrder(string where, string menu, VisualElement layout, LayoutNames names, List<string> problems)
+        {
+            if (menu != MenuIds.PARTY || !names.HasVariableMap || !HasCommand(layout, nameof(IPartyMenu.Order)))
+            {
+                return;
+            }
+
+            List<PartyMember> members = layout.Query<PartyMember>().ToList();
+            int               slots   = PartySlots(names);
+
+            for (int slot = 0; slot < slots; slot++)
+            {
+                bool shown = false;
+
+                for (int i = 0; i < members.Count; i++)
+                {
+                    shown |= members[i].ShowsSlot && members[i].Place == slot;
+                }
+
+                if (!shown)
+                {
+                    problems.Add($"{where}: no {nameof(PartyMember)} shows slot {slot} of the map's {CoreVariables.PARTY}, so Order could never move whoever is there");
+                }
+            }
+        }
+
+        private static bool HasCommand(VisualElement layout, string command)
+        {
+            List<MenuEntry> entries = layout.Query<MenuEntry>().ToList();
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Command == command)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

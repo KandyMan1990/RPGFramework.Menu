@@ -5,6 +5,7 @@ using RPGFramework.Core.Memory;
 using RPGFramework.Menu.Editor;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SubMenus.UI;
+using RPGFramework.Menu.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
@@ -136,6 +137,19 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             List<string> problems = new List<string>();
 
             MenuLayoutContentsCheck.CheckPartySelect("Layout", typeof(PartySelectMenuUI), LayoutOf(elements), m_Names, problems);
+
+            return problems;
+        }
+
+        /// <summary>The problems of the party menu's layout holding <paramref name="elements" /> and an entry for Order.</summary>
+        internal List<string> CheckOrder(params VisualElement[] elements)
+        {
+            List<string>  problems = new List<string>();
+            VisualElement layout   = LayoutOf(elements);
+
+            layout.Add(new MenuEntry { Command = nameof(IPartyMenu.Order) });
+
+            MenuLayoutContentsCheck.CheckOrder("Layout", MenuIds.PARTY, layout, m_Names, problems);
 
             return problems;
         }

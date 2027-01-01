@@ -15,6 +15,7 @@ namespace RPGFramework.Menu.SubMenus.UI
         private const string LOCATION_LABEL  = "LocationLabel";
         private const string MONEY_LABEL     = "MoneyLabel";
         private const string TEXT            = "text";
+        private const string MARKED_CLASS    = "rpg-marked";
 
         [LayoutElement(PLAY_TIME_LABEL)]
         private Label m_PlayTimeLabel;
@@ -75,6 +76,14 @@ namespace RPGFramework.Menu.SubMenus.UI
             m_SavePreview = playthrough;
 
             Localise();
+        }
+
+        void IPartyMenuUI.MarkSlot(int slot)
+        {
+            for (int i = 0; i < m_Members.Length; i++)
+            {
+                m_Members[i].EnableInClassList(MARKED_CLASS, m_Members[i].ShowsSlot && m_Members[i].Place == slot);
+            }
         }
 
         void IPartyMenuUI.SetLocationName(ulong keyHash)

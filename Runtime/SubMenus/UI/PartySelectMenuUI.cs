@@ -129,7 +129,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
                 member.ShowRecord(m_Playthrough, record, m_Characters, m_Statuses, m_LocalisationService);
                 member.EnableInClassList(EMPTY_CLASS, record < 0);
-                member.EnableInClassList(LOCKED_CLASS, record >= 0 && m_Playthrough.Read<byte>(PartyPaths.Locked(record)) != 0);
+                member.EnableInClassList(LOCKED_CLASS, member.Reserve && record >= 0 && m_Playthrough.Read<byte>(PartyPaths.Locked(record)) != 0);
                 member.EnableInClassList(MARKED_CLASS, place == m_Picked);
             }
         }

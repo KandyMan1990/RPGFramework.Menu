@@ -292,6 +292,12 @@ namespace RPGFramework.Menu
         /// </summary>
         void ChooseMembers(bool all, int startRecord);
 
+        /// <summary>
+        /// As <see cref="ChooseMembers" /> for one member, the cursor starting on the first, of those showing the party's own
+        /// slots alone: a member shown as joined or of the reserve does not take it. At least one slot must show someone.
+        /// </summary>
+        void ChooseFromParty();
+
         /// <summary>The roster records of the layout's party members who show someone, in the layout's order.</summary>
         int[] GetShownRecords();
 
@@ -387,10 +393,16 @@ namespace RPGFramework.Menu
     {
     }
 
-    /// <summary>The party menu opened from the field: where the player is, the play time, Config and Save.</summary>
+    /// <summary>
+    /// The party menu opened from the field: where the player is, the play time, the party and its order, and the menus its
+    /// layout opens.
+    /// </summary>
     [MenuName(MenuIds.PARTY)]
     public interface IPartyMenu : IMenu
     {
+        /// <summary>Has the player choose two of the party in turn to change places, until they cancel.</summary>
+        [MenuCommand]
+        void Order();
     }
 
     /// <summary>The Save menu: a new save or one written over, from the party menu where saving is allowed.</summary>
@@ -662,6 +674,9 @@ namespace RPGFramework.Menu
 
         /// <summary>Shows the party, each of the layout's <see cref="UI.PartyMember" />s its slot of the playthrough.</summary>
         void ShowParty(SavePreview playthrough);
+
+        /// <summary>Marks the member shown for a party slot as picked to change places, and no other; -1 for none.</summary>
+        void MarkSlot(int slot);
     }
 
     /// <summary>The Status menu's UI: the member it shows, in its layout's <see cref="UI.ChosenMember" />.</summary>

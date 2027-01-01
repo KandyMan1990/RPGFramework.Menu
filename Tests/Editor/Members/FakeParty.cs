@@ -44,6 +44,8 @@ namespace RPGFramework.Menu.Tests.Members
 
         int IPartyStore.GetRecordInSlot(int party, int slot) => PartyAt(party)[slot];
 
+        int IPartyStore.GetRecordInLine(int party, int place) => throw new NotSupportedException();
+
         int IPartyStore.GetPartyOf(int record)
         {
             for (int party = 0; party <= m_Waiting.Length; party++)
@@ -84,6 +86,8 @@ namespace RPGFramework.Menu.Tests.Members
         void IPartyStore.SetJoined(ulong character, bool joined) => throw new NotSupportedException();
 
         void IPartyStore.SetLocked(ulong character, bool locked) => throw new NotSupportedException();
+
+        void IPartyStore.SetLeader(ulong character) => throw new NotSupportedException();
 
         private int[] PartyAt(int party) => party == 0 ? m_Slots : m_Waiting[party - 1];
     }

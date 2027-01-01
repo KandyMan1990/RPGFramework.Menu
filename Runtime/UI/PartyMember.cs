@@ -17,7 +17,7 @@ namespace RPGFramework.Menu.UI
     public sealed partial class PartyMember : VisualElement
     {
         /// <summary>
-        /// Which member it shows, 0 the first: a party slot, 0 the leader, with <see cref="Joined" /> the n-th member who
+        /// Which member it shows, 0 the first: a party slot, in the party's order, with <see cref="Joined" /> the n-th member who
         /// has joined, or with <see cref="Reserve" /> the n-th who has joined and is in no slot. Somebody in a party that
         /// waits is counted by neither.
         /// </summary>
@@ -45,6 +45,9 @@ namespace RPGFramework.Menu.UI
         /// </summary>
         [UxmlAttribute]
         public int Party { get; set; }
+
+        /// <summary>Whether <see cref="Place" /> is one of the party's slots.</summary>
+        internal bool ShowsSlot => !Joined && !Reserve;
 
         /// <summary>The roster record of the member it last showed; -1 for no one.</summary>
         internal int Record { get; private set; }

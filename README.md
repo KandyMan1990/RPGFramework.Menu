@@ -546,16 +546,23 @@ running:
   </RPGFramework.Menu.UI.GraphicsEntry>
   ```
 - **Language**: every language the game ships, written when the menu closes.
-- **Party**: the menu opened from the field, showing the party, Item, Magic, Equip, Status, Party, Config, Save and Load, with the location name and a live clock:
+- **Party**: the menu opened from the field, showing the party, Item, Magic, Equip, Status, Order, Party, Config, Save and Load, with the location name and a live clock:
   the play time as hours and minutes, or the countdown as minutes and seconds in its place while it is on screen, the
   colon blinking once a second. Its choices are entries in its layout, with a help line: Save is offered only when the
   field allows saving, and is greyed out otherwise; Party, opening party select, only while your `PartySelectEnabled`
   allows it and two have joined. Loading from here leaves the field under the menu behind and enters
   the save's. The sample's party is a row a slot down its left, each member's portrait and name; show more of a member
   as the party point below says. **The party's money** shows in a label named `MoneyLabel`, where the layout has one.
+  - **Order**, an entry with `command="Order"`, lets the player rearrange the party. Confirm on a member marks them,
+    classed `rpg-marked`, and Confirm on another has the two change places at once, the cursor staying where it is for the
+    next. The marked one chosen again, or Cancel, puts the pick back, and Cancel with none marked returns to the entry. It is
+    greyed with fewer than two in the party. An empty slot is not shown, so nobody moves into one here, and a member marked
+    `reserve` or `joined` does not take the cursor. Somebody `Locked` may be moved.
+  - **Whether that changes who the player walks as is your game's choice**, by Core's `Leader` (Core's README, *The
+    leader*). To keep the order your game's, leave the entry out, or give it a `when`.
 - **Status**: one party member's values, on the one screen its layout makes, from the party menu's Status entry. It
   opens on the member chosen there — the sample's entry has `chooses-member="true"` — or, opened by an entry without
-  it, on the leader. `PreviousMember` and `NextMember` move to the previous or next member, wrapping round, with the
+  it, on the first in the party. `PreviousMember` and `NextMember` move to the previous or next member, wrapping round, with the
   cursor sound: the party in slot order, empty slots skipped, and then, where the layout's member says
   `includes-reserve="true"`, every character who has joined but is not in the party, in roster order. With one member
   they do nothing. Cancel goes back to the party menu.
@@ -630,7 +637,7 @@ running:
     ```
 - **Magic**: a party member's spells, from the party menu's Magic entry: a row for each place of the member's list,
   as your `ISpellProvider` holds it, in pages, beside the party. It opens on the member chosen there — the sample's
-  entry has `chooses-member="true"` — or the leader, on their first place, and has no commands: Cancel goes back to
+  entry has `chooses-member="true"` — or the first in the party, on their first place, and has no commands: Cancel goes back to
   the party menu.
   - **The member is a `ChosenMember` named `Member`**, as the Status menu's is, and **`PreviousMember` and
     `NextMember`** move between members as they do there, with the cursor sound. The cursor goes back to the place it
@@ -660,7 +667,7 @@ running:
     replaced.
 - **Equip**: what a party member wears, from the party menu's Equip entry: a row for each slot your Equipment Database
   declares, showing what is worn there, beside a list of what the slot the cursor is on could take, in pages. It opens
-  on the member chosen there — the sample's entry has `chooses-member="true"` — or the leader, on their first slot.
+  on the member chosen there — the sample's entry has `chooses-member="true"` — or the first in the party, on their first slot.
   - **The member is a `ChosenMember` named `Member`**, as the Status menu's is, and **`PreviousMember` and
     `NextMember`** move between members as they do there, with the cursor sound, while the cursor is not in the list.
   - **The slots are made in an element named `Slots`**, a row each; whatever the layout holds there is for the UI
@@ -717,20 +724,21 @@ running:
 - **Party select** (`PartySelect`): who is in the party, from the party menu's entry. Its layout holds a `PartyMember`
   for each of your `Party`'s slots and a `PartyMember reserve="true"` for each place of the reserve, as many as your
   `Roster`'s records less one; the sample's are two columns, the party and the reserve. It opens on the party as it is,
-  then everyone who has joined outside it in roster order, then empty places, the cursor on the leader. Up and down move
+  then everyone who has joined outside it in roster order, then empty places, the cursor on the first. Up and down move
   within a side; left and right cross to where the cursor last was on the other.
   - **Confirm picks a place**, classed `rpg-marked`; Confirm on another has the two change places, a member or an empty
     place alike: two in the party reorder it, a slot and the reserve exchange a member, an empty slot takes one in.
-    Cancel puts a pick back. A member whose `Roster` record is `Locked` never moves, classed `rpg-locked`; an empty
+    Cancel puts a pick back. A member whose `Roster` record is `Locked` changes places only
+    within their party, and never leaves the reserve, classed `rpg-locked` there; an empty
     place stays shown, classed `rpg-empty`, so the cursor can rest on it.
-  - **Cancel leaves, writing the party**, but plays the error sound and stays while the leader's slot is empty,
+  - **Cancel leaves, writing the party**, but plays the error sound and stays while the first slot is empty,
     everyone in the party is knocked out (0 HP), or a slot is empty that someone in the reserve could fill — unless
     your `PartyMayBeShort` lets a party be short.
   - **Several parties at once**: opened on a number, as Field's `OPEN_MENU PartySelect 2` opens it, it shows that many
     parties, from the first, and the one reserve they share; an entry, or no number, opens it on the party being played. Give
     each further party's `PartyMember`s its number, `party="1"` for the second, and the layout's root is classed
     `rpg-parties-2` while two are shown, for your stylesheet to make room; the sample's has two. Left and right go from one
-    party to the next and then to the reserve. It cannot be left until every party shown has a leader and somebody standing,
+    party to the next and then to the reserve. It cannot be left until every party shown has somebody in its first slot and somebody standing,
     and somebody in a party it does not show cannot be reached.
 - **Name entry** (`NameEntry`): the player names one character, opened with `MenuArgs.Argument` the hash of their name in
   your Character Database, as Field's `OPEN_MENU NameEntry` opens it from a script, so a pet or a summon is named as a member is, its entry there being enough. It always starts
@@ -904,7 +912,7 @@ running:
     inside a **`SaveSlotDetails`** is hidden for a damaged save.
   - **Anything else is an element of your own** implementing `ISaveSlotElement`, which is handed each save to show.
 - **The party, in any layout** — the party menu's, a save slot's, a menu of your own: a **`PartyMember`** shows one slot
-  of the party, its `place` 0 the leader, hidden while the slot is empty, from the playthrough in a menu and from the
+  of the party, its `place` 0 the first, hidden while the slot is empty, from the playthrough in a menu and from the
   save in a slot. Marked **`joined`**, its `place` counts instead everyone who has joined, in or out of the party, in
   roster order, read from each record's `Joined`, so one for each record shows the whole roster — but for somebody in another
   party, in a game with several — and marked **`reserve`**, it
@@ -935,8 +943,8 @@ running:
   }
   ```
 
-  A level your game works out rather than saves cannot be read from a save, so write the leader's into a field of its
-  own as you save. The sample's slot shows the party's portraits and the leader's name.
+  A level your game works out rather than saves cannot be read from a save, so write the first member's into a field of its
+  own as you save. The sample's slot shows the party's portraits and the name of the first.
 - **A member is coloured by how they are**, in every menu and save slot showing one, as `PartyMember` and `ChosenMember` give
   themselves a style class for each of these that holds:
 

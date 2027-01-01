@@ -155,7 +155,11 @@ namespace RPGFramework.Menu.SubMenus
             if (action == CoreActions.Cancel)
             {
                 PlaySound(m_SystemSounds.Cancel);
-                EndMemberChoice();
+
+                if (!PutBackMember())
+                {
+                    EndMemberChoice();
+                }
             }
 
             return true;
@@ -276,6 +280,20 @@ namespace RPGFramework.Menu.SubMenus
         protected virtual void OnMembersChosen(int[] records)
         {
         }
+
+        /// <summary>
+        /// As <see cref="ChooseMembers" /> for one member, of those showing the party's own slots alone. At least one slot
+        /// must show someone.
+        /// </summary>
+        private protected void ChooseFromParty()
+        {
+            m_ChoosingOwn = true;
+            m_ChoosingAll = false;
+            m_MenuUI.ChooseFromParty();
+        }
+
+        /// <summary>Puts back a member picked in a choice that goes on, as Cancel does before it ends one; false with none picked.</summary>
+        private protected virtual bool PutBackMember() => false;
 
         /// <summary>Ends any choice of party members, the cursor back on the element it was opened from.</summary>
         protected void EndMemberChoice()

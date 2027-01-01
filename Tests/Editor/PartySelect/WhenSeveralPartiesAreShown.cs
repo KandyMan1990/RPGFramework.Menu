@@ -60,6 +60,14 @@ namespace RPGFramework.Menu.Tests.PartySelect
         }
 
         [Test]
+        public void ThenALockedMemberChangesPlacesInTheirParty()
+        {
+            m_Selection.Choose(0);
+
+            Assert.IsTrue(m_Selection.Choose(1));
+        }
+
+        [Test]
         public void ThenLeavingIsRefusedWhileOneHasNoLeader()
         {
             m_Selection.Choose(SECOND_PARTY);

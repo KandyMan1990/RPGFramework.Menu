@@ -6,8 +6,9 @@ namespace RPGFramework.Menu
     /// <summary>
     /// Party select's places as the player arranges them: the slots of each party shown, in order, then the reserve's,
     /// everyone who has joined and is in no party in roster order, and empty places after them. Two places chosen in turn
-    /// change places, a member or an empty place alike, but a locked member never moves; the place picked, chosen again, is
-    /// put back. The parties are written only as the player leaves.
+    /// change places, a member or an empty place alike, but a locked member never leaves the party they are in, nor the
+    /// reserve; the place picked, chosen again, is put back. The parties are written only when asked. Order, on the party
+    /// menu, is the same with no reserve.
     /// </summary>
     internal sealed class PartySelection
     {
@@ -96,7 +97,7 @@ namespace RPGFramework.Menu
 
         /// <summary>
         /// Picks a place, or with one picked has the two change places, the place picked itself putting it back; false
-        /// where it is refused: a place holding a locked member, who would move.
+        /// where it is refused: a locked member would go from one party to another, or into or out of the reserve.
         /// </summary>
         internal bool Choose(int place)
         {
@@ -106,15 +107,15 @@ namespace RPGFramework.Menu
                 return true;
             }
 
-            if (IsLocked(place))
-            {
-                return false;
-            }
-
             if (m_Picked < 0)
             {
                 m_Picked = place;
                 return true;
+            }
+
+            if (PartyAt(place) != PartyAt(m_Picked) && (IsLocked(place) || IsLocked(m_Picked)))
+            {
+                return false;
             }
 
             int record = m_Records[m_Picked];
@@ -166,6 +167,9 @@ namespace RPGFramework.Menu
         }
 
         private int FirstReservePlace => m_Parties.Length * m_Party.PartySize;
+
+        // Which of the parties shown a place is in; -1 for the reserve.
+        private int PartyAt(int place) => place < FirstReservePlace ? place / m_Party.PartySize : -1;
 
         private bool IsLocked(int place)
         {

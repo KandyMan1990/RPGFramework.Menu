@@ -244,8 +244,17 @@ namespace RPGFramework.Menu.SubMenus.UI
         // takes it, linked to nothing, so a press moves nothing and plays nothing.
         void IMenuUI.ChooseMembers(bool all, int startRecord)
         {
-            PartyMember[] shown = ShownMembers();
-            PartyMember   start = shown[0];
+            ChooseAmong(ShownMembers(false), all, startRecord);
+        }
+
+        void IMenuUI.ChooseFromParty()
+        {
+            ChooseAmong(ShownMembers(true), false, -1);
+        }
+
+        private void ChooseAmong(PartyMember[] shown, bool all, int startRecord)
+        {
+            PartyMember start = shown[0];
 
             m_ChoosingFrom = m_UIInstance.focusController.focusedElement as VisualElement;
 
@@ -282,7 +291,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
         int[] IMenuUI.GetShownRecords()
         {
-            PartyMember[] shown   = ShownMembers();
+            PartyMember[] shown   = ShownMembers(false);
             int[]         records = new int[shown.Length];
 
             for (int i = 0; i < shown.Length; i++)
@@ -348,13 +357,18 @@ namespace RPGFramework.Menu.SubMenus.UI
             return null;
         }
 
-        private PartyMember[] ShownMembers()
+        private static bool ShowsSomeone(PartyMember member, bool partyOnly)
+        {
+            return member.Record >= 0 && (!partyOnly || member.ShowsSlot);
+        }
+
+        private PartyMember[] ShownMembers(bool partyOnly)
         {
             int count = 0;
 
             for (int i = 0; i < m_Members.Length; i++)
             {
-                if (m_Members[i].Record >= 0)
+                if (ShowsSomeone(m_Members[i], partyOnly))
                 {
                     count++;
                 }
@@ -365,7 +379,7 @@ namespace RPGFramework.Menu.SubMenus.UI
 
             for (int i = 0; i < m_Members.Length; i++)
             {
-                if (m_Members[i].Record >= 0)
+                if (ShowsSomeone(m_Members[i], partyOnly))
                 {
                     shown[place++] = m_Members[i];
                 }

@@ -3,7 +3,7 @@ using RPGFramework.Menu.Tests.Members;
 
 namespace RPGFramework.Menu.Tests.PartySelect
 {
-    /// <summary>The leader, record 0, and record 3, first in the reserve, locked.</summary>
+    /// <summary>The first in the party, record 0, and record 3, first in the reserve, locked.</summary>
     internal sealed class WhenALockedMemberIsMoved
     {
         private PartySelection m_Selection;
@@ -17,16 +17,31 @@ namespace RPGFramework.Menu.Tests.PartySelect
         }
 
         [Test]
-        public void ThenItIsRefusedInTheParty()
+        public void ThenTheyChangePlacesWithinTheirParty()
         {
-            Assert.IsFalse(m_Selection.Choose(0));
-            Assert.AreEqual(-1, m_Selection.Picked);
+            m_Selection.Choose(0);
+
+            Assert.IsTrue(m_Selection.Choose(2));
+            Assert.AreEqual(2, m_Selection.RecordAt(0));
+            Assert.AreEqual(0, m_Selection.RecordAt(2));
         }
 
         [Test]
-        public void ThenItIsRefusedInTheReserve()
+        public void ThenTheyAreKeptInTheParty()
         {
-            Assert.IsFalse(m_Selection.Choose(Selections.FIRST_RESERVE_PLACE));
+            m_Selection.Choose(0);
+
+            Assert.IsFalse(m_Selection.Choose(Selections.FIRST_RESERVE_PLACE + 1));
+            Assert.AreEqual(0, m_Selection.RecordAt(0));
+        }
+
+        [Test]
+        public void ThenTheyAreKeptOutOfIt()
+        {
+            m_Selection.Choose(Selections.FIRST_RESERVE_PLACE);
+
+            Assert.IsFalse(m_Selection.Choose(1));
+            Assert.AreEqual(1, m_Selection.RecordAt(1));
         }
 
         [Test]
@@ -34,10 +49,8 @@ namespace RPGFramework.Menu.Tests.PartySelect
         {
             m_Selection.Choose(1);
 
-            Assert.IsFalse(m_Selection.Choose(0));
-            Assert.AreEqual(0, m_Selection.RecordAt(0));
+            Assert.IsFalse(m_Selection.Choose(Selections.FIRST_RESERVE_PLACE));
             Assert.AreEqual(1, m_Selection.Picked);
         }
-
     }
 }
