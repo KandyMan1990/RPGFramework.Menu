@@ -7,6 +7,7 @@ using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.SubMenus.UI;
 using RPGFramework.Menu.UI;
+using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -204,8 +205,8 @@ namespace RPGFramework.Menu.Editor
 
                 MenuArgumentType argument = opens ? names.ArgumentOf(entry.Opens) : MenuArgumentType.None;
 
-                // The codex may be opened on nothing.
-                if (argument != MenuArgumentType.None && argument != MenuArgumentType.CodexEntry)
+                // The codex and party select may be opened on nothing.
+                if (argument != MenuArgumentType.None && argument != MenuArgumentType.CodexEntry && argument != MenuArgumentType.PartyCount)
                 {
                     problems.Add($"{which} opens '{entry.Opens}', which is opened on {OpenedOn(argument)}, but an entry cannot give one: open it from a field's script with OPEN_MENU, or from a menu of your own, which sets IMenuArgsStore before it pushes it");
                 }
@@ -361,6 +362,11 @@ namespace RPGFramework.Menu.Editor
                         CheckPlace(where, member, names, problems);
                     }
 
+                    if (member.Party != 0 && (menu != MenuIds.PARTY_SELECT || member.Joined || member.Reserve))
+                    {
+                        problems.Add($"{where}: a {nameof(PartyMember)} is given party {member.Party}, which only a slot of a party in party select's layout has: every other menu shows the party being played");
+                    }
+
                     if (member.GetFirstAncestorOfType<ChosenMember>() != null)
                     {
                         problems.Add($"{where}: a {nameof(PartyMember)} is inside a {nameof(ChosenMember)}: each shows a member of its own, so neither may hold the other");
@@ -435,8 +441,9 @@ namespace RPGFramework.Menu.Editor
         /// <summary>
         /// A layout of the framework's party select UI, <paramref name="ui" />, whose places are the party's slots and the
         /// reserve's, as a game's own UI may place them otherwise: a member for each of the map's
-        /// slots, each once, none who has joined, and the reserve's places numbered from 0, each once, as many as the roster
-        /// could leave out of the party, its leader always in it; fewer, and a member past the last could never be chosen.
+        /// slots, each once, in every party it shows, as many parties as anything opens it for, none who has joined, and the
+        /// reserve's places numbered from 0, each once, as many as the roster could leave out of the party, its leader always
+        /// in it; fewer, and a member past the last could never be chosen.
         /// </summary>
         internal static void CheckPartySelect(string where, Type ui, VisualElement layout, LayoutNames names, List<string> problems)
         {
@@ -447,6 +454,7 @@ namespace RPGFramework.Menu.Editor
 
             List<PartyMember> members  = layout.Query<PartyMember>().ToList();
             int               reserves = 0;
+            int               parties  = 1;
 
             for (int i = 0; i < members.Count; i++)
             {
@@ -454,10 +462,19 @@ namespace RPGFramework.Menu.Editor
                 {
                     reserves++;
                 }
+                else
+                {
+                    parties = math.max(parties, members[i].Party + 1);
+                }
+            }
+
+            if (parties < names.MostParties)
+            {
+                problems.Add($"{where}: it has places for {(parties == 1 ? "one party" : $"{parties} parties")}, and something opens it for {names.MostParties}: give it a {nameof(PartyMember)} for each slot of each, with its party's number");
             }
 
             int    slots        = names.HasVariableMap ? PartySlots(names) : 0;
-            bool[] slotShown    = new bool[slots];
+            bool[] slotShown    = new bool[slots * parties];
             bool[] reserveShown = new bool[reserves];
 
             for (int i = 0; i < members.Count; i++)
@@ -473,19 +490,30 @@ namespace RPGFramework.Menu.Editor
                 }
                 else if (member.Reserve)
                 {
-                    CheckShownOnce(where, "reserve place", member.Place, reserveShown, problems);
+                    CheckReserveShownOnce(where, member.Place, reserveShown, problems);
+                }
+                else if (member.Party < 0)
+                {
+                    problems.Add($"{where}: a {nameof(PartyMember)} is given party {member.Party}; they are numbered from 0");
                 }
                 else if (member.Place >= 0 && member.Place < slots)
                 {
-                    CheckShownOnce(where, "slot", member.Place, slotShown, problems);
+                    int place = member.Party * slots + member.Place;
+
+                    if (slotShown[place])
+                    {
+                        problems.Add($"{where}: two {nameof(PartyMember)}s show slot {member.Place}{OfParty(member.Party, parties)}");
+                    }
+
+                    slotShown[place] = true;
                 }
             }
 
-            for (int slot = 0; slot < slots; slot++)
+            for (int i = 0; i < slotShown.Length; i++)
             {
-                if (!slotShown[slot])
+                if (!slotShown[i])
                 {
-                    problems.Add($"{where}: no {nameof(PartyMember)} shows slot {slot} of the map's {CoreVariables.PARTY}, so whoever is there could never be moved");
+                    problems.Add($"{where}: no {nameof(PartyMember)} shows slot {i % slots} of the map's {CoreVariables.PARTY}{OfParty(i / slots, parties)}, so whoever is there could never be moved");
                 }
             }
 
@@ -871,15 +899,17 @@ namespace RPGFramework.Menu.Editor
             return false;
         }
 
-        private static void CheckShownOnce(string where, string what, int place, bool[] shown, List<string> problems)
+        private static string OfParty(int party, int parties) => parties == 1 ? string.Empty : $" in party {party}";
+
+        private static void CheckReserveShownOnce(string where, int place, bool[] shown, List<string> problems)
         {
             if (place < 0 || place >= shown.Length)
             {
-                problems.Add($"{where}: a {nameof(PartyMember)} shows {what} {place}; party select's are numbered from 0, {shown.Length} of them here");
+                problems.Add($"{where}: a {nameof(PartyMember)} shows reserve place {place}; party select's are numbered from 0, {shown.Length} of them here");
             }
             else if (shown[place])
             {
-                problems.Add($"{where}: two {nameof(PartyMember)}s show {what} {place}");
+                problems.Add($"{where}: two {nameof(PartyMember)}s show reserve place {place}");
             }
             else
             {

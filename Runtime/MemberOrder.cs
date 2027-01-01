@@ -5,7 +5,7 @@ namespace RPGFramework.Menu
 {
     /// <summary>
     /// The roster records a menu moves between, in order: the party's in slot order, empty slots left out, then, with
-    /// the reserve, every character who has joined outside the party, in roster order. Moving wraps round.
+    /// the reserve, every character who has joined and is in no party, in roster order. Moving wraps round.
     /// </summary>
     internal sealed class MemberOrder
     {
@@ -75,22 +75,6 @@ namespace RPGFramework.Menu
         /// <summary>The place before <paramref name="place" />, the last before the first.</summary>
         internal int Previous(int place) => (place + m_Records.Length - 1) % m_Records.Length;
 
-        private static bool IsReserve(IPartyStore party, int record)
-        {
-            if (!party.HasJoined(record))
-            {
-                return false;
-            }
-
-            for (int slot = 0; slot < party.PartySize; slot++)
-            {
-                if (party.GetRecordInSlot(slot) == record)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
+        private static bool IsReserve(IPartyStore party, int record) => party.HasJoined(record) && party.GetPartyOf(record) < 0;
     }
 }

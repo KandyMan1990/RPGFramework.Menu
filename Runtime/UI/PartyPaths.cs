@@ -11,6 +11,14 @@ namespace RPGFramework.Menu.UI
         /// <summary>The roster record a party slot holds: <c>Party[2]</c>.</summary>
         internal static string Slot(int slot) => VariablePath.Element(CoreVariables.PARTY, slot);
 
+        /// <summary>The roster record a slot of a party waiting holds: <c>Parties[1].Members[2]</c>.</summary>
+        internal static string WaitingSlot(int party, int slot)
+        {
+            string members = VariablePath.Field(CoreVariables.PARTIES, party, CoreVariables.PARTY_MEMBERS);
+
+            return VariablePath.Element(members, slot);
+        }
+
         /// <summary>A field of a roster record: <c>Roster[3].Level</c>.</summary>
         internal static string RosterField(int record, string field) => VariablePath.Field(CoreVariables.ROSTER, record, field);
 

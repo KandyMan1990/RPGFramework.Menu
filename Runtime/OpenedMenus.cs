@@ -5,6 +5,7 @@ using RPGFramework.Hashing;
 using RPGFramework.Menu.SharedTypes;
 using RPGFramework.Menu.SharedTypes.Constants;
 using RPGFramework.Menu.UI;
+using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine.UIElements;
 
@@ -31,19 +32,12 @@ namespace RPGFramework.Menu
         /// </summary>
         internal static List<string> FindOpenedElsewhere()
         {
-            List<string>             names = new List<string>();
-            TypeCache.TypeCollection types = TypeCache.GetTypesDerivedFrom<IOpenedMenuNames>();
+            List<string>           names  = new List<string>();
+            List<IOpenedMenuNames> opened = FindAll();
 
-            for (int i = 0; i < types.Count; i++)
+            for (int i = 0; i < opened.Count; i++)
             {
-                Type type = types[i];
-
-                if (type.IsAbstract)
-                {
-                    continue;
-                }
-
-                IReadOnlyList<string> found = ((IOpenedMenuNames)Activator.CreateInstance(type)).Names;
+                IReadOnlyList<string> found = opened[i].Names;
 
                 for (int j = 0; j < found.Count; j++)
                 {
@@ -55,6 +49,36 @@ namespace RPGFramework.Menu
             }
 
             return names;
+        }
+
+        /// <summary>The most parties party select is opened for; 0 where it is only ever opened for the one being played.</summary>
+        internal static int FindMostParties()
+        {
+            List<IOpenedMenuNames> opened = FindAll();
+            int                    most   = 0;
+
+            for (int i = 0; i < opened.Count; i++)
+            {
+                most = math.max(most, opened[i].MostParties);
+            }
+
+            return most;
+        }
+
+        private static List<IOpenedMenuNames> FindAll()
+        {
+            TypeCache.TypeCollection types = TypeCache.GetTypesDerivedFrom<IOpenedMenuNames>();
+            List<IOpenedMenuNames>   found = new List<IOpenedMenuNames>();
+
+            for (int i = 0; i < types.Count; i++)
+            {
+                if (!types[i].IsAbstract)
+                {
+                    found.Add((IOpenedMenuNames)Activator.CreateInstance(types[i]));
+                }
+            }
+
+            return found;
         }
 
         internal void Add(ulong menuId)

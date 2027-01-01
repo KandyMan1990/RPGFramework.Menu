@@ -41,22 +41,27 @@ namespace RPGFramework.Menu.Tests.LayoutContents
 
         /// <param name="menu">A menu whose UI is known.</param>
         /// <param name="ui">The class of its UI.</param>
-        internal NamesToCheck(string menu, Type ui) : this(menu, ui, false, false, new string[0])
+        internal NamesToCheck(string menu, Type ui) : this(menu, ui, false, false, new string[0], 0)
         {
         }
 
         /// <param name="itemsHaveNotices">Whether an item has something for the Item menu to say.</param>
         /// <param name="spellsHaveNotices">Whether a spell has something for the Magic menu to say.</param>
-        internal NamesToCheck(bool itemsHaveNotices, bool spellsHaveNotices) : this(null, null, itemsHaveNotices, spellsHaveNotices, new string[0])
+        internal NamesToCheck(bool itemsHaveNotices, bool spellsHaveNotices) : this(null, null, itemsHaveNotices, spellsHaveNotices, new string[0], 0)
         {
         }
 
         /// <param name="statusesWithoutIcon">The statuses that have no icon.</param>
-        internal NamesToCheck(string[] statusesWithoutIcon) : this(null, null, false, false, statusesWithoutIcon)
+        internal NamesToCheck(string[] statusesWithoutIcon) : this(null, null, false, false, statusesWithoutIcon, 0)
         {
         }
 
-        private NamesToCheck(string menu, Type ui, bool itemsHaveNotices, bool spellsHaveNotices, string[] statusesWithoutIcon)
+        /// <param name="mostParties">The most parties party select is opened for.</param>
+        internal NamesToCheck(int mostParties) : this(null, null, false, false, new string[0], mostParties)
+        {
+        }
+
+        private NamesToCheck(string menu, Type ui, bool itemsHaveNotices, bool spellsHaveNotices, string[] statusesWithoutIcon, int mostParties)
         {
             Type[] uis = new Type[MenusToCheck.Framework.Length];
 
@@ -75,7 +80,7 @@ namespace RPGFramework.Menu.Tests.LayoutContents
             };
 
             m_Texts = new FakeMenuTexts(HELP);
-            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices, statusesWithoutIcon, new[] { SpoilsPoints.EXPERIENCE, ABILITY_POINTS });
+            m_Names = new LayoutNames(MenusToCheck.Framework, uis, commands, new[] { m_Map }, new[] { RECOVERY, KEY }, new[] { BESTIARY }, new[] { QUALITY }, m_Texts, itemsHaveNotices, spellsHaveNotices, statusesWithoutIcon, new[] { SpoilsPoints.EXPERIENCE, ABILITY_POINTS }, mostParties);
         }
 
         internal LayoutNames Names => m_Names;

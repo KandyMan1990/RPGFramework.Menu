@@ -1,41 +1,50 @@
 using RPGFramework.Core.Store;
+using Unity.Mathematics;
 
 namespace RPGFramework.Menu
 {
     /// <summary>
-    /// Party select's places as the player arranges them: the party's slots first, in order, then the reserve's, everyone
-    /// who has joined outside the party in roster order and empty places after them. Two places chosen in turn change
-    /// places, a member or an empty place alike, but a locked member never moves; the place picked, chosen again, is put
-    /// back. The party is written only as the player leaves.
+    /// Party select's places as the player arranges them: the slots of each party shown, in order, then the reserve's,
+    /// everyone who has joined and is in no party in roster order, and empty places after them. Two places chosen in turn
+    /// change places, a member or an empty place alike, but a locked member never moves; the place picked, chosen again, is
+    /// put back. The parties are written only as the player leaves.
     /// </summary>
     internal sealed class PartySelection
     {
         private readonly IPartyStore    m_Party;
         private readonly IHitPointStore m_HitPoints;
+        private readonly int[]          m_Parties;
         private readonly int[]          m_Records;
 
         private int m_Picked;
 
         /// <param name="party">The party and roster it is made from and written to.</param>
         /// <param name="hitPoints">Whose HP says who is knocked out.</param>
+        /// <param name="parties">How many parties are shown, from the first; 0 for the one being played alone.</param>
         /// <param name="reservePlaces">How many places the reserve has.</param>
-        internal PartySelection(IPartyStore party, IHitPointStore hitPoints, int reservePlaces)
+        internal PartySelection(IPartyStore party, IHitPointStore hitPoints, int parties, int reservePlaces)
         {
             m_Party     = party;
             m_HitPoints = hitPoints;
-            m_Records   = new int[party.PartySize + reservePlaces];
+            m_Parties   = new int[math.max(parties, 1)];
+            m_Records   = new int[m_Parties.Length * party.PartySize + reservePlaces];
             m_Picked    = -1;
 
-            for (int slot = 0; slot < party.PartySize; slot++)
-            {
-                m_Records[slot] = party.GetRecordInSlot(slot);
-            }
+            int place = 0;
 
-            int place = party.PartySize;
+            for (int i = 0; i < m_Parties.Length; i++)
+            {
+                m_Parties[i] = parties == 0 ? party.ActiveParty : i;
+
+                for (int slot = 0; slot < party.PartySize; slot++)
+                {
+                    m_Records[place++] = party.GetRecordInSlot(m_Parties[i], slot);
+                }
+            }
 
             for (int record = 0; record < party.RosterSize && place < m_Records.Length; record++)
             {
-                if (party.HasJoined(record) && !InParty(record))
+                if (party.HasJoined(record) && party.GetPartyOf(record) < 0)
                 {
                     m_Records[place++] = record;
                 }
@@ -59,7 +68,7 @@ namespace RPGFramework.Menu
 
             for (int record = 0; record < party.RosterSize && joined < 2; record++)
             {
-                if (party.HasJoined(record))
+                if (party.HasJoined(record) && !IsWaiting(party, record))
                 {
                     joined++;
                 }
@@ -68,7 +77,15 @@ namespace RPGFramework.Menu
             return joined == 2;
         }
 
-        /// <summary>How many places there are, the party's slots and the reserve's.</summary>
+        // In a party other than the one being played, and so out of the player's reach.
+        private static bool IsWaiting(IPartyStore party, int record)
+        {
+            int number = party.GetPartyOf(record);
+
+            return number >= 0 && number != party.ActiveParty;
+        }
+
+        /// <summary>How many places there are, the slots of the parties shown and the reserve's.</summary>
         internal int PlaceCount => m_Records.Length;
 
         /// <summary>The place picked to change with the next one chosen; -1 for none.</summary>
@@ -123,27 +140,32 @@ namespace RPGFramework.Menu
         }
 
         /// <summary>
-        /// Whether the party may be left as it is now: a leader, someone in the party not knocked out, and no slot empty
-        /// that a member of the reserve could fill, unless the party <paramref name="mayBeShort" />.
+        /// Whether the parties may be left as they are now: each with a leader and someone not knocked out, and no slot of
+        /// any empty that a member of the reserve could fill, unless a party <paramref name="mayBeShort" />.
         /// </summary>
         internal bool CanLeave(bool mayBeShort)
         {
-            if (m_Records[0] < 0 || !AnyoneStands())
+            for (int i = 0; i < m_Parties.Length; i++)
             {
-                return false;
+                if (m_Records[i * m_Party.PartySize] < 0 || !AnyoneStands(i))
+                {
+                    return false;
+                }
             }
 
             return mayBeShort || !HasEmptySlot() || !AnyoneCouldFill();
         }
 
-        /// <summary>Writes the party's slots as the places hold them.</summary>
+        /// <summary>Writes the slots of the parties shown as the places hold them.</summary>
         internal void Write()
         {
-            for (int slot = 0; slot < m_Party.PartySize; slot++)
+            for (int place = 0; place < FirstReservePlace; place++)
             {
-                m_Party.SetRecordInSlot(slot, m_Records[slot]);
+                m_Party.SetRecordInSlot(m_Parties[place / m_Party.PartySize], place % m_Party.PartySize, m_Records[place]);
             }
         }
+
+        private int FirstReservePlace => m_Parties.Length * m_Party.PartySize;
 
         private bool IsLocked(int place)
         {
@@ -152,24 +174,13 @@ namespace RPGFramework.Menu
             return record >= 0 && m_Party.IsLocked(record);
         }
 
-        private bool InParty(int record)
+        private bool AnyoneStands(int shown)
         {
             for (int slot = 0; slot < m_Party.PartySize; slot++)
             {
-                if (m_Records[slot] == record)
-                {
-                    return true;
-                }
-            }
+                int record = m_Records[shown * m_Party.PartySize + slot];
 
-            return false;
-        }
-
-        private bool AnyoneStands()
-        {
-            for (int slot = 0; slot < m_Party.PartySize; slot++)
-            {
-                if (m_Records[slot] >= 0 && m_HitPoints.GetHitPoints(m_Records[slot]) > 0)
+                if (record >= 0 && m_HitPoints.GetHitPoints(record) > 0)
                 {
                     return true;
                 }
@@ -180,9 +191,9 @@ namespace RPGFramework.Menu
 
         private bool HasEmptySlot()
         {
-            for (int slot = 0; slot < m_Party.PartySize; slot++)
+            for (int place = 0; place < FirstReservePlace; place++)
             {
-                if (m_Records[slot] < 0)
+                if (m_Records[place] < 0)
                 {
                     return true;
                 }
@@ -193,7 +204,7 @@ namespace RPGFramework.Menu
 
         private bool AnyoneCouldFill()
         {
-            for (int place = m_Party.PartySize; place < m_Records.Length; place++)
+            for (int place = FirstReservePlace; place < m_Records.Length; place++)
             {
                 if (m_Records[place] >= 0 && !IsLocked(place))
                 {

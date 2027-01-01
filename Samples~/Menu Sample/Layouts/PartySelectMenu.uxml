@@ -11,9 +11,14 @@
         </ui:VisualElement>
         <ui:VisualElement name="ContentContainer" class="rpg-menu-content rpg-party-select">
             <ui:VisualElement name="Party" class="rpg-party-select-side">
-                <ui:Label text="Party" class="rpg-ui-label rpg-party-select-caption">
+                <ui:Label text="Party" class="rpg-ui-label rpg-party-select-caption rpg-party-select-alone">
                     <Bindings>
                         <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartySelectMenu/Party"/>
+                    </Bindings>
+                </ui:Label>
+                <ui:Label text="First party" class="rpg-ui-label rpg-party-select-caption rpg-party-select-several">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartySelectMenu/FirstParty"/>
                     </Bindings>
                 </ui:Label>
                 <RPGFramework.Menu.UI.PartyMember place="0" class="rpg-party-member rpg-party-select-place">
@@ -29,6 +34,29 @@
                     <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
                 </RPGFramework.Menu.UI.PartyMember>
                 <RPGFramework.Menu.UI.PartyMember place="3" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+            </ui:VisualElement>
+            <ui:VisualElement name="Party2" class="rpg-party-select-side rpg-party-select-party-2">
+                <ui:Label text="Second party" class="rpg-ui-label rpg-party-select-caption">
+                    <Bindings>
+                        <RPGFramework.Localisation.StaticLocalisedText property="text" key="PartySelectMenu/SecondParty"/>
+                    </Bindings>
+                </ui:Label>
+                <RPGFramework.Menu.UI.PartyMember party="1" place="0" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+                <RPGFramework.Menu.UI.PartyMember party="1" place="1" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+                <RPGFramework.Menu.UI.PartyMember party="1" place="2" class="rpg-party-member rpg-party-select-place">
+                    <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
+                    <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
+                </RPGFramework.Menu.UI.PartyMember>
+                <RPGFramework.Menu.UI.PartyMember party="1" place="3" class="rpg-party-member rpg-party-select-place">
                     <RPGFramework.Menu.UI.PartyMemberPortrait class="rpg-party-portrait"/>
                     <RPGFramework.Menu.UI.PartyMemberName sheet="Characters" class="rpg-ui-label rpg-party-name"/>
                 </RPGFramework.Menu.UI.PartyMember>

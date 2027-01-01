@@ -32,6 +32,7 @@ namespace RPGFramework.Menu.Editor
         private readonly bool                  m_SpellsHaveNotices;
         private readonly IReadOnlyList<string> m_StatusesWithoutIcon;
         private readonly IReadOnlyList<string> m_SpoilsPoints;
+        private readonly int                   m_MostParties;
 
         /// <param name="menus">The declared menus.</param>
         /// <param name="uis">The class of each menu's UI, in the same order; null for one that cannot be told.</param>
@@ -45,6 +46,7 @@ namespace RPGFramework.Menu.Editor
         /// <param name="spellsHaveNotices">Whether any spell has something for the Magic menu to say.</param>
         /// <param name="statusesWithoutIcon">The statuses a menu could show that have no icon.</param>
         /// <param name="spoilsPoints">The points a battle of the project's can give.</param>
+        /// <param name="mostParties">The most parties party select is opened for; 0 for the one being played alone.</param>
         internal LayoutNames(DeclaredMenu[]        menus,
                              Type[]                uis,
                              DeclaredMenuCommand[] commands,
@@ -56,7 +58,8 @@ namespace RPGFramework.Menu.Editor
                              bool                  itemsHaveNotices,
                              bool                  spellsHaveNotices,
                              IReadOnlyList<string> statusesWithoutIcon,
-                             IReadOnlyList<string> spoilsPoints)
+                             IReadOnlyList<string> spoilsPoints,
+                             int                   mostParties)
         {
             m_Menus             = menus;
             m_UIs               = uis;
@@ -72,6 +75,7 @@ namespace RPGFramework.Menu.Editor
 
             m_StatusesWithoutIcon = statusesWithoutIcon;
             m_SpoilsPoints        = spoilsPoints;
+            m_MostParties         = mostParties;
 
             for (int i = 0; i < maps.Length; i++)
             {
@@ -107,7 +111,8 @@ namespace RPGFramework.Menu.Editor
                                    items.HasNotices,
                                    spells.HasNotices,
                                    statuses.LastingWithoutIcon,
-                                   SpoilsNames.FindPoints());
+                                   SpoilsNames.FindPoints(),
+                                   OpenedMenus.FindMostParties());
         }
 
         /// <summary>What the project's texts say, checked by their keys.</summary>
@@ -124,6 +129,9 @@ namespace RPGFramework.Menu.Editor
 
         /// <summary>The statuses a menu could show that have no icon, sorted.</summary>
         internal IReadOnlyList<string> StatusesWithoutIcon => m_StatusesWithoutIcon;
+
+        /// <summary>The most parties party select is opened for; 0 for the one being played alone.</summary>
+        internal int MostParties => m_MostParties;
 
         /// <summary>Whether the project has a variable map, without which none can be checked.</summary>
         internal bool HasVariableMap => m_Maps.Length > 0;

@@ -5,13 +5,14 @@ using RPGFramework.Core.Store;
 using RPGFramework.Core.UI;
 using RPGFramework.Localisation;
 using RPGFramework.Menu.UI;
+using Unity.Mathematics;
 using UnityEngine.UIElements;
 
 namespace RPGFramework.Menu.SubMenus.UI
 {
     /// <summary>
-    /// Party select's places, each a <see cref="PartyMember" /> of the layout: the party's slots a column, the reserve's
-    /// another, up and down moving within one and left and right crossing to where the cursor last was on the other.
+    /// Party select's places, each a <see cref="PartyMember" /> of the layout: each party's slots a column, the reserve's
+    /// the last, up and down moving within one and left and right crossing to where the cursor last was on the next.
     /// </summary>
     internal sealed class PartySelectMenuUI : MenuUI<IPartySelectMenuUI>, IPartySelectMenuUI
     {
@@ -21,11 +22,18 @@ namespace RPGFramework.Menu.SubMenus.UI
             remove => m_OnPlaceChosen -= value;
         }
 
-        int IPartySelectMenuUI.ReservePlaces => m_ReservePlaces;
+        int IPartySelectMenuUI.ReservePlaces => m_Reserve.Length;
+
+#if UNITY_EDITOR
+        int IPartySelectMenuUI.Parties => m_Parties.Length;
+#endif
 
         private const string MARKED_CLASS = "rpg-marked";
         private const string EMPTY_CLASS  = "rpg-empty";
         private const string LOCKED_CLASS = "rpg-locked";
+
+        // The root's, with how many parties are shown after it.
+        private const string PARTIES_CLASS = "rpg-parties-";
 
         private event Action<int> m_OnPlaceChosen;
 
@@ -33,9 +41,12 @@ namespace RPGFramework.Menu.SubMenus.UI
         private readonly IStatusDatabase    m_Statuses;
         private readonly IPartyStore        m_Party;
 
-        // The layout's members by place: the party's slots, then the reserve's places.
+        // The layout's members: each party's by slot, and the reserve's by place.
+        private PartyMember[][] m_Parties;
+        private PartyMember[]   m_Reserve;
+
+        // Those shown by place: the slots of each party shown, then the reserve's places.
         private PartyMember[] m_Places;
-        private int           m_ReservePlaces;
         private SavePreview   m_Playthrough;
         private int[]         m_Records;
         private int           m_Picked;
@@ -47,64 +58,62 @@ namespace RPGFramework.Menu.SubMenus.UI
                                  IStatusDatabase      statuses,
                                  IPartyStore          party) : base(uiProvider, localisationService, markupService)
         {
-            m_Characters    = characters;
-            m_Statuses      = statuses;
-            m_Party         = party;
-            m_Places        = Array.Empty<PartyMember>();
-            m_ReservePlaces = 0;
-            m_Playthrough   = null;
-            m_Records       = Array.Empty<int>();
-            m_Picked        = -1;
+            m_Characters  = characters;
+            m_Statuses    = statuses;
+            m_Party       = party;
+            m_Parties     = Array.Empty<PartyMember[]>();
+            m_Reserve     = Array.Empty<PartyMember>();
+            m_Places      = Array.Empty<PartyMember>();
+            m_Playthrough = null;
+            m_Records     = Array.Empty<int>();
+            m_Picked      = -1;
         }
 
         // Every place takes the cursor, empty or not, and choosing one is a place rather than a member chosen. Nothing is
         // shown until the menu hands it the places, as it enters.
         protected override void HookupUI()
         {
-            int partySize = m_Party.PartySize;
+            int parties = 1;
+            int reserve = 0;
 
-            m_Playthrough   = null;
-            m_Records       = Array.Empty<int>();
-            m_Picked        = -1;
-            m_ReservePlaces = 0;
+            m_Places      = Array.Empty<PartyMember>();
+            m_Playthrough = null;
+            m_Records     = Array.Empty<int>();
+            m_Picked      = -1;
 
             for (int i = 0; i < m_Members.Length; i++)
             {
                 if (m_Members[i].Reserve)
                 {
-                    m_ReservePlaces++;
-                }
-            }
-
-            PartyMember[] party   = new PartyMember[partySize];
-            PartyMember[] reserve = new PartyMember[m_ReservePlaces];
-
-            m_Places = new PartyMember[partySize + m_ReservePlaces];
-
-            for (int i = 0; i < m_Members.Length; i++)
-            {
-                PartyMember member = m_Members[i];
-                int         place  = member.Reserve ? partySize + member.Place : member.Place;
-
-                if (member.Reserve)
-                {
-                    reserve[member.Place] = member;
+                    reserve++;
                 }
                 else
                 {
-                    party[member.Place] = member;
+                    parties = math.max(parties, m_Members[i].Party + 1);
                 }
-
-                m_Places[place]  = member;
-                member.focusable = true;
-
-                m_Selection.RegisterChosen(member, () => m_OnPlaceChosen?.Invoke(place));
             }
 
-            LinkSides(party, reserve);
+            m_Parties = new PartyMember[parties][];
+            m_Reserve = new PartyMember[reserve];
+
+            for (int i = 0; i < parties; i++)
+            {
+                m_Parties[i] = new PartyMember[m_Party.PartySize];
+            }
+
+            for (int i = 0; i < m_Members.Length; i++)
+            {
+                PartyMember   member = m_Members[i];
+                PartyMember[] column = member.Reserve ? m_Reserve : m_Parties[member.Party];
+
+                column[member.Place] = member;
+                member.focusable     = true;
+
+                m_Selection.RegisterChosen(member, () => m_OnPlaceChosen?.Invoke(Array.IndexOf(m_Places, member)));
+            }
         }
 
-        protected override VisualElement GetDefaultFocusedElement() => m_Places.Length > 0 ? m_Places[0] : null;
+        protected override VisualElement GetDefaultFocusedElement() => m_Parties[0][0];
 
         protected override void LocaliseUI()
         {
@@ -134,32 +143,72 @@ namespace RPGFramework.Menu.SubMenus.UI
             Localise();
         }
 
-        // Each side a wrapping column; crossing lands where the cursor last was on the other side, first on its first place.
-        private void LinkSides(PartyMember[] party, PartyMember[] reserve)
+        void IPartySelectMenuUI.ShowParties(int parties)
         {
-            m_Selection.LinkColumn(party, true);
-            m_Selection.LinkColumn(reserve, true);
+            int             size    = m_Party.PartySize;
+            PartyMember[][] columns = new PartyMember[m_Reserve.Length > 0 ? parties + 1 : parties][];
 
-            if (party.Length == 0 || reserve.Length == 0)
+            m_Places = new PartyMember[parties * size + m_Reserve.Length];
+
+            for (int i = 0; i < m_Parties.Length; i++)
             {
-                return;
+                bool shown = i < parties;
+
+                m_UIInstance.EnableInClassList($"{PARTIES_CLASS}{i + 1}", i + 1 == parties);
+
+                for (int slot = 0; slot < size; slot++)
+                {
+                    m_Parties[i][slot].focusable     = shown;
+                    m_Parties[i][slot].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                }
+
+                if (shown)
+                {
+                    columns[i] = m_Parties[i];
+                    m_Parties[i].CopyTo(m_Places, i * size);
+                }
             }
 
-            CrossFrom(party, NavigationMoveEvent.Direction.Right, reserve[0]);
-            CrossFrom(reserve, NavigationMoveEvent.Direction.Left, party[0]);
-
-            for (int i = 0; i < party.Length; i++)
+            if (m_Reserve.Length > 0)
             {
-                PartyMember member = party[i];
-
-                member.RegisterCallback<FocusInEvent>(_ => CrossFrom(reserve, NavigationMoveEvent.Direction.Left, member));
+                columns[parties] = m_Reserve;
+                m_Reserve.CopyTo(m_Places, parties * size);
             }
 
-            for (int i = 0; i < reserve.Length; i++)
-            {
-                PartyMember member = reserve[i];
+            Link(columns);
+        }
 
-                member.RegisterCallback<FocusInEvent>(_ => CrossFrom(party, NavigationMoveEvent.Direction.Right, member));
+        // Each a wrapping column; crossing lands where the cursor last was on the next one, first on its first place.
+        private void Link(PartyMember[][] columns)
+        {
+            for (int i = 0; i < columns.Length; i++)
+            {
+                m_Selection.LinkColumn(columns[i], true);
+            }
+
+            for (int i = 1; i < columns.Length; i++)
+            {
+                LinkBeside(columns[i - 1], columns[i]);
+            }
+        }
+
+        private void LinkBeside(PartyMember[] left, PartyMember[] right)
+        {
+            CrossFrom(left,  NavigationMoveEvent.Direction.Right, right[0]);
+            CrossFrom(right, NavigationMoveEvent.Direction.Left,  left[0]);
+
+            for (int i = 0; i < left.Length; i++)
+            {
+                PartyMember member = left[i];
+
+                member.RegisterCallback<FocusInEvent>(_ => CrossFrom(right, NavigationMoveEvent.Direction.Left, member));
+            }
+
+            for (int i = 0; i < right.Length; i++)
+            {
+                PartyMember member = right[i];
+
+                member.RegisterCallback<FocusInEvent>(_ => CrossFrom(left, NavigationMoveEvent.Direction.Right, member));
             }
         }
 

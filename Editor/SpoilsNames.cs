@@ -76,5 +76,7 @@ namespace RPGFramework.Menu.Editor
         }
 
         IReadOnlyList<string> IOpenedMenuNames.Names => m_Names;
+
+        int IOpenedMenuNames.MostParties => 0;
     }
 }

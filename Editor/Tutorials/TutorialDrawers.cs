@@ -91,7 +91,7 @@ namespace RPGFramework.Menu.Editor
 
             root.Clear();
 
-            if (opensOn == MenuArgumentType.Number)
+            if (opensOn == MenuArgumentType.Number || opensOn == MenuArgumentType.PartyCount)
             {
                 root.Add(NumberField(property));
             }

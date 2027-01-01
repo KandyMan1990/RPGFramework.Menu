@@ -142,7 +142,14 @@ namespace RPGFramework.Menu.Editor
 
             bool given = !string.IsNullOrEmpty(tutorial.OpenedOn);
 
-            if (opensOn == MenuArgumentType.Number)
+            if (opensOn == MenuArgumentType.PartyCount)
+            {
+                if (given && !TryReadNumber(tutorial.OpenedOn, out _))
+                {
+                    problems.Add($"{tutorial.Name} opens {tutorial.Menu}, which is opened on how many parties it shows, not {tutorial.OpenedOn}");
+                }
+            }
+            else if (opensOn == MenuArgumentType.Number)
             {
                 if (!TryReadNumber(tutorial.OpenedOn, out _))
                 {
@@ -402,6 +409,7 @@ namespace RPGFramework.Menu.Editor
                     return 0;
 
                 case MenuArgumentType.Number:
+                case MenuArgumentType.PartyCount:
                     TryReadNumber(tutorial.OpenedOn, out ulong number);
                     return number;
 

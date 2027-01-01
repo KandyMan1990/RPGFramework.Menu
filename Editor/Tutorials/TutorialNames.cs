@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using RPGFramework.Menu.SharedTypes;
+using RPGFramework.Menu.SharedTypes.Constants;
+using Unity.Mathematics;
 using UnityEditor;
 
 namespace RPGFramework.Menu.Editor
@@ -51,12 +53,26 @@ namespace RPGFramework.Menu.Editor
     internal sealed class TutorialMenuNames : IOpenedMenuNames
     {
         private readonly List<string> m_Names;
+        private readonly int          m_MostParties;
 
         public TutorialMenuNames()
         {
-            m_Names = TutorialNames.Gather(tutorial => tutorial.Menu);
+            List<string> parties = TutorialNames.Gather(tutorial => tutorial.Menu == MenuIds.PARTY_SELECT ? tutorial.OpenedOn : null);
+
+            m_Names       = TutorialNames.Gather(tutorial => tutorial.Menu);
+            m_MostParties = 0;
+
+            for (int i = 0; i < parties.Count; i++)
+            {
+                if (int.TryParse(parties[i], out int count))
+                {
+                    m_MostParties = math.max(m_MostParties, count);
+                }
+            }
         }
 
         IReadOnlyList<string> IOpenedMenuNames.Names => m_Names;
+
+        int IOpenedMenuNames.MostParties => m_MostParties;
     }
 }

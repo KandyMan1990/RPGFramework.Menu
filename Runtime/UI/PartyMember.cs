@@ -18,7 +18,8 @@ namespace RPGFramework.Menu.UI
     {
         /// <summary>
         /// Which member it shows, 0 the first: a party slot, 0 the leader, with <see cref="Joined" /> the n-th member who
-        /// has joined, or with <see cref="Reserve" /> the n-th who has joined and is in no slot.
+        /// has joined, or with <see cref="Reserve" /> the n-th who has joined and is in no slot. Somebody in a party that
+        /// waits is counted by neither.
         /// </summary>
         // Not "slot", which UXML keeps for a template's slots and never passes to the element.
         [UxmlAttribute]
@@ -37,6 +38,13 @@ namespace RPGFramework.Menu.UI
         /// </summary>
         [UxmlAttribute]
         public bool Reserve { get; set; }
+
+        /// <summary>
+        /// In party select's layout, which of the parties it shows the slot is of, 0 the first, or the party being played
+        /// where that alone is shown. Every other menu shows the party being played.
+        /// </summary>
+        [UxmlAttribute]
+        public int Party { get; set; }
 
         /// <summary>The roster record of the member it last showed; -1 for no one.</summary>
         internal int Record { get; private set; }
@@ -99,15 +107,16 @@ namespace RPGFramework.Menu.UI
             return stored == CoreVariables.EMPTY_PARTY_SLOT ? -1 : stored;
         }
 
-        // The Place-th record whose character has joined, outside the party's slots only for the reserve; -1 where fewer
-        // have.
+        // The Place-th record whose character has joined and is in no party that waits, outside the party's slots only for
+        // the reserve; -1 where fewer have.
         private int JoinedRecord(SavePreview values, IPartyStore party, bool outsideParty)
         {
+            int played = values.Read<byte>(CoreVariables.ACTIVE_PARTY);
             int joined = 0;
 
             for (int record = 0; record < party.RosterSize; record++)
             {
-                if (values.Read<byte>(PartyPaths.Joined(record)) == 0 || outsideParty && InParty(values, party, record))
+                if (values.Read<byte>(PartyPaths.Joined(record)) == 0 || IsWaiting(values, party, played, record) || outsideParty && InParty(values, party, record))
                 {
                     continue;
                 }
@@ -121,6 +130,23 @@ namespace RPGFramework.Menu.UI
             }
 
             return -1;
+        }
+
+        // In a party other than the one played, whose own record is not read while it is out.
+        private static bool IsWaiting(SavePreview values, IPartyStore party, int played, int record)
+        {
+            for (int number = 0; number < party.PartyCount; number++)
+            {
+                for (int slot = 0; number != played && slot < party.PartySize; slot++)
+                {
+                    if (values.Read<byte>(PartyPaths.WaitingSlot(number, slot)) == record)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         private static bool InParty(SavePreview values, IPartyStore party, int record)

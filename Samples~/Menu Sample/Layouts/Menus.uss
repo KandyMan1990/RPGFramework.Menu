@@ -449,6 +449,25 @@
     width: 40%;
 }
 
+/*
+ * Opened for several parties, the root is classed with how many, a column each: the rest are hidden, and the first is
+ * captioned as the first of them.
+ */
+.rpg-party-select-party-2,
+.rpg-party-select-several,
+.rpg-parties-2 .rpg-party-select-alone {
+    display: none;
+}
+
+.rpg-parties-2 .rpg-party-select-party-2,
+.rpg-parties-2 .rpg-party-select-several {
+    display: flex;
+}
+
+.rpg-parties-2 .rpg-party-select-side {
+    width: 31%;
+}
+
 .rpg-party-select-caption {
     margin-bottom: 24px;
     margin-left: 72px;

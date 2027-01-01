@@ -344,7 +344,7 @@ rest:
 provider's inspector shows a declared menu with no layout, a layout no menu declares (with a button removing them), a
 missing save slot, and a missing item, magic, equip, equipment or shop slot where the menu using it has a layout. A menu counts as opened where the framework opens it, where an entry opens it, and where another module's editor
 says it opens it (Menu.SharedTypes' `IOpenedMenuNames`). It shows, too, what a layout names that your project does not
-hold: an entry opening a menu nothing declares, or one opened on something, which an entry cannot give, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
+hold: an entry opening a menu nothing declares, or one that must be opened on something, which an entry cannot give, naming a command its menu does not declare, doing both, greyed by anything but a single Bool outside
 Temp — each name of its `when` on its own, a row left at None among them — or with a help key none of your sheets
 holds; a help line that is no `MarkupLabel`, a mistake in a help's or a `MarkupLabel`'s markup, in any language, a word in
 one whose sheet the layout does not load, or a command in a text shown as written; an Item or a Magic layout with no `MenuNotice` while an item or a spell has a text to
@@ -352,7 +352,8 @@ show in one; a save slot showing a value that is not
 a persistent variable, or a `SaveSlotText` showing one that is not a
 `ULong`; a `PartyMember` showing a slot your `Party` does not hold, a `joined` one a place past your `Roster`'s
 records, a `reserve` one a place past what your `Roster` could leave out of the party, or one both `joined` and
-`reserve`; party select's layout, where its UI is the framework's, without a member for each of your `Party`'s slots,
+`reserve`; a `PartyMember` given a `party` anywhere but a slot in party select; party select's layout, where its UI is the framework's, without a
+member for each of your `Party`'s slots in every party it shows, showing fewer parties than a script or a tutorial opens it for,
 showing a slot or a reserve place twice, holding a `joined` member, or with fewer reserve places than your `Roster`'s
 records less one; name entry's layout, where its UI is the framework's, with neither a `LetterPage` nor an entry naming
 `Type`, with a page that names no letters or that does not name `ShowPage`, without an entry naming `Confirm`, or with a longest name that at three bytes
@@ -725,6 +726,12 @@ running:
   - **Cancel leaves, writing the party**, but plays the error sound and stays while the leader's slot is empty,
     everyone in the party is knocked out (0 HP), or a slot is empty that someone in the reserve could fill — unless
     your `PartyMayBeShort` lets a party be short.
+  - **Several parties at once**: opened on a number, as Field's `OPEN_MENU PartySelect 2` opens it, it shows that many
+    parties, from the first, and the one reserve they share; an entry, or no number, opens it on the party being played. Give
+    each further party's `PartyMember`s its number, `party="1"` for the second, and the layout's root is classed
+    `rpg-parties-2` while two are shown, for your stylesheet to make room; the sample's has two. Left and right go from one
+    party to the next and then to the reserve. It cannot be left until every party shown has a leader and somebody standing,
+    and somebody in a party it does not show cannot be reached.
 - **Name entry** (`NameEntry`): the player names one character, opened with `MenuArgs.Argument` the hash of their name in
   your Character Database, as Field's `OPEN_MENU NameEntry` opens it from a script, so a pet or a summon is named as a member is, its entry there being enough. It always starts
   from the character's own name in the player's language. Cancel takes the last letter off, `Finish` moves the cursor to
@@ -899,8 +906,9 @@ running:
 - **The party, in any layout** — the party menu's, a save slot's, a menu of your own: a **`PartyMember`** shows one slot
   of the party, its `place` 0 the leader, hidden while the slot is empty, from the playthrough in a menu and from the
   save in a slot. Marked **`joined`**, its `place` counts instead everyone who has joined, in or out of the party, in
-  roster order, read from each record's `Joined`, so one for each record shows the whole roster; marked **`reserve`**, it
-  counts those who have joined and are in no slot of the party, in roster order, as party select's reserve does. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
+  roster order, read from each record's `Joined`, so one for each record shows the whole roster — but for somebody in another
+  party, in a game with several — and marked **`reserve`**, it
+  counts those who have joined and are in no party, in roster order, as party select's reserve does. Inside it, **`PartyMemberPortrait`** and **`PartyMemberName`** (naming the sheet your characters'
   names are in, as `Characters`) show the member as your Character Database defines them, or by the name the player chose
   for them, and **`PartyMemberNumber`**
   any field of their `Roster` record, as scripts name it — `Level`, `Hp`, `Stats[2]`. **`PartyMemberEquipment`** shows

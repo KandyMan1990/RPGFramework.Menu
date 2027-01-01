@@ -19,7 +19,10 @@ namespace RPGFramework.Menu.Tests.PartySelect
 
         internal static PartySelection Make(FakeParty party) => Make(party, Standing);
 
-        internal static PartySelection Make(FakeParty party, int[] hitPoints) => new PartySelection(party, new FakeHitPoints(hitPoints), RESERVE_PLACES);
+        internal static PartySelection Make(FakeParty party, int[] hitPoints) => Make(party, hitPoints, 0);
+
+        /// <summary>The first <paramref name="parties" /> parties, or for 0 the one being played.</summary>
+        internal static PartySelection Make(FakeParty party, int[] hitPoints, int parties) => new PartySelection(party, new FakeHitPoints(hitPoints), parties, RESERVE_PLACES);
 
         /// <summary>Everyone of a roster of six joined.</summary>
         internal static bool[] AllJoined() => new[] { true, true, true, true, true, true };

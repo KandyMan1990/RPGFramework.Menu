@@ -425,9 +425,10 @@ namespace RPGFramework.Menu
 
     /// <summary>
     /// Party select: who is in the party, from everyone who has joined, two places chosen in turn changing places, a
-    /// locked member staying where they are, and the party written as the player leaves.
+    /// locked member staying where they are, and the party written as the player leaves. Opened on a number, it shows that
+    /// many parties, from the first, and the one reserve they share.
     /// </summary>
-    [MenuName(MenuIds.PARTY_SELECT)]
+    [MenuName(MenuIds.PARTY_SELECT, MenuArgumentType.PartyCount)]
     public interface IPartySelectMenu : IMenu
     {
     }
@@ -720,9 +721,9 @@ namespace RPGFramework.Menu
     }
 
     /// <summary>
-    /// Party select's UI: a <see cref="UI.PartyMember" /> in its layout for each of the party's slots and for each place
-    /// of the reserve, each showing whoever the menu puts there. A place is numbered the party's slots first, then the
-    /// reserve's places.
+    /// Party select's UI: a <see cref="UI.PartyMember" /> in its layout for each slot of each party it can show and for each
+    /// place of the reserve, each showing whoever the menu puts there. A place is numbered the slots of each party shown
+    /// first, then the reserve's places.
     /// </summary>
     public interface IPartySelectMenuUI : IMenuUI
     {
@@ -731,6 +732,17 @@ namespace RPGFramework.Menu
 
         /// <summary>How many places of the reserve the layout has.</summary>
         int ReservePlaces { get; }
+
+#if UNITY_EDITOR
+        /// <summary>How many parties the layout can show.</summary>
+        int Parties { get; }
+#endif
+
+        /// <summary>
+        /// Shows the layout's first <paramref name="parties" /> parties and hides the rest, its root classed
+        /// <c>rpg-parties-2</c> for two. Called as the menu enters, before the places are shown.
+        /// </summary>
+        void ShowParties(int parties);
 
         /// <summary>
         /// Shows the playthrough's members at the places <paramref name="records" /> gives them, -1 for an empty place, and
